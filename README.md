@@ -15,11 +15,11 @@
 
 Wer in der Nähe hat eine geladene Powerbank? Wer kann der Nachbarin einen Kanister Wasser bringen? Wie kommt eine Nachricht an, wenn zwei Handys zu unterschiedlichen Zeiten am selben Ort sind?
 
-RESCUE27 verbindet **Vorräte, ein bebildertes Handbuch, Geräteverleih und einen Dorfmodus für gegenseitige Hilfe**. Die nächste Version bündelt diese Bereiche in einer App. Das Handbuch soll mit 350 Anleitungen für Wohnung, Haus und Wildnis samt Bildern direkt auf dem Handy liegen.
+RESCUE27 verbindet **Vorräte, ein bebildertes Handbuch, Geräteverleih und einen Dorfmodus für gegenseitige Hilfe**. Das Android-Testpaket 2.1 bündelt diese Bereiche. Die 350 Anleitungen für Wohnung, Haus und Wildnis liegen samt den Bildern direkt auf dem Handy.
 
 ## Ein Haushalt, zwei Wege zur Verbindung
 
-**Ziel für den Onlinebetrieb** ist ein eigener RESCUE27-Dienst unter `rescue.dorfspy.de` mit Web-Dashboard, API und Datenbank. Die Einrichtung und Prüfung laufen noch. Die bisherige Demo 2.0 verbindet sich nicht mit diesem Server.
+Der eigene Dienst unter **[rescue.dorfspy.de](https://rescue.dorfspy.de)** verbindet das Web-Dashboard und die Android-Variante `dorf` über dieselbe API und Datenbank. Der Gastzugang und die Übungsvariante bleiben lokal.
 
 ```mermaid
 flowchart TD
@@ -62,6 +62,31 @@ Die Bildschirmaufnahmen stammen aus der installierten Android-Demo. Die Übung v
 4. **Standort selbst bestimmen.** Treffpunkt, groben Bereich oder genaue Position wählen. Die Freigabe lässt sich je Person stoppen. Für die Lageansicht und für Messungen bei gesperrtem Android-Handy gibt es getrennte Schalter.
 
 Die [ausführliche Anleitung](docs/einstieg.md) führt auch durch den ersten Verleih, das Drucken der Geräteetiketten und die persönliche Anmeldung für Leitung, Koordination und Lage.
+
+## Sprach- und Videoanrufe
+
+**Konzept der nächsten Android-Version.** Im Freundeskreis wählst du zuerst die Person und dann **Sprachanruf** oder **Videoanruf**. Der Empfänger kann annehmen, nur mit Ton beitreten oder ablehnen. Die Kamera bleibt bis zur Zustimmung aus. Während des Gesprächs lassen sich Mikrofon, Kamera und Lautsprecher steuern.
+
+```mermaid
+flowchart LR
+    A["Freund auswählen"] --> B{"Sprache oder Video?"}
+    B --> C["Internet · Vermittlung über Dorfspy"]
+    B --> D["Dorfmodus · direkte Funkverbindung"]
+    C --> E{"Anruf angenommen?"}
+    D --> E
+    E -->|Ja| F["Verschlüsselte Live-Übertragung"]
+    E -->|Nein| G["Verbindung schließen"]
+    F --> H["Bei schwacher Verbindung mit Ton weiterreden"]
+```
+
+| Verbindung | Gesprächsweg |
+| --- | --- |
+| Internet erreichbar | Der Dorfspy-Server vermittelt zwischen angemeldeten Freunden. Die Handys verschlüsseln Bild und Ton vor der Übertragung. |
+| WLAN ohne Internet | Persönlich bestätigte Kontakte nutzen eine bestehende direkte Verbindung für Ton und bei ausreichender Bandbreite auch für Video. |
+| Nur Bluetooth | Das Gespräch priorisiert Sprache. Durchsatz und Laufzeit hängen von den beteiligten Handys ab. Für Video ist eine schnellere Verbindung vorgesehen. |
+| Kein gemeinsamer Live-Weg | Die App bietet eine verschlüsselte Nachricht an. Freiwillige Zwischenstationen können sie später weitertragen. |
+
+Bei Anrufen müssen beide Handys gleichzeitig erreichbar und die Apps geöffnet sein. Für Gespräche sind weder Aufzeichnung noch ein späteres Weiterreichen von Bild und Ton vorgesehen. Ein abgelehnter Videozugriff soll ein reines Sprachgespräch erlauben. Die erste Version verspricht keine Anrufe bei gesperrtem Bildschirm, über Funkrelais oder an öffentliche Rufnummern. **Die Funktion ersetzt keinen Notruf.**
 
 ## Wenn sich die Handys nicht direkt erreichen
 
