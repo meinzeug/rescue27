@@ -2,7 +2,7 @@
 
 Mit RESCUE27 plant ein Haushalt vier Wochen lang den Einkauf und kocht beim Abendessen zusätzliche Portionen. Die persönliche Vorratsplanung funktioniert ohne Konto und ohne Internetverbindung.
 
-## In RESCUE27 2.3
+## In RESCUE27 2.4
 
 In der Android-App „Vorräte“ antippen. Im Gastprofil bleiben die Daten lokal. Mit einem Dorfspy-Konto werden Plan, Einkauf, Vorräte, Preise und Kochfortschritt mit dem [Dashboard](https://rescue.dorfspy.de) abgeglichen. Der Server kann diese Angaben lesen. Im Test keine Gesundheitsdaten eingeben. Die Daten der früheren eigenständigen App und die des Gastprofils werden nicht automatisch in ein Konto übertragen.
 
@@ -17,6 +17,17 @@ Das Handy schreibt zuerst in den geschützten Gerätespeicher. Wenn der Server n
 5. Über **Rezepte** Zutaten skalieren, die Auswahl auf die Liste setzen und die Schritte im Kochmodus durchgehen. Der Timer gilt für einen Schritt und hat keinen Hintergrundalarm. Am Schluss nur die tatsächlich aufbewahrten Portionen eintragen.
 6. Unter **Einkauf** die Liste nach Netto Marken-Discount, NP oder Kaufland filtern. Preise und genaue Mengen selbst eingeben. Ein abgeschlossener Einkauf überträgt abgehakte Katalogartikel ins Regal. Zutaten für frische Gerichte und eigene Einkaufsnotizen werden abgehakt und entfernt. So zählen sie nicht doppelt.
 7. Unter **Vorrat** nach Datum sortierte Bestände prüfen, verbrauchte Einheiten ausbuchen und ältere Packungen zuerst nutzen. Erinnerungen erscheinen beim Öffnen der App, ohne Push-Nachrichten.
+
+## BBK-Empfehlungen
+
+1. Öffne **Vorräte → Vorrat → BBK-Empfehlungen**. Im Dashboard heißt der Reiter **BBK-Checkliste**. Die Auswahl ist freiwillig. Beim Öffnen verändert sich dein Haushalt nicht.
+2. Suche nach einem Artikel oder öffne eine Gruppe. Unter **Offen** findest du Vorschläge, für die noch kein Bestand und kein Einkauf vorliegt. Eine vorhandene Packung sagt noch nichts darüber aus, ob sie für alle reicht.
+3. Markiere auf dem Handy einen oder mehrere Artikel. Mit **Schon da** trägst du zusätzliche vorhandene Mengen ein. Über **Einkauf** legst du Menge und Markt fest. Im Web wählst du beim jeweiligen Artikel **Einlagern** oder **Planen**.
+4. Hake beim nächsten Einkauf nur tatsächlich Mitgenommenes ab und schließe ihn ab. Auch BBK-Vorschläge außerhalb des Standardkatalogs wandern dabei in den Vorrat. Freie Einkaufsnotizen und Rezeptzutaten bleiben Alltagseinkäufe.
+
+**Beispiel für zwei Personen.** Das BBK beschreibt [drei Tage als sinnvollen Einstieg und möglichst zehn Tage als Ziel](https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/So-koennen-Sie-sich-vorbereiten/Bevorraten/bevorraten_node.html). Die App kalkuliert je Person und Tag 1,5 Liter zum Trinken und 0,5 Liter zum Kochen. Für drei Tage sind das 12 Liter, für zehn Tage 40 Liter. Sind 6 Liter vorhanden und zwei Flaschen à 1,5 Liter geplant, bleiben für die erste Etappe noch 3 Liter einzuplanen. Denke zusätzlich an Haustiere und Brauchwasser. Das persönliche Ziel des Vierwochenplans bleibt unverändert.
+
+Die vorhandenen 19 verknüpften Katalogartikel werden mit dem normalen Einkaufsplan verrechnet. Weitere Vorschläge bleiben nach dem Einlagern bearbeitbare eigene Artikel. Die Checkliste erkennt sie an Name, Kategorie und Einheit. Bei Lebensmitteln ohne definierte Packungsgröße prüfst du Lagerung und Kalorien am Etikett. Bis dahin fließen sie mit 0 kcal in die Reichweite ein. Gesundheitseinträge bleiben von Familienfreigaben ausgeschlossen.
 
 ## Eigene Artikel und Barcodes
 

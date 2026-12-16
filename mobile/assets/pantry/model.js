@@ -2,6 +2,8 @@
 (function (root) {
   'use strict';
   const supply = typeof module === 'undefined' ? root.SUPPLIES : require('./supplies.js');
+  const bbk = typeof module === 'undefined' ? root.BBK_DATA : require('./bbk-data.js');
+  const bbkItems = new Map(bbk.groups.flatMap(group => group.items.map(item => [item.id, item])));
   const products = Object.fromEntries(supply.products.map((p) => [p.id, p]));
   const markets = {
     Netto: 'https://www.netto-online.de/filialfinder',
@@ -118,7 +120,7 @@
     for (const i of indices) {
       const { name, unit, amount } = recipe.ingredients[i];
       const row = state.cart.find(
-        (r) => !r.product && !r.checked && r.name === name && r.unit === unit && r.market === market
+        (r) => !r.product && !r.bbk && !r.checked && r.name === name && r.unit === unit && r.market === market
       );
       if (row) {
         row.qty = Number((row.qty + amount * servings).toFixed(3));
@@ -127,6 +129,58 @@
       } else state.cart.push({ id: uid(), name, unit, qty: amount * servings, market, checked: false });
     }
   }
+  // Keep suggestions separate from the mandatory four-week basket. Only an
+  // explicit addition writes to stock or cart. Existing household rows stay intact.
+  const normalize = value => String(value || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  const rounded = value => Number(value.toFixed(3));
+  function bbkStatus(state, item) {
+    const entry = bbkItems.get(item.id);
+    if (!entry) return { have: 0, pending: 0 };
+    const today = localDate();
+    const have = state.stock.reduce((total, row) => {
+      if (row.recipe || expired(row, today)) return total;
+      const matches = entry.product ? row.product === entry.product :
+        !row.product && entry.category === row.category &&
+        normalize(row.name) === normalize(entry.name) && normalize(row.unit) === normalize(entry.unit);
+      return matches ? total + row.qty : total;
+    }, 0);
+    const pending = state.cart.reduce((total, row) => {
+      const matches = entry.product ? row.product === entry.product : row.bbk === entry.id;
+      return matches ? total + row.qty : total;
+    }, 0);
+    return { have: rounded(have), pending: rounded(pending) };
+  }
+  function bbkWater(state, days) {
+    if (days !== 3 && days !== 10) throw new RangeError('Als Etappe 3 oder 10 Tage wählen.');
+    const goal = 2 * state.people * days;
+    const have = rounded(summary(state).liters);
+    const perBottle = products.water.liters;
+    const pending = rounded(state.cart.reduce((n, r) => n + (r.product === 'water' ? r.qty * perBottle : 0), 0));
+    const missing = rounded(Math.max(0, goal - have));
+    return { goal, have, pending, missing, buy: Math.max(0, Math.ceil((missing - pending) / perBottle - 1e-8)) };
+  }
+  function bbkStock(entry, qty, date) {
+    const base = { id: uid(), qty, date, place: 'Regal' };
+    if (entry.product) return { ...base, product: entry.product };
+    // Unknown food must never contribute guessed energy to the emergency plan.
+    return { ...base, name: entry.name, unit: entry.unit, category: entry.category,
+      place: entry.category === 'Essen' ? 'Kochvorrat' : 'Regal', kcal: 0, liters: 0 };
+  }
+  function addBbk(state, item, qty, destination, market = state.market, date = '') {
+    const entry = bbkItems.get(item?.id);
+    if (!entry || !['cart', 'stock'].includes(destination) || state[destination].length >= 5000 ||
+        !Object.hasOwn(markets, market) || !Number.isFinite(qty) || qty < 0.001 || qty > 99999 ||
+        qty !== rounded(qty) || (entry.product && !Number.isInteger(qty)) ||
+        typeof date !== 'string' || (date && (!/^\d{4}-\d\d-\d\d$/.test(date) || offset(date, 0) !== date))) return false;
+    if (destination === 'stock') {
+      state.stock.push(bbkStock(entry, qty, date));
+    } else {
+      const product = products[entry.product];
+      const link = product ? { product: product.id, pack: product.pack } : { bbk: entry.id };
+      state.cart.push({ id: uid(), ...link, name: entry.name, unit: entry.unit, qty, date, market, checked: false });
+    }
+    return true;
+  }
   function checkout(state, filter) {
     let archived = 0,
       ingredients = 0;
@@ -134,6 +188,13 @@
       if (!r.checked || (filter !== 'Alle' && r.market !== filter)) return true;
       if (r.product) {
         state.stock.push({ id: uid(), product: r.product, qty: r.qty, date: r.date || '', place: 'Regal' });
+        archived++;
+      } else if (r.bbk) {
+        const entry = bbkItems.get(r.bbk);
+        // A missing or newer catalogue must not turn a planned purchase into
+        // an unrelated item or silently erase it during checkout.
+        if (!entry || entry.product || entry.unit !== r.unit || entry.name !== r.name) return true;
+        state.stock.push(bbkStock(entry, r.qty, r.date || ''));
         archived++;
       } else ingredients++;
       return false;
@@ -153,6 +214,9 @@
     uid,
     addPlan,
     addIngredients,
+    bbkStatus,
+    bbkWater,
+    addBbk,
     checkout,
   };
   if (typeof module !== 'undefined') module.exports = api;

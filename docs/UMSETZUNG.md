@@ -1,11 +1,14 @@
-# RESCUE27 · Teststand 2.3 vom 16. Dezember 2026
+# RESCUE27 · Teststand 2.4 vom 16. Dezember 2026
 
 Der Dienst unter [rescue.dorfspy.de](https://rescue.dorfspy.de) stellt Web-Dashboard, HTTPS-API und WebSocket-Vermittlung bereit. Der frühere Abnahmebericht darunter bezieht sich ausschließlich auf die getrennte Demo 2.0.
 
-Die Flutter-Analyse meldete keine Befunde. Im Demo-Lauf bestanden 136 Tests. Die beiden dort übersprungenen Tests für den Dorfspy-Zugang liefen im gesonderten Durchgang mit 32 erfolgreichen Tests. Im eigenständigen Serverpaket bestanden 27 Tests. Die Prüfsumme der im Emulator installierten APK entsprach dem ausgelieferten Paket. Alle 24 geprüften Dateien für Vorrat, Handbuch und Bildtafeln waren bytegenau enthalten.
+Die Flutter-Analyse meldete keine Befunde. Im Demo-Lauf bestanden 142 Tests. Die beiden dort ausgelassenen Anmeldetests liefen im Dorfspy-Durchgang mit 38 erfolgreichen Tests. Weitere 32 Tests prüften die Vorratslogik und die Anbindung an Android. Im eigenständigen Serverpaket bestanden 45 Tests einschließlich des Live-Abrufs amtlicher Gasdaten. Alle 26 geprüften Dateien für Vorrat, Handbuch und Bildtafeln waren bytegenau in der APK enthalten. Die Prüfsumme der im Emulator installierten Version 2.4.0 entsprach dem ausgelieferten Paket.
 
 | Geprüfter Bereich | Ergebnis |
 | --- | --- |
+| BBK-Auswahl | Alle 87 Vorschläge in 15 Gruppen mit 40 Tipps. Übernahme in die Einkaufsliste, Teilkauf, späteres Einlagern, 3- und 10-Tage-Rechnung sowie Schutz privater Bestände geprüft. Auf dem Live-Dashboard waren alle 87 Vorschläge verfügbar. |
+| Energielage | Zwei aufeinanderfolgende Abrufe der fünf Quellen auf Dorfspy im Abstand von 119,5 Sekunden. Die Betreiberübersicht enthielt 20 europäische Länder mit unterschiedlicher regionaler Abdeckung. Die Speicherquelle meldete fünf Regionen einschließlich der EU. Im Browser Länderfilter mit echten Daten geprüft. |
+| Ausfall einer Quelle | Simulierte Verbindungsfehler behielten den letzten Erfolg der einzelnen Quelle mit Kennzeichnung. Andere Quellen blieben abrufbar. Ein Dienstneustart bewahrte den letzten Bericht. Erfolgreich geprüfte ältere Messwerte behalten ihr eigenes Messdatum. |
 | Konto und Verleih | Zwei temporäre Konten am Live-Dienst. Einladung, Freigabe, Rückgabe und Kontolöschung bestätigt. Fremder Löschversuch abgewiesen. |
 | Web | Anmeldung und Beispielvorrat im Browser am Live-Dienst. Im lokalen Browser zusätzlich Konfliktauflösung, Einkauf, Leihvorgang, Team und Rollen geprüft. |
 | Haushaltsdaten | Lokale Tests für Änderungen während der Übertragung, verlorene Bestätigungen, Konfliktentscheidungen nach Neustart und Trennung der Profile. |

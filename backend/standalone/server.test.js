@@ -49,8 +49,13 @@ test('TLS proxy contract, private stock, persistence and revocation', async t=>{
   await call('rescue',admin,null,403,{Cookie:cookie});
   await call('rescue',admin,null,401,{'X-Rescue-Client':'web',Origin:origin,Cookie:cookie,'X-Rescue-User':b.user.uid});
   const state=model.fresh();
+  const extra=require('../../mobile/assets/pantry/bbk-data').groups.flatMap(g=>g.items).find(r=>!r.product);
+  assert(model.addBbk(state,extra,2,'cart','Netto'));
+  const fake=structuredClone(state);
+  fake.cart[0].name='Unerwarteter Inhalt';
+  await call('rescue',{action:'pantryPut',baseVersion:0,state:fake,operationId:randomUUID()},a.token,400);
   model.addPlan(state,1,'NP');
-  state.cart[0].checked=true;
+  state.cart.find(entry=>entry.product).checked=true;
   model.checkout(state,'Alle');
   model.addIngredients(state,recipes[0],5,[0,1,2],'Kaufland');
   state.cook={id:'paprika',qty:5,index:1,left:null,end:null};
@@ -85,7 +90,7 @@ test('TLS proxy contract, private stock, persistence and revocation', async t=>{
   const root=await fetch(base);
   assert.equal(root.status,200);
   assert.match(root.headers.get('content-security-policy'),/frame-ancestors 'none'/);
-  for(const route of ['/pantry/model.js','/pantry/supplies.js','/app.js','/dashboard.css']){
+  for(const route of ['/pantry/model.js','/pantry/supplies.js','/pantry/bbk-data.js','/app.js','/dashboard.css']){
     assert.equal((await fetch(base+route)).status,200,route);
   }
   for(const route of ['/server.js','/pantry/recipes.js','/accounts.sqlite','/%2e%2e%2fserver.js']){

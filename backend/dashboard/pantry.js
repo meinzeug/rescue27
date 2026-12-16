@@ -1,5 +1,6 @@
 import { $, actions, rpc, esc, icon, button, tool, field, input, select, note, pill, row, tile,
   heading, panel, empty, fmt, date, view, sheet, close, toast, confirmAction, ApiError } from './ui.js';
+import { createChecklist } from './bbk.js';
 
 const M = window.Model;
 const S = window.SUPPLIES;
@@ -7,7 +8,7 @@ const categories = {Essen:'utensils', Wasser:'droplet', Ausrüstung:'backpack', 
   Gesundheit:'briefcase-medical', Gekocht:'cooking-pot'};
 const units = {Stück:'Stück', Packungen:'Packung', Flaschen:'Flasche', Gläser:'Glas', Dosen:'Dose',
   Portionen:'Portion', Sets:'Set', Rollen:'Rolle', Päckchen:'Päckchen'};
-const amount = (qty,unit) => fmt(qty) + ' ' + (qty === 1 ? units[unit] || unit : unit);
+const amount = (qty,unit) => Number(qty).toLocaleString('de-DE',{maximumFractionDigits:3}) + ' ' + (qty === 1 ? units[unit] || unit : unit);
 const people = n => n + (n === 1 ? ' Person' : ' Personen');
 const days = n => fmt(n) + (n === 1 ? ' Tag' : ' Tage');
 const short = iso => date(iso + 'T12:00',false);
@@ -16,9 +17,11 @@ const glyph = p => tile(categories[p.category] || 'package', p.category === 'Ess
 const due = item => item.date && item.date <= M.offset(M.localDate(),3);
 const find = id => state.stock.find(item => item.id === id);
 let state, version, updatedAt, pending, tab, week, filter, search;
+const checklist = createChecklist(() => state, change, amount);
 
 export function clearPantry() {
   state = version = pending = updatedAt = week = null;
+  checklist.reset();
   tab = 'stock'; filter = ''; search = '';
 }
 function read(packet) {
@@ -80,7 +83,7 @@ function metric(label, iconName, text, total, value, max, tone = '') {
 function render() {
   const s = M.summary(state);
   const links = button('goals',people(state.people),'users-round') + button('stockAdd','Einlagern','plus','primary');
-  const tabs = {stock:'Bestand',week:'Vier-Wochen-Plan',cart:'Einkaufsliste'};
+  const tabs = {stock:'Bestand',week:'Vier-Wochen-Plan',cart:'Einkaufsliste',bbk:'BBK-Checkliste'};
   view(heading('Mein Vorrat',updatedAt ? 'Zuletzt gespeichert am ' + date(updatedAt) : 'Richte deinen Haushalt ein und zähle, was bereits da ist.',links) +
     `<section class="summary"><div class="hero-copy"><span class="overline">Reichweite ohne Strom</span>
       <div class="number"><strong>${fmt(s.days)}</strong> von ${esc(fmt(state.days))} Tagen</div>
@@ -92,7 +95,7 @@ function render() {
       ${metric('Essen','utensils',days(s.foodDays),'von '+days(state.days),s.kcal,s.energyGoal,'orange')}
       ${metric('Ausstattung','backpack',s.ready+' von '+s.equipment,'Zielen',s.ready,s.equipment)}
     </section>
-    <div class="tabs">${Object.entries(tabs).map(([id,t]) => button('pantryTab',t,'',tab===id?'active':'',id)).join('')}</div>
+    <div class="tabs pantry-tabs">${Object.entries(tabs).map(([id,t]) => button('pantryTab',t,'',tab===id?'active':'',id)).join('')}</div>
     <div id="tab"></div>`);
   renderTab();
 }
@@ -100,6 +103,7 @@ actions.pantryTab = key => { tab = key; render(); };
 function renderTab() {
   if (tab === 'week') return plan();
   if (tab === 'cart') return cart();
+  if (tab === 'bbk') return checklist.render();
   const dueCount = state.stock.filter(due).length;
   $('#tab').innerHTML = panel('Im Haushalt',`
     <div class="filters"><label class="search">${icon('search')}${input('search',search,'type="search" aria-label="Im Vorrat suchen" placeholder="Im Vorrat suchen" maxlength="120"')}</label>
@@ -174,7 +178,7 @@ function edit(item) {
       field('Kategorie',select('category',Object.keys(categories).filter(k=>k!=='Gekocht'),item.category)) +
       '<div id="customFields" class="stack">'+customFields(item.category,item)+'</div>'
       : `<div class="inline">${glyph(p)}<div><h3>${esc(p.name)}</h3><small>${esc(p.pack || item.place)}</small></div></div>`}
-    <div class="pair">${field('Menge',input('qty',item.qty,custom?'type="number" min="0.01" step="0.01" max="999999" required':'type="number" min="1" max="99999" required'))}
+    <div class="pair">${field('Menge',input('qty',item.qty,custom?'type="number" min="0.001" step="0.001" max="999999" required':'type="number" min="1" max="99999" required'))}
     ${field('Einheit',custom ? input('unit',item.unit,'list="stockUnits" maxlength="40" pattern=".*\\S.*" required autocomplete="off"')+'<datalist id="stockUnits">'+[...Object.keys(units),'kg','g','l','ml','Paar'].map(unit=>'<option value="'+esc(unit)+'"></option>').join('')+'</datalist>' : input('unit',p.unit,'readonly'))}</div>
     ${fixed || field('Prüfdatum (optional)',input('date',item.date,'type="date" min="1900-01-01" max="9999-12-31"'))}
     ${p.hint ? note(p.hint) : ''}
@@ -193,7 +197,7 @@ function edit(item) {
 }
 actions.takeOne = id => change(d => {
   const i = d.stock.findIndex(r=>r.id===id);
-  d.stock[i].qty = +(d.stock[i].qty-1).toFixed(2);
+  d.stock[i].qty = +(d.stock[i].qty-1).toFixed(3);
   if (d.stock[i].qty <= 0) d.stock.splice(i,1);
 },'Eine Einheit entnommen.');
 actions.removeStock = id => confirmAction('Eintrag löschen?',info(find(id)).name + ' vollständig aus deinem Vorrat entfernen?',
@@ -222,7 +226,7 @@ function cart() {
     const rows = state.cart.filter(r=>r.market===market);
     if (!rows.length) return '';
     return `<h3 class="group">${esc(market)}</h3>` + rows.map(r=>row(tile(r.checked?'circle-check':'shopping-basket'),r.name,
-      [amount(r.qty,r.unit),r.pack].filter(Boolean).join(' · '),
+      [amount(r.qty,r.unit),r.pack,r.bbk && 'BBK-Checkliste'].filter(Boolean).join(' · '),
       button('cartCheck',r.checked?'Gekauft':'Abhaken','check',r.checked?'soft':'',r.id) +
       tool('cartRemove','Von der Liste entfernen · '+r.name,'trash-2',r.id))).join('');
   }).join('') || empty('Die Liste ist leer','Im Vier-Wochen-Plan kannst du fehlende Artikel übernehmen.','shopping-basket',button('pantryTab','Zum Plan','arrow-right','','week')),
@@ -231,5 +235,10 @@ function cart() {
 actions.cartCheck = id => change(d=>{const r=d.cart.find(x=>x.id===id);r.checked=!r.checked;},'Einkaufsliste aktualisiert.');
 actions.cartRemove = id => confirmAction('Von der Liste entfernen?',state.cart.find(r=>r.id===id).name+' aus der Einkaufsliste löschen?','Entfernen',
   ()=>change(d=>{d.cart=d.cart.filter(r=>r.id!==id);},'Artikel entfernt.'),true);
-actions.cartFinish = () => confirmAction('Einkauf abschließen?','Für alle Märkte werden abgehakte Katalogartikel eingelagert. Abgehakte freie Artikel und Rezeptzutaten verschwinden von der Liste. Prüfe anschließend Menge und Datum.',
-  'Einkauf übernehmen',()=>change(d=>{M.checkout(d,'Alle');tab='stock';filter=search='';},'Einkauf abgeschlossen.'));
+actions.cartFinish = () => {
+  const checkFood = state.cart.some(r=>r.checked && r.bbk && checklist.isFood(r.bbk));
+  confirmAction('Einkauf abschließen?',
+    'Für alle Märkte werden abgehakte Katalogartikel und Artikel der BBK-Checkliste eingelagert. Andere abgehakte freie Artikel und Rezeptzutaten verschwinden von der Liste.' +
+    (checkFood ? ' Prüfe bei neuen Kochvorräten die Lagerung und kcal im Bestand.' : ' Prüfe anschließend Menge und Datum.'),
+    'Einkauf übernehmen',()=>change(d=>{M.checkout(d,'Alle');tab='stock';filter=search='';},'Einkauf abgeschlossen.'));
+};

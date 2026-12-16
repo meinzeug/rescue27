@@ -49,9 +49,10 @@ function openDb(file) {
   return db;
 }
 
-function createServer({dataDir, serviceFactory, webRoot=path.resolve(__dirname,'../dashboard')}){
+function createServer({dataDir, serviceFactory, webRoot=path.resolve(__dirname,'../dashboard'), energySources=[]}){
   fs.mkdirSync(dataDir,{recursive:true, mode:0o700});
   const accounts=openDb(path.join(dataDir,'accounts.sqlite'));
+  const energy=require('./energy').createEnergy(accounts, energySources);
   const db=openDb(path.join(dataDir,'village.sqlite'));
   accounts.exec(`
     CREATE TABLE IF NOT EXISTS users (
@@ -183,7 +184,7 @@ function createServer({dataDir, serviceFactory, webRoot=path.resolve(__dirname,'
   const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.webp':'image/webp','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2','.ico':'image/x-icon'};
   function serveStatic(req,res,url){
     let filename;
-    if(url==='/pantry/model.js'||url==='/pantry/supplies.js'){
+    if(url==='/pantry/model.js'||url==='/pantry/supplies.js'||url==='/pantry/bbk-data.js'){
       filename=path.resolve(__dirname,'../../mobile/assets'+url);
     }else{
       if(url==='/')url='/index.html';
@@ -208,6 +209,7 @@ function createServer({dataDir, serviceFactory, webRoot=path.resolve(__dirname,'
       return serveStatic(req,res,url);
     }
     limit('api:'+ip,600);
+    if(req.method==='GET' && url==='/api/energy') return reply(res,200,energy.snapshot());
     if(req.method==='GET' && url==='/api/health') {
       accounts.prepare('SELECT 1').get();db.prepare('SELECT 1').get();
       return reply(res,200,{ok:true,service:'rescue27'});
@@ -285,15 +287,17 @@ function createServer({dataDir, serviceFactory, webRoot=path.resolve(__dirname,'
     });
   });
   calls=installCalls(server,{sessionOf,rescue});
+  server.once('listening',energy.start);
   const close=server.close.bind(server);
-  server.close=(...args)=>{calls.close();return close(...args);};
+  server.close=(...args)=>{energy.stop();calls.close();return close(...args);};
   server.on('close',()=>{clearInterval(clean);clearInterval(maintenance);db.close();accounts.close();});
   return server;
 }
 module.exports={createServer};
 if(require.main===module){
   process.umask(0o077);
-  const server=createServer({dataDir:process.env.RESCUE27_DATA_DIR||'/var/lib/rescue27'});
+  const server=createServer({dataDir:process.env.RESCUE27_DATA_DIR||'/var/lib/rescue27',
+    energySources:[...require('./energy-sources').providers(),...require('./energy-gas').sources]});
   server.listen(18427,'127.0.0.1');
   for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>server.close());
 }

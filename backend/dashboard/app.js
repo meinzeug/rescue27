@@ -4,6 +4,7 @@ import { pantryPage, clearPantry } from './pantry.js';
 import { devicePage, loansPage, friendsPage, clearLending, levels } from './lending.js';
 import { teamPage, clearTeam } from './team.js';
 import { familyPage, clearFamily } from './family.js';
+import { energyPage, clearEnergy } from './energy.js';
 
 const pages = {
   pantry: ['Mein Vorrat', 'boxes', pantryPage],
@@ -12,6 +13,7 @@ const pages = {
   loans: ['Ausleihen', 'refresh-cw', loansPage],
   friends: ['Freunde', 'users-round', friendsPage],
   team: ['Lagezentrum', 'clipboard-list', teamPage],
+  energy: ['Energielage', 'activity', energyPage],
 };
 const brand = '<div class="brand"><img src="/icon.svg" width="48" height="48" alt="">RESCUE<span>27</span></div>';
 const privacy = '<a href="/datenschutz.html">Datenschutz</a>';
@@ -20,7 +22,7 @@ const fullname = value => field('Vorname oder Spitzname',input('name',value,'req
 const password = create => field('Passwort',input('password','','type="password" required minlength="12" maxlength="128" autocomplete="' + (create ? 'new' : 'current') + '-password"'));
 
 function clearData() {
-  clearPantry(); clearLending(); clearTeam(); clearFamily(); close(); toast('');
+  clearPantry(); clearLending(); clearTeam(); clearFamily(); clearEnergy(); close(); toast('');
   session.revision++;
 }
 function auth(create = false, message = '') {
@@ -95,7 +97,9 @@ actions.navigate = async page => {
     if (n.dataset.id === page) n.setAttribute('aria-current','page');
     else n.removeAttribute('aria-current');
   }
-  view('<div class="loading" role="status">Aktueller Stand wird geladen …</div>');
+  if (page !== 'energy' || !$('#energy-page')) {
+    view('<div class="loading" role="status">Aktueller Stand wird geladen …</div>');
+  }
   try { await pages[page][2](); }
   catch (error) {
     if (error.code === 'outdated') return;

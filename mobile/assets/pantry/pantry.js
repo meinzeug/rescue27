@@ -24,6 +24,7 @@ function stockPage() {
     pageTitle('Mein Vorrat', ib('addStock', 'plus', 'Vorrat hinzufügen', '', 'round dark')) +
     `<section class="banner stockbanner"><div><strong>${days(s.days)}</strong><small>ohne Strom</small></div>
       <div><strong>${portions(s.portions)}</strong><small>vorgekocht</small></div>${ib('calculations', 'info', 'Reichweite verstehen', '', 'plain')}</section>
+    ${bbk.entry()}
     ${searchBox('Vorrat durchsuchen')}${chips(['Alle', 'Bald fällig', ...categories])}
     <div id="results">${stockResults()}</div>
     ${state.stock.length ? btn('addStock', icon('plus', 18) + 'Vorrat hinzufügen', 'secondary wide mt') : ''}
@@ -57,7 +58,7 @@ function stockResults() {
       return btn(
         'editStock',
         `${bubble(p.category)}<span class="grow"><strong>${esc(p.name)}</strong>
-      <small>${unitCount(r.qty, p.unit)}${p.pack ? ' à ' + esc(p.pack) : r.liters ? ' à ' + fmt(r.liters) + ' l' : ''} · ${esc(r.place)}</small>${date}</span>${icon('chevron-right', 18)}`,
+      <small>${r.product ? unitCount(r.qty, p.unit) : bbk.amount(r.qty, p.unit)}${p.pack ? ' à ' + esc(p.pack) : r.liters ? ' à ' + fmt(r.liters) + ' l' : ''} · ${esc(r.place)}</small>${date}</span>${icon('chevron-right', 18)}`,
         'line linkrow',
         r.id
       );
@@ -226,7 +227,7 @@ function shoppingPage() {
               return `<div class="line buy ${r.checked ? 'taken' : ''}">${btn('checkBuy', r.checked ? icon('check', 16) : '', 'tick ' + (r.checked ? 'yes' : ''), r.id, `aria-label="${esc(r.name)} abhaken" aria-pressed="${r.checked}"`)}
         ${btn(
           'editBuy',
-          `<span class="grow"><strong>${esc(r.name)}</strong><small>${r.product ? unitCount(r.qty, r.unit) + ' à ' + esc(r.pack) : amount(r.qty, esc(r.unit))} · ${r.market}</small></span>
+          `<span class="grow"><strong>${esc(r.name)}</strong><small>${r.product ? unitCount(r.qty, r.unit) + ' à ' + esc(r.pack) : r.bbk ? bbk.amount(r.qty, r.unit) : amount(r.qty, esc(r.unit))} · ${esc(r.market)}</small></span>
         ${price == null ? icon('pencil', 17) : `<b>${money.format(price)}</b>`}`,
           'linkrow grow',
           r.id
@@ -268,15 +269,17 @@ function priceInputs(r) {
 }
 function buyDialog(r) {
   const p = M.products[r.product];
+  const checklist = r.bbk && bbk.item(r.bbk);
   modal(
     r.id ? 'Artikel bearbeiten' : 'Neuer Artikel',
     `
-    ${p ? `<h3>${p.name} · ${p.pack}</h3><p class="fine">${p.hint}</p>` : field('Artikel', input('name', r.name, 'required maxlength="80" pattern=".*\\S.*"'))}
-    <div class="pair">${field('Menge', p ? numeric('qty', r.qty) : input('qty', r.qty, 'type="number" step="0.01" inputmode="decimal" min="0.01" max="999999" required'))}
-    ${field('Einheit', input('unit', r.unit, p ? 'readonly' : 'required maxlength="20" pattern=".*\\S.*"'))}</div>
+    ${p ? `<h3>${p.name} · ${p.pack}</h3><p class="fine">${p.hint}</p>` : r.bbk ? `<h3>${esc(r.name)}</h3><p class="fine">BBK-Empfehlungen · Wird beim Abschließen in den Vorrat übernommen.</p>${input('name', r.name, 'type="hidden"')}` : field('Artikel', input('name', r.name, 'required maxlength="80" pattern=".*\\S.*"'))}
+    <div class="pair">${field('Menge', p ? numeric('qty', r.qty) : r.bbk ? bbk.quantity(r.qty) : input('qty', r.qty, 'type="number" step="0.01" inputmode="decimal" min="0.01" max="999999" required'))}
+    ${field('Einheit', input('unit', r.unit, p || r.bbk ? 'readonly' : 'required maxlength="20" pattern=".*\\S.*"'))}</div>
     ${field('Markt', pickMarket(r.market))}
     <div id="priceInputs">${priceInputs(r)}</div>
-    ${p ? dateField(r.date) : '<p class="fine">Dieser Artikel ist für den Alltag und wird beim Abschließen von der Liste entfernt. Vorräte aus dem Wochenplan werden automatisch eingelagert.</p>'}
+    ${p || r.bbk ? dateField(r.date) : '<p class="fine">Dieser Artikel ist für den Alltag und wird beim Abschließen von der Liste entfernt. Vorräte aus dem Wochenplan werden automatisch eingelagert.</p>'}
+    ${checklist ? bbk.foodNote([checklist]) : ''}
     ${submit('Speichern')}
     ${r.id ? btn('removeBuy', icon('trash-2', 17) + 'Von Liste entfernen', 'danger wide', r.id) : ''}`,
     'buy',
@@ -306,11 +309,13 @@ Object.assign(actions, {
   },
   checkout: () => {
     const checked = visibleCart().filter((r) => r.checked),
-      n = checked.filter((r) => r.product).length;
+      n = checked.filter((r) => r.product || r.bbk).length,
+      extras = checked.filter((r) => r.bbk).map((r) => bbk.item(r.bbk)).filter(Boolean);
     modal(
       'Einkauf abschließen?',
-      `<p>${n ? 'Ins Regal kommen ' + n + ' Vorratsartikel. ' : ''}${checked.length - n ? checked.length - n + ' Alltagsartikel oder Zutaten verschwinden von der Liste. ' : ''}Offene Artikel bleiben stehen.</p>
+      `<p>${n ? 'In den Vorrat kommen ' + n + ' Artikel. ' : ''}${checked.length - n ? checked.length - n + ' Alltagsartikel oder Zutaten verschwinden von der Liste. ' : ''}Offene Artikel bleiben stehen.</p>
       ${n ? '<p class="fine">Kontrolliere Menge und Packungsgröße. Datumsangaben kannst du auch später im Vorrat ergänzen.</p>' : ''}
+      ${bbk.foodNote(extras)}
       ${btn('confirmCheckout', icon('check', 19) + 'Einkauf übernehmen', 'primary wide')}${btn('close', 'Abbrechen', 'secondary wide mt')}`
     );
   },

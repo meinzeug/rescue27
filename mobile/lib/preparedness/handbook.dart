@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../cloud.dart' show vault;
+import '../energy/view.dart' show EnergyLink;
 import 'knowledge.dart';
 import 'pantry.dart';
 
@@ -107,17 +108,24 @@ class PreparednessLinks extends StatelessWidget {
       'book',
       () => showHandbook(context, profile),
     );
-    return LayoutBuilder(
-      builder: (_, box) =>
-          box.maxWidth < 300 || MediaQuery.textScalerOf(context).scale(14) > 17
-          ? Column(children: [stock, const SizedBox(height: 8), book])
-          : Row(
-              children: [
-                Expanded(child: stock),
-                const SizedBox(width: 9),
-                Expanded(child: book),
-              ],
-            ),
+    return Column(
+      children: [
+        LayoutBuilder(
+          builder: (_, box) =>
+              box.maxWidth < 300 ||
+                  MediaQuery.textScalerOf(context).scale(14) > 17
+              ? Column(children: [stock, const SizedBox(height: 8), book])
+              : Row(
+                  children: [
+                    Expanded(child: stock),
+                    const SizedBox(width: 9),
+                    Expanded(child: book),
+                  ],
+                ),
+        ),
+        const SizedBox(height: 9),
+        const EnergyLink(),
+      ],
     );
   }
 }
@@ -733,7 +741,9 @@ class _DetailState extends State<_Detail> {
                         if (c.urgent) ...[
                           if (c.warn.isNotEmpty) const SizedBox(height: 7),
                           if (c.police) ...[
-                            const Text('Vermisstenmeldung in Deutschland sofort an die Polizei. Bei akuter Bergnot oder einem medizinischen Notfall 112 rufen.'),
+                            const Text(
+                              'Vermisstenmeldung in Deutschland sofort an die Polizei. Bei akuter Bergnot oder einem medizinischen Notfall 112 rufen.',
+                            ),
                             const SizedBox(height: 9),
                             FilledButton.icon(
                               onPressed: () => _launch(Uri.parse('tel:110')),
@@ -741,7 +751,9 @@ class _DetailState extends State<_Detail> {
                               label: const Text('110 · Polizei öffnen'),
                             ),
                           ] else
-                            const Text('Achte auf deine eigene Sicherheit. Bei Brand oder medizinischem Notfall in Deutschland sofort 112 versuchen.'),
+                            const Text(
+                              'Achte auf deine eigene Sicherheit. Bei Brand oder medizinischem Notfall in Deutschland sofort 112 versuchen.',
+                            ),
                           const SizedBox(height: 9),
                           FilledButton.icon(
                             style: FilledButton.styleFrom(

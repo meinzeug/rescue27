@@ -1,5 +1,7 @@
 'use strict';
 const model = require('../../mobile/assets/pantry/model');
+const suggestions = new Map(require('../../mobile/assets/pantry/bbk-data').groups
+  .flatMap(group => group.items.filter(item => !item.product).map(item => [item.id,item])));
 const recipes = new Map(require('../../mobile/assets/pantry/recipes').map(r => [r.id, r.steps.length]));
 const tasks = new Set(require('../../mobile/assets/pantry/supplies').weeks.flatMap(w => w.tasks.map(t => t.id)));
 const fields = Object.keys(model.fresh());
@@ -14,7 +16,7 @@ const only = (v, keys) => record(v) && Object.keys(v).every(key => keys.includes
 const market = v => typeof v === 'string' && Object.hasOwn(model.markets,v);
 const rowFields = ['id','product','name','qty','date','unit','pack'];
 const stockFields = rowFields.concat('category','place','recipe','created','kcal','liters','deadline','checkTime','barcode');
-const cartFields = rowFields.concat('market','checked');
+const cartFields = rowFields.concat('market','checked','bbk');
 const places = ['Regal','Kochvorrat','Kühlschrank','Gefrierfach'];
 const categories = ['Essen','Wasser','Ausrüstung','Hygiene','Gesundheit','Gekocht'];
 
@@ -46,6 +48,10 @@ function checkPantry(s, ensure) {
       if(!r.product || cart)ensure(text(r.name) && text(r.unit));
       if(cart){
         ensure(market(r.market) && typeof r.checked==='boolean');
+        if('bbk' in r){
+          const entry=suggestions.get(r.bbk);
+          ensure(!r.product && entry && entry.name===r.name && entry.unit===r.unit);
+        }
         continue;
       }
       ensure(places.includes(r.place));

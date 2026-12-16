@@ -1,4 +1,4 @@
-# RESCUE27 2.3.0 selbst betreiben
+# RESCUE27 2.4.0 selbst betreiben
 
 Der Standarddienst verbindet das Web-Dashboard und die Android-Variante `dorf`. Ein einzelner Node-Prozess bedient HTTP und WebSockets auf dem lokalen IPv4-Loopback-Port `18427`. Caddy übernimmt HTTPS und WSS. Beide SQLite-Datenbanken liegen auf dem lokalen Datenträger. Die [optionale Firebase-Variante](../README.md) hat eigene Konten und einen getrennten Datenbestand.
 
@@ -26,19 +26,19 @@ env -u RESCUE27_SMOKE_URL node call-smoke.js
 
 ## Paket mit den benötigten Dateien bauen
 
-Die folgenden Bash-Befehle beginnen im Projektstamm. Die Verzeichnisstruktur ist wichtig. Die Bestandsprüfung lädt das Modell, die Vorratsplanung und die Rezepte aus den gemeinsam genutzten App-Dateien. Der Webserver veröffentlicht davon nur `model.js` und `supplies.js`.
+Die folgenden Bash-Befehle beginnen im Projektstamm. Die Verzeichnisstruktur ist wichtig. Die Bestandsprüfung lädt das Modell, die Vorratsplanung und die Rezepte aus den gemeinsam genutzten App-Dateien. Der Webserver veröffentlicht davon nur `model.js`, `bbk-data.js` und `supplies.js`.
 
 ```bash
 set -euo pipefail
-tar -czf rescue27-2.3.0.tar.gz \
-  backend/standalone/{server.js,stock.js,calls.js,family.js,products.js,package.json,package-lock.json} \
+tar -czf rescue27-2.4.0.tar.gz \
+  backend/standalone/{server.js,stock.js,calls.js,family.js,products.js,energy.js,energy-sources.js,energy-gas.js,package.json,package-lock.json} \
   backend/standalone/deploy/{rescue27.service,rescue27.caddy} \
   backend/functions/{account,bridge,catalog,lending,mail,runtime,selfhost,service,shared,social,sqlite-store,team,transport}.js \
-  backend/dashboard/{index.html,datenschutz.html,dashboard.css,datenschutz.css,icon.svg,manrope.woff2,pantry.webp} \
-  backend/dashboard/{app,family,family-model,icons,lending,pantry,team,ui}.js \
+  backend/dashboard/{index.html,datenschutz.html,dashboard.css,datenschutz.css,energy.css,icon.svg,manrope.woff2,pantry.webp} \
+  backend/dashboard/{app,bbk,energy,family,family-model,icons,lending,pantry,team,ui}.js \
   backend/dashboard/{LICENSE-Lucide,LICENSE-Manrope}.txt \
-  mobile/assets/pantry/{model,recipes,supplies}.js
-sha256sum rescue27-2.3.0.tar.gz
+  mobile/assets/pantry/{model,recipes,supplies,bbk-data}.js
+sha256sum rescue27-2.4.0.tar.gz
 ```
 
 Das Paket enthält weder Laufzeitdaten noch Zugangsdaten, Tests, lokale `node_modules` oder die Firebase-Einstiegsdatei. Die Prüfsumme über einen vertrauenswürdigen Weg mit der Datei am Ziel vergleichen. Bei Änderungen am Dashboard oder an Modulimporten die Dateiliste erneut prüfen.
@@ -50,14 +50,14 @@ Auf dem Zielsystem im Verzeichnis des geprüften Archivs als regulärer Installa
 ```bash
 set -euo pipefail
 work=$(mktemp -d)
-tar -xzf rescue27-2.3.0.tar.gz -C "$work"
+tar -xzf rescue27-2.4.0.tar.gz -C "$work"
 (
   cd "$work/backend/standalone"
   npm ci --include=optional --ignore-scripts --no-audit --no-fund
   node -e "require('node:sqlite'); require('sharp'); require('ws'); require('./server')"
 )
 sudo install -d -m 0755 /opt/rescue27/releases
-release=$(sudo mktemp -d /opt/rescue27/releases/2.3.0.XXXXXXXX)
+release=$(sudo mktemp -d /opt/rescue27/releases/2.4.0.XXXXXXXX)
 sudo cp -a "$work/." "$release/"
 sudo chown -R root:root "$release"
 sudo chmod -R a+rX,go-w "$release"
@@ -131,6 +131,24 @@ Außer der Vorschau liefern alle Antworten die aktuellen `groups` mit gruppenlok
 Einzelartikel zeigen nur Name, Einheit und Gesamtmenge. Umbenennen, Wechsel der Einheit oder Kategorie und Entfernen aus dem Regal beenden die betreffende Freigabe. Liter und Energie eigener Artikel fließen nur bei zusätzlicher Freigabe der passenden Kategorie ein. Gesundheitsartikel, Preise, Lagerorte, Kochdaten und freie Einkaufszeilen bleiben privat. Bereits empfangene Informationen können nach einem Widerruf auf fremden Geräten verbleiben.
 
 Nur der eigene Mitgliedseintrag enthält `customIds` und die zugehörigen `customGrants` mit Kennung, Name, Einheit und Kategorie. Android prüft diese Merkmale auch bei einer Mengenänderung ohne Internet. Fehlen sie im älteren Zwischenspeicher, bleibt der Einzelartikel bis zum aktuellen Abruf von der Funkübertragung ausgeschlossen.
+
+## Öffentliche Energielage
+
+Der Prozess aus `node server.js` lädt beim Start und alle 120 Sekunden die konfigurierten Quellen. Der öffentliche Lesezugriff über `GET /api/energy` liefert die gespeicherte Übersicht. Ein Seitenaufruf löst keinen zusätzlichen Abruf bei den externen Anbietern aus. Der Endpunkt braucht weder Cookie noch Zugangsschlüssel. Die Tests verwenden `createServer({dataDir, energySources})` mit isolierten Daten und simulierten Quellen. Ohne `energySources` bleibt die Fabrik offline.
+
+| Feld | Bedeutung |
+| --- | --- |
+| `checkedAt`, `intervalSeconds` | Abschluss des letzten Durchlaufs in Unix-Millisekunden und Takt in Sekunden. 0 bedeutet noch kein Durchlauf. |
+| `sources[]` | Je Quelle Kennung, Typ, Name, HTTPS-Link, Abdeckung, `lastSuccess` in Unix-Millisekunden, `stale` und `rows`. |
+| `rows[]` | Land und Ländercode, Titel, Einordnung und je nach Quelle Link, fachliches Datum, Anzahl ungeplanter Ausfälle oder Speicherfüllstand in Prozent. Ein fehlender Wert ist unbekannt. |
+
+Der Dienst speichert nur den letzten Bericht in `energy_snapshot`. Nach einem Neustart kennzeichnet er die zwischengespeicherten Quellen bis zum nächsten Erfolg als veraltet. Ein fehlgeschlagener Abruf setzt nur die betroffene Quelle auf veraltet. Der Dienst kennzeichnet auch mehr als fünf Minuten zurückliegende erfolgreiche Prüfungen. Zusätzlich haben die Anbieter eigene Zeitstände. Die [Quellenübersicht](../../README.md#energielage) erklärt Reichweite, Urheber und Aktualisierungsrhythmus.
+
+Die Betreiberstatistik zählt ausschließlich ungeplante Unterbrechungen in aktiven, aktuellen und plausiblen Teilnetzen. Sie veröffentlicht keine Einzelstandorte. Ein fehlender oder fehlerhafter Betreiber ist keine Nullmeldung. Die Erkennung von Warntiteln und Pressemitteilungen anhand deutscher Schlüsselwörter kann Einträge übersehen oder zu viel erfassen. Der Gasadapter wertet die veröffentlichte Lagebeschreibung unabhängig von Speicherständen aus. Bei geänderten Formaten zuerst die Originalquelle und das jeweilige Abrufdatum prüfen. Der explizite Integrationstest mit den Gasquellen läuft mit `RESCUE27_GAS_LIVE=1 node --test energy-gas.test.js`.
+
+## BBK-Vorschläge
+
+`/pantry/bbk-data.js` stellt dieselben lokal mitgelieferten Vorschläge wie die Android-App bereit. Für reguläre Katalogartikel wird die bestehende Produktkennung wiederverwendet. Neue individuelle Einkaufseinträge enthalten `bbk`, eine feste Artikelkennung. Die Serverprüfung gleicht Name und Einheit mit dem Katalog ab. Der Kaufabschluss erzeugt daraus editierbare eigene Bestände. Gesundheitsartikel bleiben aus Familienansichten ausgeschlossen. Bei einer Änderung des Katalogs bereits verwendete Kennungen und Einheiten beibehalten oder kontrolliert migrieren.
 
 ## Produktsuche über die API
 

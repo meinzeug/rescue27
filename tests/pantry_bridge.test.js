@@ -246,3 +246,41 @@ test('Barcode opens a private draft, escapes the response and persists only afte
   assert.match(again.sheet.innerHTML,/400 g/);
   assert.equal(again.messages.length,0);
 });
+
+test('BBK selection in the embedded pantry survives a restart and checkout only books the chosen rows', () => {
+  const ui = load({storage: browserStorage()});
+  ui.start(null, 'stock');
+  ui.click('bbk');
+  assert.match(ui.main.innerHTML, /BBK-Empfehlungen/);
+  const items = ui.context.BBK_DATA.groups.flatMap(g => g.items);
+  const water = items.find(row => row.product === 'water');
+  const hygiene = items.find(row => row.category === 'Hygiene' && !row.product);
+  assert.equal(ui.messages.length, 0);
+  ui.context.ids = [water.id, hygiene.id];
+  vm.runInContext(`
+    view.chosen = new Set(ids);
+    actions.bbkAdd('cart')
+  `, ui.context);
+  assert.equal(ui.messages.length,0);
+  assert.equal(ui.sheet.open,true);
+  vm.runInContext(`
+    forms.bbk({market:'NP'}, 'cart', {getAll(key){return key==='items'? ids : ['4','2'];}})
+  `, ui.context);
+  const first = JSON.parse(ui.messages.at(-1));
+  assert.equal(first.stock.length, 0);
+  assert.equal(first.cart.length, 2);
+  assert.equal(first.cart[1].bbk, hygiene.id);
+  const resumed = load({storage:browserStorage()});
+  resumed.start(first, 'shop');
+  resumed.click('checkBuy', first.cart[1].id);
+  resumed.click('checkout');
+  resumed.click('confirmCheckout');
+  const saved = JSON.parse(resumed.messages.at(-1));
+  assert.equal(saved.cart.length, 1);
+  assert.equal(saved.cart[0].product, 'water');
+  assert.equal(saved.stock.length, 1);
+  assert.equal(saved.stock[0].name, hygiene.name);
+  assert.equal(saved.stock[0].qty, 2);
+  assert.equal(saved.stock[0].category, 'Hygiene');
+  assert.equal(model.summary(saved).liters, 0);
+});

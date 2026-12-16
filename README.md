@@ -6,6 +6,8 @@
 
 <p align="center">
   <a href="https://rescue.dorfspy.de">Dashboard</a> &nbsp;·&nbsp;
+  <a href="#energielage">Energielage</a> &nbsp;·&nbsp;
+  <a href="#bbk-empfehlungen">BBK-Checkliste</a> &nbsp;·&nbsp;
   <a href="docs/anrufe.md">Telefonieren</a> &nbsp;·&nbsp;
   <a href="docs/einstieg.md">Erste Schritte</a> &nbsp;·&nbsp;
   <a href="docs/funkpruefung.md">Funkprobe</a> &nbsp;·&nbsp;
@@ -17,7 +19,34 @@
 
 Wer in der Nähe hat eine geladene Powerbank? Wer kann der Nachbarin einen Kanister Wasser bringen? Wie kommt eine Nachricht an, wenn zwei Handys zu unterschiedlichen Zeiten am selben Ort sind?
 
-Mit **RESCUE27 2.3** planen mehrere Haushalte gemeinsam, was sie anschaffen und im Ernstfall mitbringen. Die Android-App verbindet den eigenen Vorrat mit Barcodescanner, Geräteverleih, Nachrichten, Sprach- und Videoanrufen. Die 350 bebilderten Anleitungen für Wohnung, Haus und Wildnis liegen direkt auf dem Handy.
+Mit **RESCUE27 2.4** planen mehrere Haushalte gemeinsam, was sie anschaffen und im Ernstfall mitbringen. Eine optionale Checkliste nach BBK-Empfehlungen und die neue Energielage ergänzen Vorrat, Barcodescanner, Geräteverleih, Nachrichten, Sprach- und Videoanrufe. Die 350 bebilderten Anleitungen für Wohnung, Haus und Wildnis liegen direkt auf dem Handy.
+
+## Energielage
+
+<p align="center"><img src="docs/bilder/RESCUE27-Energielage.png" width="100%" alt="Energielage im Browser am 16. Dezember 2026 mit regionalen Strommeldungen und Speicherwerten für Deutschland und EU"></p>
+
+*Momentaufnahme aus dem Testbetrieb. Aktuelle Daten stehen im Dashboard.*
+
+Auf der Startseite der Android-App und im Web-Dashboard findest du **Energielage**. Wähle Strom, Speicher, Gas oder Meldungen und suche nach dem Land. Der [Dorfspy-Dienst](https://rescue.dorfspy.de/api/energy) prüft seine Quellen alle zwei Minuten. Die letzte Abfrage und das Datum einer Messung können auseinanderliegen. Eine neue Abfrage macht aus einem Tageswert keinen Live-Messwert.
+
+| Bereich | Was ist erfasst? |
+| --- | --- |
+| Strom | Das [Bundeswarnportal](https://warnung.bund.de/) liefert deutschlandweite Warntitel. RESCUE27 sucht darin nach Strom- und Gasunterbrechungen. Die Auswertung von [powercut.io](https://powercut.io/#data-license-v1) zählt ungeplante Ausfälle in aktuell meldenden europäischen Teilnetzen. Die Betreiberübersicht wird etwa alle zehn Minuten erneuert. |
+| Speicher | Tageswerte für Deutschland, EU, Österreich, Frankreich und Italien aus [energiedashboard.ch des Schweizer Bundesamts für Energie, Daten von GIE/AGSI](https://opendata.swiss/de/dataset/energiedashboard-ch-fullstande-gasspeicher-eu). |
+| Gasversorgung | Die [Bundesnetzagentur](https://www.bundesnetzagentur.de/DE/Gasversorgung/aktuelle_gasversorgung/artikel.html) veröffentlicht eine datierte Lagebewertung. Aus dem Füllstand allein lässt sich keine Mangellage ableiten. |
+| Meldungen | Auswahl energiebezogener Titel aus den [Pressemitteilungen der Bundesnetzagentur](https://www.bundesnetzagentur.de/DE/Service/RSSNewsfeed/rssnewsfeed.html) mit Link zum Original. |
+
+**Abdeckung in Deutschland.** Für lokale Stromunterbrechungen erfasst die Betreiberübersicht derzeit München und Südhessen. Im übrigen Bundesgebiet können amtliche Warnungen erscheinen. Nicht jeder Ausfall löst eine Warnung aus. Ein fehlender Treffer ist keine Entwarnung. Prüfe bei Bedarf den örtlichen Netzbetreiber und amtliche Hinweise.
+
+Die Android-Variante `dorf` holt den Bericht beim Start und im Vordergrund. Bei fehlendem Internet bleibt die letzte erfolgreich geladene Übersicht mit Zeitstempel auf dem Gerät. Bei einer Störung nur einer Quelle behält der Dienst deren bisherige Werte und kennzeichnet sie. Für die Abfrage sind weder Konto noch Standort nötig. Die App verschickt keine automatischen Katastrophenwarnungen.
+
+## BBK-Empfehlungen
+
+Unter **Vorräte → Vorrat → BBK-Empfehlungen** stehen 87 optionale Artikel in 15 Gruppen mit 40 kurzen Tipps bereit. Grundlage sind die [Checklisten des Bundesamts für Bevölkerungsschutz und Katastrophenhilfe](https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Ratgeber-Checkliste/ratgeber-checkliste_node.html) und seine [Hinweise für Stromausfälle](https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Stromausfall/stromausfall_node.html). RESCUE27 ergänzt konkrete Beispielprodukte, Packungsgrößen und eine Mengenrechnung. Wähle aus, was zu deinem Haushalt passt.
+
+Markiere zum Beispiel eine Stirnlampe, Ersatzbatterien und eine warme Decke. Über **Schon da** erfasst du vorhandene Dinge. Über **Einkauf** planst du den nächsten Kauf. Erst der abgeschlossene Einkauf überträgt abgehakte Vorschläge in den Bestand. Die [Anleitung](docs/vorrat.md) erklärt die Wasserrechnung und wie du die Liste mit dem Vierwochenplan nutzt. Die Empfehlungen liegen offline im Android-Paket.
+
+<p align="center"><img src="docs/bilder/RESCUE27-BBK.png" width="100%" alt="BBK-Checkliste des Testhaushalts mit Wasserberechnung, Einkauf und vorhandenen Mengen"></p>
 
 ## Mehrere Haushalte, zwei Wege zur Verbindung
 
@@ -156,7 +185,7 @@ sequenceDiagram
 
 Alex und Carla bestätigen sich persönlich. Das Zwischenhandy kann eine verschlossene Kopie freiwillig weitertragen, ohne die beiden zu kennen. Es sieht keine Nachrichtentexte. Zeit und Größe der Übertragung können sichtbar bleiben. Die [Netzdokumentation](docs/netz.md) erläutert Speichergrenzen, Schlüssel und die optionale Internetbrücke.
 
-## Teststand 2.3 und Grenzen
+## Teststand 2.4 und Grenzen
 
 | Bereich | Geprüft und noch offen |
 | --- | --- |

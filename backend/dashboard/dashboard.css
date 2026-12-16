@@ -456,3 +456,67 @@ button.family-stat:hover {border-color:#9cbaa4;background:#f3f7ef}
   .family-stat .shortage {text-align:right;justify-content:flex-end}
   .share-grid {grid-template-columns:1fr}
 }
+
+/* Optional BBK checklist in the household inventory */
+.bbk-heading>.section-head {margin-bottom:8px}
+.bbk-heading>p {font-size:14px;max-width:82ch}
+.bbk-heading>.filters {margin-top:20px}
+.bbk-help {margin:11px 0 0}
+#bbk-water {margin-top:20px;padding:20px 22px;background:#eef6f5;border-radius:17px}
+#bbk-water .tile {background:#d6eae9;color:#216c6e}
+#bbk-water small,.bbk-group small {margin-top:3px}
+.bbk-range {display:flex;gap:4px;padding:4px;background:#daeae7;border-radius:13px}
+.bbk-range button {padding:8px 14px;min-height:37px;font-size:13px;border-radius:10px}
+.bbk-range button[aria-pressed=true] {background:white;box-shadow:0 2px 6px #173f3215;color:#103629}
+.bbk-range button:hover {color:#287651}
+.bbk-numbers {display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:17px 0}
+.bbk-numbers>div {border-left:1px solid #cbdedb;padding-left:clamp(12px,2vw,26px)}
+.bbk-numbers>div:first-child {border-left:0;padding:0}
+.bbk-numbers b {font-size:clamp(17px,2vw,22px);letter-spacing:-.03em}
+.bbk-suggestion {display:flex;align-items:center;gap:8px;color:var(--leaf);font-size:14px;font-weight:690}
+.bbk-group {padding-block:0;margin-bottom:12px}
+.bbk-group summary {display:flex;align-items:center;gap:15px;cursor:pointer;list-style:none;padding:17px 0;user-select:none}
+.bbk-group summary::-webkit-details-marker {display:none}
+.bbk-group summary b {font-size:17px;letter-spacing:-.02em}
+.bbk-group[open] summary>svg {transform:rotate(180deg)}
+.bbk-group[open] summary>.tile {background:var(--forest);color:#fff}
+.bbk-advice {padding:14px 18px;font-size:14px;color:#42594d;background:var(--paper);border-radius:14px;margin-bottom:4px}
+.bbk-advice ul {margin:0;padding-left:18px}
+.bbk-advice li::marker {color:#b66227}
+.bbk-advice li+li {margin-top:6px}
+.bbk-source {display:inline-flex;align-items:center;gap:7px;color:var(--leaf);font-size:13px;font-weight:690;line-height:1.55}
+.bbk-advice ul+.bbk-source {margin-top:10px}
+.bbk-item {display:grid;grid-template-columns:1fr auto;align-items:center;gap:14px;padding:19px 0}
+.bbk-item+.bbk-item {border-top:1px solid var(--line)}
+.bbk-levels {display:flex;flex-wrap:wrap;gap:6px 15px;margin-top:8px}
+.bbk-levels span {font-size:13px;color:var(--muted)}
+.bbk-levels .present {color:#236448}
+.bbk-levels .planned {color:#924315}
+.bbk-levels b {margin-left:2px}
+@media (max-width:660px) {
+  .pantry-tabs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;overflow:visible}
+  .pantry-tabs .btn {padding:9px 5px;min-height:42px;font-size:13px;white-space:normal}
+  .bbk-heading .section-head {gap:5px 13px}
+  .bbk-heading>p,.bbk-advice {font-size:13px}
+  #bbk-water {padding:15px;margin-top:15px}
+  #bbk-water .section-head {gap:12px}
+  #bbk-water .inline {gap:9px}
+  #bbk-water small,.bbk-group small,.bbk-help {font-size:12px}
+  .bbk-range,.bbk-suggestion .btn {width:100%}
+  .bbk-range button {flex:1;text-align:center;min-height:39px}
+  .bbk-numbers {grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0 15px;gap:9px}
+  .bbk-numbers>div:nth-child(odd) {border:0;padding:0}
+  .bbk-suggestion .btn {font-size:13px;padding:10px 9px}
+  .bbk-group summary {gap:10px;padding-block:15px}
+  .bbk-group summary b {font-size:16px}
+  .bbk-group summary .tile {width:36px;height:36px;border-radius:12px}
+  .bbk-advice {padding:13px}
+  .bbk-item {grid-template-columns:1fr;gap:12px;padding:16px 0}
+  .bbk-item .actions {display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .bbk-item .btn {font-size:13px;min-height:43px;padding:9px 4px;gap:6px}
+}
+@media (max-width:360px) {
+  .bbk-item .btn {gap:4px;font-size:12px}
+  .bbk-item .btn svg {width:16px}
+  #bbk-water .tile {display:none}
+}

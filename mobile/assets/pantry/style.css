@@ -1496,3 +1496,243 @@ dialog[open] {
 }
 
 .pantry-heading { color: var(--dark); font-size: 1.1rem; letter-spacing: -.3px; }
+
+/* BBK recommendations share the pantry's normal stock and shopping list. */
+.bbk-entry {
+  margin: 14px 0;
+  background: #edf3e9;
+  border-color: #dce8d7;
+}
+.bbk-entry .line {
+  padding-block: 12px;
+}
+.bbk-entry .icon:first-child {
+  color: var(--dark);
+}
+.bbk,
+.bbk-add,
+#bbk-error {
+  overflow-wrap: anywhere;
+}
+.bbk-water {
+  margin-bottom: 20px;
+  padding: clamp(14px, 4vw, 22px);
+  background: #e2f0f3;
+  color: #163f50;
+  border-radius: var(--card);
+}
+.bbk-water .between,
+.bbk-counts,
+.bbk-water h2,
+.bbk-period {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.bbk-water h2 {
+  font-size: 18px;
+}
+.bbk-period {
+  border-radius: 22px;
+  background: #fff;
+  padding: 3px;
+  gap: 0;
+}
+.bbk-period button {
+  min-height: 38px;
+  font-size: 13px;
+  padding: 7px 11px;
+  border-radius: 21px;
+}
+.bbk-period [aria-pressed=true] {
+  background: #23596e;
+  color: #fff;
+}
+.bbk-water p {
+  margin: 8px 0 11px;
+  font-size: 14px;
+}
+.bbk-water b {
+  font-size: 21px;
+}
+.bbk-water .meter {
+  background: #c3dce2;
+}
+.bbk-water .meter span {
+  background: #2f728a;
+}
+.bbk-water small {
+  margin-top: 10px;
+  color: #42626c;
+}
+.bbk-counts {
+  gap: 6px 16px;
+  margin-top: 10px;
+}
+.bbk-counts div,
+.bbk-have,
+.bbk-planned {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 720;
+  font-size: 14px;
+  color: var(--dark);
+}
+.bbk-counts div + div,
+.bbk-planned {
+  color: #964113;
+}
+.bbk .fine {
+  margin: 8px 0 14px;
+}
+.bbk-hint {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: #44594c;
+}
+.bbk-group,
+.bbk-sources {
+  margin-bottom: 10px;
+}
+.bbk-group > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 36px 14px 14px;
+}
+.bbk-group summary:after,
+.bbk-sources summary:after {
+  right: 18px;
+  top: calc(50% - 6px);
+}
+.bbk-group[open] > summary:after,
+.bbk-sources[open] > summary:after {
+  top: calc(50% - 2px);
+}
+.bbk-group summary:focus-visible,
+.bbk-sources summary:focus-visible {
+  outline-offset: -4px;
+}
+.bbk-group[open] summary {
+  background: #edf3e9;
+}
+.bbk-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 13px 17px;
+  cursor: pointer;
+  border-top: 1px solid var(--line);
+}
+.bbk-item input {
+  margin-top: 2px;
+}
+.bbk-item small {
+  margin-top: 1px;
+}
+.bbk-item:has(input:checked) {
+  background: #f0f7ee;
+}
+.bbk-have,
+.bbk-planned {
+  margin-top: 5px;
+  font-size: 13px;
+}
+.bbk-tips,
+.bbk-sources {
+  padding: 14px 16px;
+  font-size: 14px;
+}
+.bbk-tips {
+  background: #faf6ea;
+  color: #564729;
+}
+.bbk-tips ul {
+  padding-left: 18px;
+}
+.bbk-tips li {
+  margin: 7px 0;
+}
+.bbk-source {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding-block: 9px;
+  min-height: 44px;
+  font-size: 13px;
+}
+.bbk-sources > summary {
+  padding: 2px 24px 2px 0;
+}
+.bbk-sources > summary:after {
+  right: 4px;
+}
+.bbk-add {
+  border-top: 1px solid var(--line);
+  padding-top: 11px;
+}
+.bbk-add .field {
+  margin-top: 9px;
+}
+#bbk-error {
+  color: #a7341e;
+}
+#bbk-selection:not(:empty) {
+  height: 128px;
+}
+.bbk-dock {
+  position: fixed;
+  bottom: var(--nav);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: var(--max);
+  z-index: 4;
+  padding: 2px var(--pad) 13px;
+  border-top: 1px solid var(--line);
+  background: #fff;
+  box-shadow: 0 -7px 22px #19311f12;
+}
+.bbk-dock .between {
+  flex-wrap: wrap;
+  gap: 0 8px;
+  padding-block: 2px 4px;
+}
+.bbk-dock .pair button {
+  padding-inline: 8px;
+}
+@media (max-width: 370px) {
+  .bbk-group > summary {
+    padding: 13px 31px 13px 11px;
+    gap: 8px;
+  }
+  .bbk-group .bubble {
+    width: 32px;
+    height: 32px;
+    border-radius: 11px;
+  }
+  .bbk-item {
+    gap: 11px;
+    padding-inline: 13px;
+  }
+  .bbk-period button {
+    padding-inline: 9px;
+  }
+}
+.bbk .chips {
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-inline: 0;
+  padding-inline: 0;
+}
+.bbk .chip {
+  flex-grow: 1;
+  padding-inline: clamp(7px, 2.4vw, 14px);
+}
+@media (max-width: 370px) {
+  .bbk .chip {
+    font-size: 12px;
+  }
+}

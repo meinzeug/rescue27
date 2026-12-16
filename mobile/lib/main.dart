@@ -4,6 +4,7 @@ import 'dart:io' show Platform;
 import 'calls/service.dart';
 import 'calls/view.dart';
 import 'family/controller.dart';
+import 'energy/feed.dart';
 import 'family/access.dart';
 import 'package:app_links/app_links.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -124,6 +125,7 @@ class RescueApp extends StatefulWidget {
 }
 
 class _RescueAppState extends State<RescueApp> {
+  static const _preloadEnergy = appFlavor == 'dorf' && dorf && !demo && !localBackend;
   bool guest = false;
   User? user;
   StreamSubscription<User?>? auth;
@@ -135,6 +137,7 @@ class _RescueAppState extends State<RescueApp> {
   @override
   void initState() {
     super.initState();
+    if (_preloadEnergy) EnergyFeed.shared.start();
     if (widget.connected) {
       if (dorf) {
         dorfServer.addListener(_serverChanged);
@@ -166,6 +169,7 @@ class _RescueAppState extends State<RescueApp> {
 
   @override
   void dispose() {
+    if (_preloadEnergy) EnergyFeed.shared.stop();
     if (dorf) dorfServer.removeListener(_serverChanged);
     auth?.cancel();
     links?.cancel();

@@ -13,6 +13,7 @@ function render(scroll = window.scrollY) {
     calendar: calendarPage,
     recipes: recipesPage,
     stock: stockPage,
+    bbk: bbk.page,
     gear: gearPage,
     shop: shoppingPage,
     recipe: recipePage,
@@ -27,6 +28,7 @@ function render(scroll = window.scrollY) {
     {
       calendar: 'plan',
       gear: 'stock',
+      bbk: 'stock',
       recipe: 'recipes',
       cook: 'recipes',
       settings: 'home',
@@ -92,6 +94,7 @@ function home() {
       <div class="between caption"><span>${checked} von ${tasks.length} Aufgaben erledigt</span><span>${shortDate(M.offset(state.start, (week - 1) * 7))} – ${shortDate(M.offset(state.start, 7 * week - 1))}</span></div>`,
       'panel weekcard'
     )}
+    ${bbk.entry()}
     ${heading('Heute vorkochen', 'allRecipes', 'Alle Rezepte')}
     <div class="rail">${recipeRail()}</div>
     ${s.portions ? `<div class="panel mt">${linkRow('cooked', 'snowflake', portions(s.portions) + ' vorgekocht', 'Kühlvorrat ansehen')}</div>` : ''}
@@ -110,6 +113,7 @@ function planPage() {
     <section class="banner"><span class="overline">${shortDate(M.offset(state.start, (w - 1) * 7))} – ${shortDate(M.offset(state.start, w * 7 - 1))} · ${people()}</span>
     <h2>${week.title}</h2><p>${week.description}</p>${meter(plan.complete, plan.total)}
     <small>${plan.complete} von ${plan.total} Aufgaben und Vorratszielen erreicht</small></section>
+    ${bbk.entry()}
     ${heading('Diese Woche')}
     <div class="panel">${week.tasks
       .map(

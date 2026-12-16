@@ -1,13 +1,13 @@
 {
   "name": "rescue27-service",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "private": true,
   "engines": {
     "node": ">=22.16.0"
   },
   "scripts": {
     "start": "node server.js",
-    "test": "node --test ./server.test.js ./calls.test.js ./family.test.js ./products.test.js"
+    "test": "node --test ./server.test.js ./calls.test.js ./family.test.js ./products.test.js ./energy*.test.js"
   },
   "dependencies": {
     "sharp": "0.35.6",
