@@ -36,7 +36,7 @@ function stockResults() {
       const p = productInfo(r);
       return (
         (filter === 'Alle' || filter === p.category || (filter === 'Bald fällig' && dueSoon(r))) &&
-        [p.name, p.category, r.place].join(' ').toLowerCase().includes(query.trim().toLowerCase())
+        [p.name, p.category, r.place, r.barcode].join(' ').toLowerCase().includes(query.trim().toLowerCase())
       );
     })
     .sort((a, b) => (a.date || 'z').localeCompare(b.date || 'z'));
@@ -68,7 +68,8 @@ function stockResults() {
 function catalog() {
   modal(
     'Vorrat hinzufügen',
-    `${btn('custom', icon('pencil', 18) + 'Eigener Artikel', 'secondary wide')}
+    `${window.rescueCanScan ? btn('scanProduct', icon('search', 18)+'Barcode scannen', 'primary wide mb') : ''}
+    ${btn('custom', icon('pencil', 18) + 'Eigener Artikel', 'secondary wide')}
     <p class="fine">Wähle die passende Packung. Gerichte lagerst du direkt aus einem Rezept ein.</p>
     <div class="panel">${S.products.map((p) => btn('product', `${bubble(p.category)}<span class="grow"><strong>${p.name}</strong><small>${p.pack}</small></span>${icon('plus', 18)}`, 'line linkrow', p.id)).join('')}</div>`
   );
@@ -93,9 +94,11 @@ function stockDialog(row) {
       <div id="customDetails">${customDetails(row.category, row)}</div>`
         : `<h3>${esc(p.name)}</h3><p class="muted">${p.pack || row.place}${row.created ? ' · gekocht am ' + dateText(row.created) : ''}</p>`
     }
+    ${row.barcode ? '<p class="fine">GTIN ' + esc(row.barcode) + '</p>' + input('barcode',row.barcode,'type="hidden"') : ''}
+    ${row.importNote ? '<p class="fine">' + esc(row.importNote) + '</p>' : ''}
     ${row.recipe ? block('Lagerhinweis', recipe(row.recipe).storage, 'snowflake') : ''}
-    <div class="pair">${field('Menge', numeric('qty', row.qty))}
-      ${custom ? field('Einheit', choose('unit', arrOptions(Object.keys(unitLabels)), row.unit)) : field('Einheit', input('unit', p.unit, 'readonly'))}</div>
+    <div class="pair">${field('Menge', custom ? input('qty',row.qty,'type="number" inputmode="decimal" min="0.001" max="99999" step="0.001" required') : numeric('qty', row.qty))}
+      ${custom ? field('Einheit', input('unit', row.unit, 'list="stock-units" required maxlength="80" pattern=".*\\S.*"') + '<datalist id="stock-units">' + Object.keys(unitLabels).map(u=>'<option value="'+esc(u)+'"></option>').join('') + '</datalist>') : field('Einheit', input('unit', p.unit, 'readonly'))}</div>
     ${row.recipe ? `<p>Prüfen am ${dateText(row.date)} ${row.checkTime || ''}</p>` : dateField(row.date)}
     ${p.hint ? block('Gut zu wissen', p.hint) : ''}
     ${submit(editing ? 'Änderungen speichern' : 'Einlagern', editing ? 'check' : 'package-plus')}
@@ -113,7 +116,7 @@ function customDetails(cat, row = {}) {
           'place',
           {
             Regal: 'Ungekühlt und direkt essbar',
-            Kochvorrat: 'Muss gekocht werden',
+            Kochvorrat: 'Kochvorrat oder ungeprüft',
             Kühlschrank: 'Kühlschrank',
             Gefrierfach: 'Gefrierfach',
           },
@@ -189,7 +192,8 @@ forms.stock = (d, id) => {
       name: d.name.trim(),
       category: d.category,
       place: d.place || 'Regal',
-      unit: d.unit,
+      unit: d.unit.trim(),
+      ...(d.barcode ? {barcode:d.barcode} : {}),
       kcal: +d.kcal || 0,
       liters: +d.liters || 0,
     });
@@ -385,3 +389,39 @@ function gearPage() {
   );
 }
 actions.personal = () => stockDialog({ category: 'Gesundheit', unit: 'Packungen', qty: 1 });
+
+// The native reader returns structured, untrusted public catalogue fields.
+// Always open an editable draft. A scan alone never changes the household.
+actions.scanProduct = () => {
+  if (!window.rescueCanScan || !embedded) return;
+  closeSheet();
+  window.RescueStore.postMessage('product.scan');
+};
+window.rescueProduct = (item) => {
+  if (!item || typeof item.barcode !== 'string' || !/^(?:\d{8}|\d{12,14})$/.test(item.barcode)) return false;
+  const clean = (s) => typeof s === 'string' ? s.replace(/[<>\u0000-\u001f]/g, ' ').trim() : '';
+  const size = Number.isFinite(item.quantity) && item.quantity > 0 && ['g','ml'].includes(item.unit)
+    ? fmt(item.quantity) + ' ' + item.unit : '';
+  const old = state.stock.find((r) => !r.product && !r.recipe && r.barcode === item.barcode);
+  const source = clean(item.source);
+  const food = source.startsWith('Open Food Facts');
+  const label = [clean(item.name), clean(item.brand)].filter(Boolean).join(' · ');
+  const calculated = food && size && Number.isFinite(item.kcal100) && item.kcal100 >= 0
+    ? Math.round(item.kcal100 * item.quantity / 100) : null;
+  const row = {
+    barcode: item.barcode,
+    name: (label || old?.name || '').slice(0, 80),
+    qty: 1,
+    unit: size || old?.unit || 'Stück',
+    category: old?.category || (food ? 'Essen' : source.startsWith('Open Beauty') ? 'Hygiene' : 'Ausrüstung'),
+    place: old?.place || (food ? 'Kochvorrat' : 'Regal'),
+    kcal: calculated !== null && calculated <= 99999 ? calculated : old?.kcal,
+    liters: old?.liters,
+    importNote: item.found
+      ? [source, 'Bitte Menge, Lagerung und Angaben mit der Packung abgleichen.'].filter(Boolean).join(' · ')
+      : old ? 'Vorschlag aus deinem letzten Eintrag. Neue Menge und Datum prüfen.' : 'Unbekannter Artikel. Bitte die Angaben ergänzen.',
+  };
+  go('stock');
+  stockDialog(row);
+  return true;
+};

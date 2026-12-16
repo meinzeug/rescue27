@@ -1,4 +1,4 @@
-# RESCUE27 2.2.0 selbst betreiben
+# RESCUE27 2.3.0 selbst betreiben
 
 Der Standarddienst verbindet das Web-Dashboard und die Android-Variante `dorf`. Ein einzelner Node-Prozess bedient HTTP und WebSockets auf dem lokalen IPv4-Loopback-Port `18427`. Caddy übernimmt HTTPS und WSS. Beide SQLite-Datenbanken liegen auf dem lokalen Datenträger. Die [optionale Firebase-Variante](../README.md) hat eigene Konten und einen getrennten Datenbestand.
 
@@ -22,7 +22,7 @@ env -u RESCUE27_SMOKE_URL node smoke.js
 env -u RESCUE27_SMOKE_URL node call-smoke.js
 ```
 
-`npm test` prüft die HTTP-Schnittstelle und die Anrufvermittlung einschließlich der echten Klingelzeit von 30 Sekunden. Der SQLite-Test prüft unter anderem konkurrierende Ausleihen, Fotos, Berechtigungen und die Fortsetzung einer unterbrochenen Löschung. Bei einem langsamen Testdatenträger kann ein ausreichend großes flüchtiges Verzeichnis wie `TMPDIR=/dev/shm` die Tests beschleunigen.
+`npm test` prüft die HTTP-Schnittstelle und die Anrufvermittlung einschließlich der echten Klingelzeit von 30 Sekunden. Außerdem prüft es Familienfreigaben, Kontolöschung und die Produktsuche. Die Produkttests simulieren die Antworten der externen Kataloge. Der SQLite-Test prüft unter anderem konkurrierende Ausleihen, Fotos, Berechtigungen und die Fortsetzung einer unterbrochenen Löschung. Bei einem langsamen Testdatenträger kann ein ausreichend großes flüchtiges Verzeichnis wie `TMPDIR=/dev/shm` die Tests beschleunigen.
 
 ## Paket mit den benötigten Dateien bauen
 
@@ -30,15 +30,15 @@ Die folgenden Bash-Befehle beginnen im Projektstamm. Die Verzeichnisstruktur ist
 
 ```bash
 set -euo pipefail
-tar -czf rescue27-2.2.0.tar.gz \
-  backend/standalone/{server.js,stock.js,calls.js,package.json,package-lock.json} \
+tar -czf rescue27-2.3.0.tar.gz \
+  backend/standalone/{server.js,stock.js,calls.js,family.js,products.js,package.json,package-lock.json} \
   backend/standalone/deploy/{rescue27.service,rescue27.caddy} \
   backend/functions/{account,bridge,catalog,lending,mail,runtime,selfhost,service,shared,social,sqlite-store,team,transport}.js \
   backend/dashboard/{index.html,datenschutz.html,dashboard.css,datenschutz.css,icon.svg,manrope.woff2,pantry.webp} \
-  backend/dashboard/{app,icons,lending,pantry,team,ui}.js \
+  backend/dashboard/{app,family,family-model,icons,lending,pantry,team,ui}.js \
   backend/dashboard/{LICENSE-Lucide,LICENSE-Manrope}.txt \
   mobile/assets/pantry/{model,recipes,supplies}.js
-sha256sum rescue27-2.2.0.tar.gz
+sha256sum rescue27-2.3.0.tar.gz
 ```
 
 Das Paket enthält weder Laufzeitdaten noch Zugangsdaten, Tests, lokale `node_modules` oder die Firebase-Einstiegsdatei. Die Prüfsumme über einen vertrauenswürdigen Weg mit der Datei am Ziel vergleichen. Bei Änderungen am Dashboard oder an Modulimporten die Dateiliste erneut prüfen.
@@ -50,14 +50,14 @@ Auf dem Zielsystem im Verzeichnis des geprüften Archivs als regulärer Installa
 ```bash
 set -euo pipefail
 work=$(mktemp -d)
-tar -xzf rescue27-2.2.0.tar.gz -C "$work"
+tar -xzf rescue27-2.3.0.tar.gz -C "$work"
 (
   cd "$work/backend/standalone"
   npm ci --include=optional --ignore-scripts --no-audit --no-fund
   node -e "require('node:sqlite'); require('sharp'); require('ws'); require('./server')"
 )
 sudo install -d -m 0755 /opt/rescue27/releases
-release=$(sudo mktemp -d /opt/rescue27/releases/2.2.0.XXXXXXXX)
+release=$(sudo mktemp -d /opt/rescue27/releases/2.3.0.XXXXXXXX)
 sudo cp -a "$work/." "$release/"
 sudo chown -R root:root "$release"
 sudo chmod -R a+rX,go-w "$release"
@@ -113,9 +113,38 @@ Die Anmeldung verwendet `username` und `password`. Für die Registrierung kommt 
 
 Der Dienst ist für einen einzelnen Prozess ausgelegt. Verbindungen, Klingelzustand und Ratenbegrenzungen liegen im Arbeitsspeicher. SQLite-Dateien gehören auf einen lokalen Datenträger. Der Dienst bietet keine automatische Ausfallsicherung, keine Telefonnetzvermittlung und keinen Notruf.
 
+## Familienverbünde über die API
+
+Alle Aktionen verwenden die angemeldete Sitzung und `POST /api/rescue`. Pro Konto ist ein Haushalt in bis zu acht Verbünden möglich. Ein Verbund hat zwölf Plätze einschließlich offener Einladungen. Neue Mitglieder geben zunächst keine Vorratsdaten frei.
+
+| Aktion | Eingabe und Wirkung |
+| --- | --- |
+| `familyGet`, `familyCreate` | Abruf ohne weitere Felder. Zum Anlegen `name` und das eigene Haushaltslabel `label` mit jeweils 1 bis 40 Zeichen senden. |
+| `familyInvite`, `familyRevoke` | Nur der Ersteller kann für die Gruppen-ID `id` einen einmalig sichtbaren, 16-stelligen `code` erzeugen. Er gilt 48 Stunden. Nur sein Hash wird gespeichert. Zurückziehen mit `id` und `inviteId`. |
+| `familyPreview`, `familyJoin` | Die Vorschau mit `code` liefert ausschließlich `name`, `ownerLabel` und `expires`. Für den Beitritt zusätzlich `label` angeben. Der erfolgreiche Beitritt verbraucht den Code. |
+| `familyShare` | `id` und `categories` ersetzen die Freigabe für heutige und künftige Mitglieder. Mögliche Kategorien sind Wasser, Essen, Ausrüstung und Hygiene. Mit `customIds` bis zu 32 eigene Regalzeilen ausdrücklich auswählen. Ein fehlendes oder leeres `customIds` widerruft alle Einzelartikel. Die beim Öffnen gelesene `pantryVersion` schützt vor gleichzeitigen Änderungen. Bei HTTP 409 die Auswahl erneut prüfen. |
+| `familyLabel`, `familyLeave` | Mit `id` und `label` den eigenen Haushalt umbenennen. Mitglieder können mit `id` austreten. |
+| `familyRemove`, `familyDelete` | Nur der Ersteller kann mit `id` und `memberId` andere Haushalte entfernen oder mit `id` den Verbund auflösen. |
+
+Außer der Vorschau liefern alle Antworten die aktuellen `groups` mit gruppenlokaler eigener Kennung `me`, `members` und den für den Ersteller sichtbaren `invites`. `summary` ist ohne freigegebenen Vorratsstand `null`. Sonst enthält sie den Speicherzeitpunkt `updatedAt` in Unix-Millisekunden, `people`, das Tagesziel `days`, `liters`, `kcal`, die Katalogmengen `counts`, die Einkaufsvorhaben `pending` und freigegebene Einzelartikel `custom`. Nicht geteilte Liter- oder Energiewerte sind `null`. Offene Einkaufszeilen zählen erst nach ihrer Übernahme ins Regal zum Vorrat.
+
+Einzelartikel zeigen nur Name, Einheit und Gesamtmenge. Umbenennen, Wechsel der Einheit oder Kategorie und Entfernen aus dem Regal beenden die betreffende Freigabe. Liter und Energie eigener Artikel fließen nur bei zusätzlicher Freigabe der passenden Kategorie ein. Gesundheitsartikel, Preise, Lagerorte, Kochdaten und freie Einkaufszeilen bleiben privat. Bereits empfangene Informationen können nach einem Widerruf auf fremden Geräten verbleiben.
+
+Nur der eigene Mitgliedseintrag enthält `customIds` und die zugehörigen `customGrants` mit Kennung, Name, Einheit und Kategorie. Android prüft diese Merkmale auch bei einer Mengenänderung ohne Internet. Fehlen sie im älteren Zwischenspeicher, bleibt der Einzelartikel bis zum aktuellen Abruf von der Funkübertragung ausgeschlossen.
+
+## Produktsuche über die API
+
+Für den Android-Scanner und das Gastprofil nimmt `POST /api/product` mit `X-Rescue-Client: app` und `Content-Type: application/json` den Inhalt `{"barcode":"3017624010701"}` entgegen. Der Endpunkt benötigt kein Konto und akzeptiert keine Cookies. Er begrenzt Anfragen je IP-Adresse. Das App-Kennzeichen ist öffentlich und kein Berechtigungsnachweis. Der Client überträgt weder das Kamerabild noch das Benutzerprofil. Für angemeldete Clients steht außerdem die Aktion `productLookup` unter `/api/rescue` bereit.
+
+`productLookup` erwartet `barcode` als Zeichenfolge mit 8, 12, 13 oder 14 Ziffern einschließlich gültiger Prüfziffer. Die Antwort enthält `found`, `barcode`, `name`, `brand`, `quantity`, `unit`, `kcal100`, `source` und `url`. Fehlende Angaben bleiben `null`. Die Menge wird in Gramm oder Millilitern angegeben. Nur Lebensmittel können einen Energiewert je 100 g oder 100 ml erhalten. Angaben vor der Übernahme mit der Packung vergleichen.
+
+Von den Nutzereingaben wird nur die Nummer an die [Produkt-API von Open Food Facts](https://openfoodfacts.github.io/documentation/docs/Product-Opener/v2/products/get-product-by-code/) übermittelt. Der externe Dienst sieht die Serveradresse und die öffentliche App-Kennung. Eine [Weiterleitung zu offiziellen Partnerkatalogen](https://openfoodfacts.github.io/openfoodfacts-server/api/tutorials/scanning-cosmetics-pet-food-and-other-products/) ist nur für dieselbe Nummer und bekannte HTTPS-Ziele möglich. Open Beauty Facts, Open Pet Food Facts und Open Products Facts sind experimentell. Ein Treffer ist nicht garantiert.
+
+Der Prozess hält bis zu 512 Ergebnisse einschließlich negativer Treffer für höchstens 24 Stunden im Arbeitsspeicher. Gleichzeitige Suchen nach derselben Nummer teilen einen Abruf. Pro Minute gehen höchstens 15 Anfragen nach außen. Bei HTTP 429 später erneut versuchen. Die [API-Übersicht](https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/) kennzeichnet Version 2 als veraltet. Änderungen an Endpunkten und Limits bei Aktualisierungen prüfen. Die [Nutzungsbedingungen der Datenbank](https://support.openfoodfacts.org/help/en-gb/12-api-data-reuse/94-are-there-conditions-to-use-the-api) nennen die ODbL mit Namensnennung und Weitergabe unter gleichen Bedingungen. Quelle und Produktlink bei der Anzeige beibehalten.
+
 ## Sicherung bei gestopptem Dienst
 
-`accounts.sqlite` enthält Konten, Sitzungshashes und Vorräte. `village.sqlite` enthält unter anderem Profile, Kontakte, Ausleihen, Fotos, Teams, verschlüsselte Umschläge und offene Löschaufträge. Die beiden Dateien bilden zusammen einen Sicherungsstand. Beide verwenden das Write-Ahead Log von SQLite.
+`accounts.sqlite` enthält Konten, Sitzungshashes, Vorräte, Familienverbünde und deren Freigaben. `village.sqlite` enthält unter anderem Profile, Kontakte, Ausleihen, Fotos, Teams, verschlüsselte Umschläge und offene Löschaufträge. Die beiden Dateien bilden zusammen einen Sicherungsstand. Beide verwenden das Write-Ahead Log von SQLite.
 
 Den freien Platz für eine vollständige Kopie prüfen. Die folgenden Befehle in einer administrativen Bash ausführen. Sie stoppen den Dienst und kopieren das gesamte Datenverzeichnis einschließlich vorhandener `-wal`, `-shm` und sonstiger Begleitdateien. Ein Fehler lässt den Dienst zur Prüfung gestoppt.
 

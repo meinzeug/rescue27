@@ -1,8 +1,8 @@
-# rescue27
+# RESCUE27 · Vorräte planen
 
-Mit rescue27 plant ein Haushalt vier Wochen lang den Einkauf und kocht beim Abendessen zusätzliche Portionen. Die Android-App funktioniert ohne Konto und ohne Internetverbindung.
+Mit RESCUE27 plant ein Haushalt vier Wochen lang den Einkauf und kocht beim Abendessen zusätzliche Portionen. Die persönliche Vorratsplanung funktioniert ohne Konto und ohne Internetverbindung.
 
-## In RESCUE27 2.2
+## In RESCUE27 2.3
 
 In der Android-App „Vorräte“ antippen. Im Gastprofil bleiben die Daten lokal. Mit einem Dorfspy-Konto werden Plan, Einkauf, Vorräte, Preise und Kochfortschritt mit dem [Dashboard](https://rescue.dorfspy.de) abgeglichen. Der Server kann diese Angaben lesen. Im Test keine Gesundheitsdaten eingeben. Die Daten der früheren eigenständigen App und die des Gastprofils werden nicht automatisch in ein Konto übertragen.
 
@@ -17,6 +17,29 @@ Das Handy schreibt zuerst in den geschützten Gerätespeicher. Wenn der Server n
 5. Über **Rezepte** Zutaten skalieren, die Auswahl auf die Liste setzen und die Schritte im Kochmodus durchgehen. Der Timer gilt für einen Schritt und hat keinen Hintergrundalarm. Am Schluss nur die tatsächlich aufbewahrten Portionen eintragen.
 6. Unter **Einkauf** die Liste nach Netto Marken-Discount, NP oder Kaufland filtern. Preise und genaue Mengen selbst eingeben. Ein abgeschlossener Einkauf überträgt abgehakte Katalogartikel ins Regal. Zutaten für frische Gerichte und eigene Einkaufsnotizen werden abgehakt und entfernt. So zählen sie nicht doppelt.
 7. Unter **Vorrat** nach Datum sortierte Bestände prüfen, verbrauchte Einheiten ausbuchen und ältere Packungen zuerst nutzen. Erinnerungen erscheinen beim Öffnen der App, ohne Push-Nachrichten.
+
+## Eigene Artikel und Barcodes
+
+Öffne „Vorräte“ → „Heute“ → „Einlagern“. Im Reiter „Vorrat“ führt das Plus „Vorrat hinzufügen“ zur selben Auswahl. Zum Scannen kannst du auch direkt oben neben dem Schließen-Symbol „Artikel per Barcode einlagern“ wählen.
+
+- **Von Hand.** Tippe auf „Eigener Artikel“. Gib „Bezeichnung“, „Kategorie“, „Menge“ und „Einheit“ an. Für sechs Flaschen Wasser wähle „Wasser“, trage bei „Menge“ 6 und bei „Liter Trinkwasser je Einheit“ 1,5 ein. Das ergibt 9 Liter.
+- **Online in der Dorfspy-Variante.** Wähle „Barcode scannen“ → „Mit Kamera scannen“. Dorfspy sucht die Nummer automatisch in Produktdatenbanken wie Open Food Facts und öffnet bei einem Treffer den ausgefüllten Entwurf. Das Kamerabild bleibt auf dem Handy. Alternativ gib die „Strichcode-Nummer“ ein und tippe auf „Produkt suchen“ → „Angaben übernehmen“. Ohne Treffer oder Verbindung kannst du bei gültiger Nummer „Artikel selbst eintragen“ wählen.
+
+Vergleiche die Angaben mit der Packung. Prüfe besonders Menge, Lagerung und Datum. Erst „Einlagern“ ändert den Bestand.
+
+## Familienverbund
+
+Öffne „Familienverbund“ auf der Startseite oder im Dorfmodus unter „Übersicht“. Oben wechselst du zwischen Gruppen und „Vor Ort“.
+
+1. **Online verbinden.** Jeder Haushalt nutzt ein eigenes Dorfspy-Konto. Wähle „Gruppe erstellen“, gib Gruppen- und Haushaltsnamen ein und tippe auf „Gruppe anlegen“. Unter „Haushalte“ → „Haushalt einladen“ kannst du je Haushalt einen eigenen Code kopieren. Die anderen wählen oben im Gruppenmenü „Mit Code beitreten“ → „Einladung prüfen“ und bestätigen die passende Gruppe mit „Beitreten“.
+2. **Freigeben.** Beim Beitritt bleiben Vorräte privat. Wähle „Freigabe“ → „Freigabe auswählen“. Markiere Katalogbereiche und unter „Einzelne eigene Artikel“ jeden gewünschten Eintrag separat. Für Liter oder Kalorien eigener Artikel muss auch „Wasser“ oder „Essen“ freigegeben sein. „Freigabe speichern“ teilt die Auswahl samt Personenzahl, Planungsdauer und Stand mit allen aktuellen und künftigen Gruppenmitgliedern. Gesundheitsartikel, Kühlware, abgelaufene Vorräte und freie Einkaufsnotizen bleiben außen vor.
+3. **Zusammenkunft planen.** Öffne „Plan“ → „Auswahl & Szenarien“. Wähle pro Haushalt „Mit Vorräten“, „Ohne Vorräte“ oder „Nicht dabei“. „Ohne Vorräte“ zählt nur die Personen. Passe Personenzahl und Tage an und tippe auf „Auswahl übernehmen“. Die Auswahl bleibt auf deinem Handy. Prüfe unter „Haushalte“ den Zeitstempel. Bei „Nicht geteilt“ oder „Stand prüfen“ frag vor dem Einkauf nach.
+
+**Beispiel mit drei Haushalten.** Ihr seid zu zweit, deine Mutter kommt allein und dein Bruder zu zweit. Für zehn Tage plant die App mit 100 Litern Wasser. Ihr habt 12 Liter, deine Mutter 9 und dein Bruder 6. Es fehlen 73 Liter. Deine Mutter hat vier weitere 1,5-Liter-Flaschen aus dem Katalog auf ihrer Einkaufsliste. Unter „Einkauf“ bleiben nach dieser Zusage 67 Liter zu planen. Über „Trinkwasser einplanen“ → „Auf meine Liste“ kannst du 45 Flaschen vormerken. Erst eingelagerte Mengen zählen zum Bestand.
+
+**Eigene Ziele.** Unter „Plan“ → „Eigene Artikel“ werden gleiche Namen und Einheiten zusammengezählt. Über „Ziel setzen“ legst du für diesen Verbund auf deinem Handy die gewünschte Gesamtmenge fest.
+
+**Vor Ort ohne Internet.** Bestätigt euch im Dorfmodus unter „Freunde“ → „Vor Ort verbinden“ gegenseitig per QR-Code. Wähle im „Familienverbund“ oben „Vor Ort“ und erteile die „Freigabe“ für jeden Kontakt einzeln. Änderungen und „Freigabe beenden“ erreichen das andere Handy erst bei direkter Funkverbindung. Dritte leiten diese Angaben nicht weiter. Bereits empfangene Angaben können auf anderen Geräten bleiben.
 
 ## Annahmen und Sicherheit
 

@@ -219,3 +219,30 @@ test('unreadable standalone storage is reported without replacing the original d
   assert.equal(storage.entries.get(storageKey), '{incomplete');
   assert.ok(!storage.accesses.some(([op]) => op === 'write'));
 });
+
+test('Barcode opens a private draft, escapes the response and persists only after confirmation', () => {
+  const ui=load({storage:browserStorage()});
+  ui.context.rescueCanScan=true;
+  ui.start(null,'stock');
+  assert.equal(ui.context.rescueProduct({barcode:'xyz'}),false);
+  assert.equal(ui.context.rescueProduct({barcode:'3017624010701',found:true,source:'Open Food Facts · ODbL',
+    name:'Aufstrich <img>',brand:'Beispiel',quantity:400,unit:'g',kcal100:539}),true);
+  assert.equal(ui.messages.length,0);
+  assert.match(ui.sheet.innerHTML,/2156/);
+  assert.match(ui.sheet.innerHTML,/400 g/);
+  assert.match(ui.sheet.innerHTML,/Kochvorrat" selected/);
+  assert.match(ui.sheet.innerHTML,/Kochvorrat oder ungeprüft/);
+  assert.doesNotMatch(ui.sheet.innerHTML,/Muss gekocht werden/);
+  assert.doesNotMatch(ui.sheet.innerHTML,/<img>/);
+  vm.runInContext("forms.stock({barcode:'3017624010701',name:'Aufstrich',category:'Essen',qty:'1.5',unit:'400 g',place:'Regal',kcal:'2156'},'')",ui.context);
+  const saved=JSON.parse(ui.messages.at(-1));
+  assert.equal(saved.stock[0].barcode,'3017624010701');
+  assert.equal(saved.stock[0].qty,1.5);
+  assert.equal(saved.stock[0].unit,'400 g');
+  const again=load({storage:browserStorage()});
+  again.start(saved,'stock');
+  assert.equal(again.context.rescueProduct({found:false,barcode:'3017624010701'}),true);
+  assert.match(again.sheet.innerHTML,/Aufstrich/);
+  assert.match(again.sheet.innerHTML,/400 g/);
+  assert.equal(again.messages.length,0);
+});

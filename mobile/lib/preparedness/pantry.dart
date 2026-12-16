@@ -5,6 +5,8 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import 'sync.dart';
+import '../server.dart' show dorf, dorfServer;
+import 'barcode.dart';
 export 'sync.dart' show PantryStore;
 
 Future<void> showPantry(
@@ -29,6 +31,7 @@ class _PantryScreenState extends State<PantryScreen> {
   static const asset = 'assets/pantry/index.html';
   WebViewController? web;
   Timer? timeout;
+  bool scanning = false;
   bool ready = false, backBusy = false, saving = false;
   String? failure, unsaved;
   int revision = 0;
@@ -75,7 +78,12 @@ class _PantryScreenState extends State<PantryScreen> {
       await c.addJavaScriptChannel(
         'RescueStore',
         onMessageReceived: (message) {
-          if (mounted && ready && c == web) unawaited(_save(message.message));
+          if (!mounted || !ready || c != web) return;
+          if (message.message == 'product.scan') {
+            unawaited(_scan());
+          } else {
+            unawaited(_save(message.message));
+          }
         },
       );
       await c.setNavigationDelegate(
@@ -95,7 +103,7 @@ class _PantryScreenState extends State<PantryScreen> {
             if (!mounted || web != c || ready || !_isLocal(url)) return;
             try {
               final ok = await c.runJavaScriptReturningResult(
-                'window.startPantry(${jsonEncode(initial)},${jsonEncode(widget.page)})',
+                'window.rescueCanScan=$dorf;window.startPantry(${jsonEncode(initial)},${jsonEncode(widget.page)})',
               );
               if (ok.toString() != 'true' && ok != 1) {
                 throw StateError('Startseite fehlt.');
@@ -121,6 +129,41 @@ class _PantryScreenState extends State<PantryScreen> {
       await c.loadFlutterAsset(asset);
     } catch (_) {
       _error();
+    }
+  }
+
+  Future<void> _scan() async {
+    if (!dorf || !mounted || !ready || saving || scanning || unsaved != null) {
+      return;
+    }
+    final c = web!;
+    scanning = true;
+    try {
+      final canStart = await c.runJavaScriptReturningResult(
+        '!document.querySelector("dialog[open]")',
+      );
+      if (!mounted || c != web) return;
+      if (canStart != true && canStart.toString() != 'true') {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Bitte zuerst die aktuelle Eingabe abschließen.'),
+          ),
+        );
+        return;
+      }
+      final product = await scanPantryCode(context, dorfServer.product);
+      if (product == null || !mounted || web != c) return;
+      await c.runJavaScript('window.rescueProduct(${jsonEncode(product)})');
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Bitte den Artikel von Hand eintragen.'),
+          ),
+        );
+      }
+    } finally {
+      scanning = false;
     }
   }
 
@@ -267,6 +310,12 @@ class _PantryScreenState extends State<PantryScreen> {
         leading: BackButton(onPressed: _back),
         title: const Text('Vorräte & Küche'),
         actions: [
+          if (dorf)
+            IconButton(
+              tooltip: 'Artikel per Barcode einlagern',
+              onPressed: ready && !saving ? _scan : null,
+              icon: const Icon(Icons.qr_code_scanner),
+            ),
           IconButton(
             tooltip: 'Vorräte schließen',
             onPressed: () => _back(close: true),

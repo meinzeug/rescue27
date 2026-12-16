@@ -3,9 +3,11 @@ import { $, session, actions, api, rpc, icon, esc, button, tool, avatar, input, 
 import { pantryPage, clearPantry } from './pantry.js';
 import { devicePage, loansPage, friendsPage, clearLending, levels } from './lending.js';
 import { teamPage, clearTeam } from './team.js';
+import { familyPage, clearFamily } from './family.js';
 
 const pages = {
   pantry: ['Mein Vorrat', 'boxes', pantryPage],
+  family: ['Familie', 'house', familyPage],
   devices: ['Geräte', 'package', devicePage],
   loans: ['Ausleihen', 'refresh-cw', loansPage],
   friends: ['Freunde', 'users-round', friendsPage],
@@ -18,7 +20,7 @@ const fullname = value => field('Vorname oder Spitzname',input('name',value,'req
 const password = create => field('Passwort',input('password','','type="password" required minlength="12" maxlength="128" autocomplete="' + (create ? 'new' : 'current') + '-password"'));
 
 function clearData() {
-  clearPantry(); clearLending(); clearTeam(); close(); toast('');
+  clearPantry(); clearLending(); clearTeam(); clearFamily(); close(); toast('');
   session.revision++;
 }
 function auth(create = false, message = '') {
@@ -118,7 +120,7 @@ actions.profile = async () => {
     });
 };
 actions.deleteAccount = () => sheet('Konto endgültig löschen?',
-  `<p>Deine Vorräte, Kontakte und Geräte werden gelöscht. Leitest du ein Team, wird es für alle aufgelöst. Die Löschung kann nicht rückgängig gemacht werden.</p>
+  `<p>Deine Vorräte, Kontakte und Geräte werden gelöscht. Von dir gegründete Familienverbünde und Teams werden für alle aufgelöst. Die Löschung kann nicht rückgängig gemacht werden.</p>
   ${password(false)}<label class="check"><input type="checkbox" required>Ich möchte mein Konto endgültig löschen.</label>`,
   async ({password}) => { await api('delete',{password}); auth(); toast('Konto gelöscht.'); },'Endgültig löschen',true);
 

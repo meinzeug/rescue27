@@ -67,6 +67,7 @@ function createServer({dataDir, serviceFactory, webRoot=path.resolve(__dirname,'
       version INTEGER NOT NULL, state TEXT NOT NULL, updated INTEGER NOT NULL,
       operation TEXT NOT NULL, digest TEXT NOT NULL
     );`);
+  const family=require('./family').createFamily(accounts);
   const query = sql=>accounts.prepare(sql);
   const auth = {
     async getUser(uid){
@@ -224,6 +225,10 @@ function createServer({dataDir, serviceFactory, webRoot=path.resolve(__dirname,'
     const body=await bodyOf(req);
     if(url==='/api/rescue' && body.action==='ping')return reply(res,200,{ok:true,service:'rescue27'});
     if(url==='/api/login'||url==='/api/register')return reply(res,200,await access(body,url==='/api/register',ip,client,res));
+    if(url==='/api/product' && client==='app'){
+      limit('productsIP:'+ip,30);
+      return reply(res,200,await require('./products').lookupProduct(body.barcode));
+    }
     const s=sessionOf(req);
     ensure(s && (!req.headers['x-rescue-user'] || s.uid===req.headers['x-rescue-user']),
       'unauthenticated','Bitte erneut anmelden.');
@@ -247,7 +252,20 @@ function createServer({dataDir, serviceFactory, webRoot=path.resolve(__dirname,'
     ensure(url==='/api/rescue','not-found','Nicht gefunden.');
     ensure(typeof body.action==='string' && body.action!=='deleteAccount','permission-denied','Aktion gesperrt.');
     if(body.action==='profile' && 'name' in body)ensure(typeof body.name==='string' && body.name.trim().length<=50 && !/[\x00-\x1f<>]/.test(body.name));
-    if(!['pantryGet','profile','friends','loans','search','detail','scan','photo','teamGet','mailPull','bridgePull','remove'].includes(body.action))spaceAvailable();
+    if(!['pantryGet','profile','friends','loans','search','detail','scan','photo','teamGet','mailPull','bridgePull','remove','productLookup','familyGet','familyShare','familyLeave','familyDelete','familyRemove','familyRevoke'].includes(body.action))spaceAvailable();
+    if(body.action.startsWith('family')){
+      if(['familyInvite','familyJoin','familyPreview'].includes(body.action)){
+        limit('familyCode:'+uid,20,300000);
+        limit('familyIP:'+ip,60,300000);
+      }
+      if(body.action==='familyCreate')limit('newFamily:'+uid,16,3600000);
+      return reply(res,200,family(uid,body));
+    }
+    if(body.action==='productLookup'){
+      limit('products:'+uid,30);
+      limit('productsIP:'+ip,80);
+      return reply(res,200,await require('./products').lookupProduct(body.barcode));
+    }
     if(body.action==='pantryGet'||body.action==='pantryPut')return reply(res,200,pantry(uid,body));
     if(body.action==='save' && body.photo)limit('photo:'+uid,25,3600000);
     const result=await rescue({data:body,auth:{uid,token:{auth_time:Math.floor(s.issued/1000)}}});

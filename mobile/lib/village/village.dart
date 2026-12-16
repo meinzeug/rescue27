@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../cloud.dart';
 import '../preparedness/handbook.dart';
 import '../calls/view.dart';
+import '../family/access.dart';
 import '../preparedness/pantry.dart';
 import '../auth.dart';
 import '../team/desk.dart';
@@ -621,6 +622,7 @@ class _VillageState extends State<Village> {
         ),
       const SizedBox(height: 4),
       PreparednessLinks(s.profile),
+      const FamilyLink(),
       const SizedBox(height: 10),
       LocationSharingBanner(mesh: m),
       _title('Dorfkoordination'),

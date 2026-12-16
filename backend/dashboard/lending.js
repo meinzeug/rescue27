@@ -181,7 +181,7 @@ export async function friendsPage() {
       empty('Noch keine Verbindungen','Erstelle einen persönlichen Einladungscode oder löse einen erhaltenen Code ein.','users-round'),pill(profile.friends.length))+
     (profile.blocked.length ? panel('Blockiert',profile.blocked.map(p=>row(avatar(p.name),p.name,'',
       button('unblockFriend','Freigeben','','',idOf(p)))).join('')) : '') +
-    note('Eine Freundschaft macht die Geräte sichtbar, die ihr in eurem jeweiligen Freundeskreis freigebt. Deine Vorräte bleiben privat.','shield-check'));
+    note('Eine Freundschaft macht die Geräte sichtbar, die ihr in eurem jeweiligen Freundeskreis freigebt. Eine Freundschaft allein gibt keine Vorräte frei.','shield-check'));
 }
 actions.inviteFriend = async () => {
   const result = await rpc('invite');

@@ -335,3 +335,124 @@ dialog .legal {margin:0}
   .tabs .btn {padding-inline:6px}
   .pair {grid-template-columns:1fr}
 }
+
+/* Private family planning */
+.family-banner,.family-intro {position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:20px;overflow:hidden;padding:26px 30px;background:var(--forest);color:#fffdf6;border-radius:var(--radius)}
+.family-banner::before {content:"";position:absolute;z-index:-1;right:9%;bottom:-230%;width:390px;height:390px;border-radius:50%;border:1px solid #ffffff20;box-shadow:0 0 0 42px #ffffff08,0 0 0 91px #ffffff05}
+.family-intro {padding:30px 36px;margin-bottom:20px}
+.family-intro>div:first-child {width:63%}
+.family-intro .art {position:absolute;width:min(32%,275px);right:4%;bottom:5%}
+.family-banner h2,.family-intro h2 {font-size:clamp(23px,2.1vw,33px);letter-spacing:-.04em;margin-top:3px}
+.family-banner p,.family-intro p {color:#dae9dd;margin-top:6px}
+.family-banner .overline,.family-intro .overline {color:#ffc49c}
+.family-banner .actions {flex-shrink:0}
+.family-banner .icon-btn {color:white}
+.family-banner .icon-btn:hover {background:#fff2}
+.family-banner .family-accent {background:#ffcbab;border-color:#ffcbab}
+.family-banner .family-accent:hover {background:#ffba8d}
+.family-meta,.choose-group,.family-days,.scenario-control,.house-foot {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.family-meta,.house-foot,.choose-group {justify-content:space-between}
+.family-meta,.choose-group,.family-days {font-size:13px;font-weight:650;color:var(--muted)}
+.family-meta {margin:6px 3px 12px}
+.family-meta .link {font-size:13px}
+.choose-group {margin-bottom:13px}
+.choose-group select {width:min(360px,100%)}
+.family-days select {width:auto;min-height:39px;font-size:14px;padding-block:6px}
+.scenario-control h3 {font-size:17px}
+.scenario-control p {font-size:14px;margin-top:3px}
+.scenario-control .grow {flex-basis:190px}
+.scenario-control .actions,.family-tabs {gap:6px}
+.scenario-control .btn {padding:9px 12px;font-size:13px}
+.family-metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:20px 0 12px}
+.family-stat {border:1px solid #e6ebdf;background:#fafbf6;border-radius:17px;padding:17px 18px;display:grid;align-content:space-between;gap:12px;text-align:left}
+.family-stat .inline {gap:10px}
+.family-stat .tile {height:35px;width:35px;border-radius:11px}
+.family-stat strong {font-size:clamp(19px,1.6vw,25px);letter-spacing:-.04em}
+.family-stat small {display:inline}
+.family-stat .shortage {display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:720}
+button.family-stat:hover {border-color:#9cbaa4;background:#f3f7ef}
+.lacking {color:#9a451d}
+.family-help {margin-top:16px}
+.family-help summary {cursor:pointer;font-size:14px;font-weight:750;color:var(--leaf)}
+.family-help p {font-size:14px;margin-top:8px}
+.family-section {margin-block:20px}
+.family-section>p {font-size:14px;margin:3px 0 17px}
+.house-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:14px}
+.house-card {display:flex;flex-direction:column;justify-content:space-between;gap:15px;background:white;border-radius:var(--radius);border:1px solid var(--line);padding:21px 23px}
+.house-card h3 {font-size:18px}
+.house-facts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.house-facts>div {display:grid;gap:3px;align-content:start;border-radius:13px;padding:14px 15px;background:#fdf4e9}
+.house-facts>div:first-child {background:#eef6fa}
+.house-facts b {font-size:17px;letter-spacing:-.03em}
+.house-card .actions {border-top:1px solid var(--line);padding-top:10px;justify-content:space-between}
+.house-card .actions .link {font-size:13px}
+.house-choice {display:grid;gap:9px}
+.house-choice>div {display:grid;grid-template-columns:minmax(0,1fr) 98px;gap:11px}
+.house-choice input:disabled {background:var(--paper);opacity:.5}
+.share-grid {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.share-choice {cursor:pointer;display:flex;align-items:center;gap:8px;padding:10px;border-radius:13px;border:1px solid var(--line);font-size:14px;font-weight:710}
+.share-choice .tile {width:32px;height:32px;border-radius:10px}
+.share-choice:has(:checked) {background:#edf4e9;border-color:#6a9676}
+.share-items {display:grid;gap:8px;margin-top:10px;max-height:300px;overflow:auto}
+.fine {font-size:13px;margin-top:6px}
+.family-code {font-family:ui-monospace,monospace;font-size:clamp(15px,4.4vw,25px);letter-spacing:0}
+@media (min-width:761px) and (max-width:970px) {
+  nav .nav-item.btn {padding:9px 5px;flex:0 1 auto;gap:6px;font-size:13px}
+}
+@media (max-width:1130px) {
+  .family-stat {padding:13px}
+  .family-stat small {display:block}
+  .family-stat .inline {font-size:14px;gap:6px}
+  .family-stat .tile {width:30px;height:30px}
+}
+@media (max-width:810px) {
+  .family-banner {flex-wrap:wrap;gap:16px}
+  .family-banner .actions {flex-shrink:1}
+  .family-meta {gap:1px 14px}
+  .family-stat .inline {font-size:13px}
+}
+@media (max-width:640px) {
+  .family-banner,.family-intro {padding:20px}
+  .family-intro>div:first-child {width:100%}
+  .family-intro .art {display:none}
+  .family-banner .actions {gap:7px}
+  .family-banner .btn,.scenario-control .btn {padding:9px 11px;font-size:13px}
+  .family-meta {font-size:12px}
+  .family-metrics {grid-template-columns:1fr 1fr;gap:8px;margin-top:15px}
+  .family-stat {gap:9px;padding:12px 10px}
+  .family-stat:last-child {grid-column:span 2;display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:8px}
+  .family-stat:last-child strong {font-size:16px;text-align:right}
+  .family-stat:last-child .shortage {justify-content:flex-end;gap:4px}
+  .family-tabs {gap:0;display:grid;grid-template-columns:1fr 1fr}
+  .family-tabs .btn {font-size:13px}
+}
+@media (max-width:480px) {
+  aside nav {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+  aside nav .nav-item.btn {flex-direction:row;justify-content:center;align-items:center;gap:5px;font-size:clamp(10px,2.85vw,13px);padding:8px 2px;min-height:40px}
+  aside nav .nav-item svg {width:16px;height:16px}
+  .family-stat .tile {display:none}
+  .family-stat strong {font-size:17px}
+  .family-stat .shortage,.family-stat small {font-size:12px}
+  .family-stat:last-child strong {font-size:15px}
+  .house-card {padding:17px}
+  .house-facts>div {padding:10px}
+  .house-facts b {font-size:15px}
+  .house-choice>div {grid-template-columns:minmax(0,1fr) 76px}
+  .house-choice select {font-size:14px;padding:8px}
+  .share-choice .tile {display:none}
+  .share-choice {font-size:13px;padding:10px 7px;gap:4px}
+  .share-choice input {margin:0}
+}
+@media (max-width:365px) {
+  .family-days,.family-days select {font-size:13px}
+  .family-banner {padding:17px}
+  .family-banner .btn {font-size:12px;padding:8px}
+  .family-banner .icon-btn {display:none}
+  .family-metrics {grid-template-columns:1fr}
+  .family-stat:last-child {grid-column:auto}
+  .family-stat {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .family-stat strong {font-size:16px}
+  .family-stat>div:nth-child(2) {text-align:right}
+  .family-stat .shortage {text-align:right;justify-content:flex-end}
+  .share-grid {grid-template-columns:1fr}
+}

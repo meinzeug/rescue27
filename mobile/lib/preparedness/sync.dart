@@ -8,6 +8,40 @@ import '../cloud.dart' show Gateway, JsonMap, vault;
 /// The stock and its optimistic revision are one encrypted write. Replaying a
 /// request after a cut connection uses its original idempotency key.
 class PantryStore {
+  static final _changes = StreamController<String>.broadcast();
+  static Stream<String> get changes => _changes.stream;
+  static Future<JsonMap> snapshot(String profile) =>
+      _queue(() => _load(profile));
+  static Future<void> addShopping(String profile, JsonMap row) async {
+    await _queue(() async {
+      final doc = await _load(profile);
+      final state = doc['state'] ??= {
+        'people': 2,
+        'days': 14,
+        'start': DateTime.now().toIso8601String().substring(0, 10),
+        'market': 'Netto',
+        'stock': [],
+        'cart': [],
+        'favorites': [],
+        'done': {},
+        'dinners': {},
+        'prices': {},
+        'servings': {},
+        'cook': null,
+      };
+      (state['cart'] as List).add({
+        ...row,
+        'id': _operation(),
+        'market': state['market'],
+        'checked': false,
+      });
+      doc['op'] = _operation();
+      doc['changed'] = DateTime.now().millisecondsSinceEpoch;
+      await _write(profile, doc);
+    });
+    PantrySync.forProfile(profile)?._changed();
+  }
+
   static String _key(String profile) => 'r27.pantry.1.$profile';
   static Future<void> _tail = Future.value();
   static final _available = <String, List<dynamic>>{};
@@ -38,6 +72,7 @@ class PantryStore {
   static Future<void> _write(String profile, JsonMap doc) async {
     doc['format'] = 2;
     await vault.write(key: _key(profile), value: jsonEncode(doc));
+    _changes.add(profile);
     if (doc['state'] != null) {
       _available[profile] = doc['state']['stock'] as List;
     }
@@ -50,6 +85,7 @@ class PantryStore {
     await _queue(() async {
       final doc = await _load(profile);
       doc['state'] = value;
+      doc['changed'] = DateTime.now().millisecondsSinceEpoch;
       doc['op'] = _operation();
       await _write(profile, doc);
     });
@@ -234,6 +270,7 @@ class PantrySync extends ChangeNotifier {
             doc['other'] = remote;
           } else {
             doc['state'] = remote['state'];
+            doc['changed'] = remote['updatedAt'];
             doc['version'] = version;
             doc.remove('other');
           }
@@ -266,6 +303,7 @@ class PantrySync extends ChangeNotifier {
         doc['op'] = PantryStore._operation();
       } else {
         doc['state'] = other['state'];
+        doc['changed'] = other['updatedAt'];
         doc.remove('op');
       }
       doc.remove('other');

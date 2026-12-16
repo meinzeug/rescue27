@@ -3,6 +3,8 @@ import 'dart:math';
 import 'dart:io' show Platform;
 import 'calls/service.dart';
 import 'calls/view.dart';
+import 'family/controller.dart';
+import 'family/access.dart';
 import 'package:app_links/app_links.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -234,6 +236,8 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   late final Gateway gateway = gatewayFor(widget.profile);
   PantrySync? pantry;
   CallService? calls;
+  FamilyController? family;
+  int _familyTicks = 0;
   Future<void>? _pantryWork;
   bool _verified = false;
   VillageSession? session;
@@ -329,6 +333,24 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
           unawaited(showCall(context, phone, call));
         };
       }
+      family?.dispose();
+      final households = FamilyController(
+        widget.profile,
+        service,
+        gateway: dorf && widget.serverUser != null && !local ? gateway : null,
+        paused: () => !foreground || calls?.busy == true,
+      );
+      family = households;
+      try {
+        await households.open();
+      } catch (_) {
+        households.dispose();
+        family = null;
+      }
+      if (!mounted) {
+        service.dispose();
+        return;
+      }
       setState(() {
         mesh = service;
         session = s;
@@ -368,6 +390,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     timer?.cancel();
+    family?.dispose();
     calls?.dispose();
     pantry?.dispose();
     mail?.bridge.close();
@@ -417,6 +440,13 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
           return;
         }
         if (!mounted || !foreground || leaving) return;
+      }
+      if (family != null && (!ok || _familyTicks++ % 6 == 0)) {
+        if (ok) {
+          unawaited(family!.refresh());
+        } else {
+          family!.disconnected();
+        }
       }
       final was = mode.village;
       final wasAutomatic = mode.automatic;
@@ -491,6 +521,8 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   Future<void> _eraseLocal() async {
     leaving = true;
     timer?.cancel();
+    await family?.erase();
+    family = null;
     calls?.dispose();
     calls = null;
     pantry?.dispose();
@@ -663,29 +695,32 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     if (session == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
-    return CallAccess(
-      service: calls,
-      child: IndexedStack(
-        index: mode.village ? 1 : 0,
-        children: [
-          if (!widget.guest)
-            LendingHome(
-              userId: widget.profile,
-              name: displayName,
-              demo: demo,
-              openVillage: village,
-              openProfile: profile,
-              callBackend: gateway,
-              onInventory: (v) => inventory = v,
-              onDemoName: (v) => displayName = v,
-            )
-          else
-            const SizedBox.shrink(),
-          if (mode.village)
-            Village(session: session!)
-          else
-            const SizedBox.shrink(),
-        ],
+    return FamilyAccess(
+      family: family,
+      child: CallAccess(
+        service: calls,
+        child: IndexedStack(
+          index: mode.village ? 1 : 0,
+          children: [
+            if (!widget.guest)
+              LendingHome(
+                userId: widget.profile,
+                name: displayName,
+                demo: demo,
+                openVillage: village,
+                openProfile: profile,
+                callBackend: gateway,
+                onInventory: (v) => inventory = v,
+                onDemoName: (v) => displayName = v,
+              )
+            else
+              const SizedBox.shrink(),
+            if (mode.village)
+              Village(session: session!)
+            else
+              const SizedBox.shrink(),
+          ],
+        ),
       ),
     );
   }

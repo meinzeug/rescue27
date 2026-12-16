@@ -15,6 +15,7 @@ import 'controller.dart';
 import 'labels.dart';
 import '../preparedness/handbook.dart';
 import '../calls/view.dart';
+import '../family/access.dart';
 
 export 'controller.dart' show LendingController;
 part 'visuals.dart';
@@ -597,6 +598,7 @@ class _LendingHomeState extends State<LendingHome> with WidgetsBindingObserver {
                       children: [
                         if (tab == 0 && _text.text.isEmpty) ...[
                           PreparednessLinks(widget.userId),
+                          const FamilyLink(),
                           const SizedBox(height: 16),
                         ],
                         if (c.offline || c.problem != null || c.waiting > 0)

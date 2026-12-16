@@ -312,6 +312,10 @@ class DorfServer extends ChangeNotifier {
     };
   }
 
+  /// No account, contact or location information is needed for product data.
+  Future<ServerJson> product(ServerJson data) =>
+      _request('product', data: {'barcode': data['barcode']});
+
   Future<ServerJson> call(ServerJson data) => data['action'] == 'ping'
       ? _request('rescue', data: data)
       : _authorized('rescue', data: data);

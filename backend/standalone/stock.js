@@ -13,7 +13,7 @@ const record = v => v && typeof v === 'object' && !Array.isArray(v);
 const only = (v, keys) => record(v) && Object.keys(v).every(key => keys.includes(key));
 const market = v => typeof v === 'string' && Object.hasOwn(model.markets,v);
 const rowFields = ['id','product','name','qty','date','unit','pack'];
-const stockFields = rowFields.concat('category','place','recipe','created','kcal','liters','deadline','checkTime');
+const stockFields = rowFields.concat('category','place','recipe','created','kcal','liters','deadline','checkTime','barcode');
 const cartFields = rowFields.concat('market','checked');
 const places = ['Regal','Kochvorrat','Kühlschrank','Gefrierfach'];
 const categories = ['Essen','Wasser','Ausrüstung','Hygiene','Gesundheit','Gekocht'];
@@ -49,6 +49,7 @@ function checkPantry(s, ensure) {
         continue;
       }
       ensure(places.includes(r.place));
+      if('barcode' in r)ensure(typeof r.barcode==='string' && /^(?:[0-9]{8}|[0-9]{12,14})$/.test(r.barcode));
       if('category' in r)ensure(categories.includes(r.category));
       if('created' in r)ensure(date(r.created));
       if('deadline' in r)ensure(r.deadline===null || Number.isSafeInteger(r.deadline));

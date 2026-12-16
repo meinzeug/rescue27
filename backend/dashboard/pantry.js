@@ -162,7 +162,7 @@ actions.stockEdit = id => edit(find(id));
 function customFields(category, item) {
   if (category === 'Wasser') return field('Liter Trinkwasser je Einheit',input('liters',item.liters || 1,'type="number" step="0.01" min="0.01" max="1000" required'));
   if (category !== 'Essen') return note('Die Wochenziele für Ausstattung berücksichtigen nur Katalogartikel.');
-  return field('Lagerung',select('place',{Regal:'Ungekühlt haltbar und direkt essbar',Kochvorrat:'Muss gekocht werden',Kühlschrank:'Kühlschrank',Gefrierfach:'Gefrierfach'},item.place || 'Kochvorrat')) +
+  return field('Lagerung',select('place',{Regal:'Ungekühlt haltbar und direkt essbar',Kochvorrat:'Kochvorrat oder ungeprüft',Kühlschrank:'Kühlschrank',Gefrierfach:'Gefrierfach'},item.place || 'Kochvorrat')) +
     field('kcal je Einheit laut Etikett',input('kcal',item.kcal ?? '','type="number" min="0" max="99999" placeholder="0, wenn unbekannt" required')) +
     note('Nur direkt essbare, ungekühlt haltbare Lebensmittel zählen zur Reichweite. Unsicher eingekochte Gläser nicht eintragen oder probieren.');
 }
@@ -174,11 +174,11 @@ function edit(item) {
       field('Kategorie',select('category',Object.keys(categories).filter(k=>k!=='Gekocht'),item.category)) +
       '<div id="customFields" class="stack">'+customFields(item.category,item)+'</div>'
       : `<div class="inline">${glyph(p)}<div><h3>${esc(p.name)}</h3><small>${esc(p.pack || item.place)}</small></div></div>`}
-    <div class="pair">${field('Menge',input('qty',item.qty,'type="number" min="1" max="99999" required'))}
-    ${field('Einheit',custom ? select('unit',Object.keys(units),item.unit) : input('unit',p.unit,'readonly'))}</div>
+    <div class="pair">${field('Menge',input('qty',item.qty,custom?'type="number" min="0.01" step="0.01" max="999999" required':'type="number" min="1" max="99999" required'))}
+    ${field('Einheit',custom ? input('unit',item.unit,'list="stockUnits" maxlength="40" pattern=".*\\S.*" required autocomplete="off"')+'<datalist id="stockUnits">'+[...Object.keys(units),'kg','g','l','ml','Paar'].map(unit=>'<option value="'+esc(unit)+'"></option>').join('')+'</datalist>' : input('unit',p.unit,'readonly'))}</div>
     ${fixed || field('Prüfdatum (optional)',input('date',item.date,'type="date" min="1900-01-01" max="9999-12-31"'))}
     ${p.hint ? note(p.hint) : ''}
-    ${item.id ? '<div class="actions">'+button('takeOne','1 entnehmen','minus','',item.id)+button('removeStock','Löschen','trash-2','link destructive',item.id)+'</div>' : ''}`,
+    ${item.id ? '<div class="actions">'+(item.qty>=1?button('takeOne','1 entnehmen','minus','',item.id):'')+button('removeStock','Löschen','trash-2','link destructive',item.id)+'</div>' : ''}`,
     data => change(d => {
       const r = item.id ? d.stock.find(r=>r.id===item.id) : {...item,id:M.uid(),place:'Regal'};
       r.qty = Number(data.qty);
@@ -193,7 +193,8 @@ function edit(item) {
 }
 actions.takeOne = id => change(d => {
   const i = d.stock.findIndex(r=>r.id===id);
-  if (--d.stock[i].qty <= 0) d.stock.splice(i,1);
+  d.stock[i].qty = +(d.stock[i].qty-1).toFixed(2);
+  if (d.stock[i].qty <= 0) d.stock.splice(i,1);
 },'Eine Einheit entnommen.');
 actions.removeStock = id => confirmAction('Eintrag löschen?',info(find(id)).name + ' vollständig aus deinem Vorrat entfernen?',
   'Löschen', () => change(d=>{ d.stock=d.stock.filter(r=>r.id!==id); },'Eintrag gelöscht.'),true);

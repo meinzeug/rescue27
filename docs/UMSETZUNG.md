@@ -1,14 +1,20 @@
-# RESCUE27 · Teststand 2.2 vom 16. Dezember 2026
+# RESCUE27 · Teststand 2.3 vom 16. Dezember 2026
 
 Der Dienst unter [rescue.dorfspy.de](https://rescue.dorfspy.de) stellt Web-Dashboard, HTTPS-API und WebSocket-Vermittlung bereit. Der frühere Abnahmebericht darunter bezieht sich ausschließlich auf die getrennte Demo 2.0.
+
+Die Flutter-Analyse meldete keine Befunde. Im Demo-Lauf bestanden 136 Tests. Die beiden dort übersprungenen Tests für den Dorfspy-Zugang liefen im gesonderten Durchgang mit 32 erfolgreichen Tests. Im eigenständigen Serverpaket bestanden 27 Tests. Die Prüfsumme der im Emulator installierten APK entsprach dem ausgelieferten Paket. Alle 24 geprüften Dateien für Vorrat, Handbuch und Bildtafeln waren bytegenau enthalten.
 
 | Geprüfter Bereich | Ergebnis |
 | --- | --- |
 | Konto und Verleih | Zwei temporäre Konten am Live-Dienst. Einladung, Freigabe, Rückgabe und Kontolöschung bestätigt. Fremder Löschversuch abgewiesen. |
 | Web | Anmeldung und Beispielvorrat im Browser am Live-Dienst. Im lokalen Browser zusätzlich Konfliktauflösung, Einkauf, Leihvorgang, Team und Rollen geprüft. |
 | Haushaltsdaten | Lokale Tests für Änderungen während der Übertragung, verlorene Bestätigungen, Konfliktentscheidungen nach Neustart und Trennung der Profile. |
+| Familienverbund | Zwei getrennte Testhaushalte am Live-Dienst. Nach Beitritt zunächst keine Bestandsdaten. Nach Freigabe waren 18 Liter und 2,5 Paar des ausgewählten Artikels sichtbar. Der Gesundheitseintrag blieb privat. Der Widerruf blendete die Daten beim nächsten Abruf aus. |
+| Familienfunk | Lokale Tests mit mehreren Teilnehmern für verschlüsselte Übertragung, Abbruch, Empfängerwechsel, Neuanmeldung und Widerruf. Veränderte Namen, Kategorien oder Einheiten übernehmen keine alte Einzelfreigabe. Die Funkstrecke war simuliert. |
+| Barcode | Beispielnummer im Android-Emulator eingegeben und online über Dorfspy abgefragt. Für 400 g und 539 kcal pro 100 g übernahm der Entwurf 2.156 kcal je Packung. Nach Bestätigung genau einmal auf dem Server gespeichert. Artikel und Barcode blieben für den zweiten Haushalt unsichtbar. Kameraübergabe simuliert. Die optische Erkennung an einem realen Produkt bleibt offen. |
+| Offline-Anzeige | In der App zwei Haushalte mit zusammen 30 Litern geprüft. Nach Abschalten von WLAN und Mobilfunk blieben Mengen, Einkaufszusagen und Zeitpunkt des letzten Abgleichs sichtbar. |
 | Handbuch | 350 Einträge, 1.050 Schritte, 54 Motive. Suche und Merkliste mit lokalem Datenpaket geprüft. Strukturprüfungen ersetzen keine fachliche Abnahme. |
-| Telefonie | WSS-Vermittlung an zwei Testkonten mit Videoannahme und Nur-Ton-Auswahl geprüft. Lokale Tests für Schlüssel, Ablehnen, Kontaktentzug, Rechte, Mikrofon und Kamera mit simulierten Mediengeräten. |
+| Telefonie | WSS-Vermittlung an zwei Testkonten mit Videoannahme und Nur-Ton-Auswahl geprüft. Ein Android-Emulator zeigte das Testbild der Gegenstelle. Diese entschlüsselte 336 Audio- und 96 Videopakete des Emulators. Das prüft den Datenweg. Gesprächsqualität, Bild und Echo im Feld sind offen. |
 | Funk | Lokales TCP und fragmentierte Testübertragungen mit Schlüsselaustausch geprüft. Offene Feldtests siehe [Funkprobe](funkpruefung.md) und [Anrufe](anrufe.md). |
 
 Vor einem regulären Betrieb fehlen unter anderem reale Geräte- und Ausfalltests, unabhängige Sicherheits- und Inhaltsprüfung, Release-Signatur, vollständige Betreiberangaben und ein geprüftes externes Wiederherstellungsverfahren.

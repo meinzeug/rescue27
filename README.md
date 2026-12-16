@@ -17,9 +17,9 @@
 
 Wer in der Nähe hat eine geladene Powerbank? Wer kann der Nachbarin einen Kanister Wasser bringen? Wie kommt eine Nachricht an, wenn zwei Handys zu unterschiedlichen Zeiten am selben Ort sind?
 
-RESCUE27 verbindet **Vorräte, ein bebildertes Handbuch, Geräteverleih und einen Dorfmodus für gegenseitige Hilfe**. Das Android-Testpaket 2.2 bündelt diese Bereiche und ermöglicht Sprach- und Videoanrufe. Die 350 Anleitungen für Wohnung, Haus und Wildnis liegen samt den Bildern direkt auf dem Handy.
+Mit **RESCUE27 2.3** planen mehrere Haushalte gemeinsam, was sie anschaffen und im Ernstfall mitbringen. Die Android-App verbindet den eigenen Vorrat mit Barcodescanner, Geräteverleih, Nachrichten, Sprach- und Videoanrufen. Die 350 bebilderten Anleitungen für Wohnung, Haus und Wildnis liegen direkt auf dem Handy.
 
-## Ein Haushalt, zwei Wege zur Verbindung
+## Mehrere Haushalte, zwei Wege zur Verbindung
 
 Der eigene Dienst unter **[rescue.dorfspy.de](https://rescue.dorfspy.de)** verbindet das Web-Dashboard und die Android-Variante `dorf` über dieselbe API und Datenbank. Der Gastzugang und die Übungsvariante bleiben lokal.
 
@@ -43,10 +43,33 @@ flowchart TD
 | Mobilfunk und Router ausgefallen | Das bebilderte Handbuch bleibt lesbar. Unterstützte Handys suchen nach aktivierter Freigabe über Bluetooth und verfügbare lokale Funkwege nach weiteren Teilnehmern. |
 | Verbindung kehrt zurück | Der Client überträgt ausstehende Änderungen. Vorgangskennungen schützen vor Doppelbuchungen. Bei widersprüchlichen Änderungen bleibt die Entscheidung beim Nutzer. |
 
-Ein erreichbares WLAN allein belegt keine Verbindung zum Server. Ein abgelaufener Zugang muss getrennt von einem Netzausfall behandelt werden. Auch bei Internet dürfen Zwischenstationen keine privaten Dorfmeldungen lesen. Der persönliche Vorrat bleibt auf den eigenen Zugang beschränkt. Für eine Standortfreigabe sind Empfänger, Genauigkeit und Dauer weiterhin ausdrücklich auszuwählen.
+Ein erreichbares WLAN allein belegt keine Verbindung zum Server. Der vollständige Vorrat bleibt im eigenen Konto. Andere Haushalte sehen nur ausdrücklich freigegebene Angaben. Standortfreigaben haben eigene Einstellungen für Empfänger, Genauigkeit und Dauer.
 
 > [!IMPORTANT]
 > Die App ist ein privater Teststand. Bei akuter Gefahr zuerst auf die eigene Sicherheit achten und in Deutschland bei Brand oder medizinischem Notfall sofort **112** versuchen. Auf eine Antwort aus dem Dorf zu warten kann gefährlich sein.
+
+## Als Familie planen
+
+Deine Mutter hat zwei Stirnlampen, dein Bruder eine. Ihr braucht fünf. Wenn alle drei Haushalte den **eigenen Artikel** „Stirnlampe“ in der Einheit „Stück“ freigeben, zeigt der gemeinsame Plan den Bestand von drei und die Lücke von zwei. Für Katalogartikel siehst du auch, wer den Einkauf schon eingeplant hat. Gekauftes zählt erst nach dem Einlagern zum Bestand.
+
+1. Öffne **Familienverbund** und erstelle eine Gruppe. Lade jeden weiteren Haushalt mit einem eigenen Einmalcode ein. Der Code gilt 48 Stunden.
+2. Jeder Haushalt wählt seine Katalogbereiche und einzelne eigene Artikel selbst aus. Zu Beginn wird kein Vorrat geteilt. Gesundheitsartikel bleiben privat. Bei einer Freigabe sehen auch später beitretende Haushalte die geteilten Mengen, Personenzahl, Planungsdauer und den Stand.
+3. Speichere auf dem Handy verschiedene Szenarien. Etwa „Alle bleiben zu Hause“, „Alle bei Mama“ oder „Bruder kommt ohne Gepäck“. Du kannst Personen einplanen, auch wenn ihre Vorräte am anderen Ort bleiben. Die ursprünglichen Lager bleiben getrennt.
+4. Tauscht vor einem Netzausfall die persönlichen QR-Codes aus, vergleicht den Prüfcode und ordnet die bestätigten Funkkontakte auf beiden Handys den Haushalten zu. **Vor Ort** ermöglicht auch ohne Online-Gruppe eine getrennte Freigabe je Kontakt.
+
+Android hält die letzte empfangene Übersicht offline bereit. Änderungen und Widerrufe erreichen getrennte Geräte erst beim nächsten Abgleich. Bei direkter Verbindung tauschen die Handys die freigegebenen Summen verschlüsselt über lokales WLAN oder Bluetooth aus. Diese Daten werden nicht über fremde Handys weitergereicht. Ein alter Stand ist keine Zusage, dass die Gegenstände noch vor Ort sind.
+
+## Eigene Artikel und Barcodes
+
+Öffne **Vorräte → Heute → Einlagern → Eigener Artikel**. Für Dinge wie Tierfutter, Ersatzfilter oder Handschuhe legst du Name, Einheit und Menge selbst fest. Auch Dezimalmengen sind möglich. Gleiche Namen und Einheiten werden in der Familienplanung zusammengezählt.
+
+Mit **Barcode scannen → Mit Kamera scannen** startet nach dem Erkennen die Online-Suche. Der eigene Server fragt die Nummer bei [Open Food Facts](https://openfoodfacts.github.io/openfoodfacts-server/api/) ab. Das Kamerabild bleibt auf dem Gerät. Bei einem Treffer öffnet sich ein bearbeitbarer Entwurf mit den verfügbaren Angaben. Vergleiche Packungsgröße und Energie mit der Verpackung, wähle den Lagerort und bestätige den Eintrag.
+
+Ohne Kamera kannst du die Nummer eintippen. Ohne Internet oder Treffer bleibt die manuelle Erfassung verfügbar. Die Suchdaten sind unvollständig, vor allem bei Non-Food-Artikeln. Das Haltbarkeitsdatum deiner Packung trägst du selbst ein.
+
+| Persönlicher Vorrat | Produktsuche | Familie ohne Internet |
+| :---: | :---: | :---: |
+| <img src="docs/bilder/RESCUE27-Haushalt.png" width="218" alt="Vorratsübersicht mit Einlagern, Reichweite und Wochenplan"> | <img src="docs/bilder/RESCUE27-Barcode.png" width="218" alt="Kamera oder Eingabe der Strichcode-Nummer"> | <img src="docs/bilder/RESCUE27-Familie.png" width="218" alt="Zwei Testhaushalte mit 30 Litern Vorrat und separat geplanten Einkäufen im Offlinemodus"> |
 
 ## Vier Wochen für den eigenen Haushalt
 
@@ -89,7 +112,11 @@ Die [ausführliche Anleitung](docs/einstieg.md) führt auch durch den ersten Ver
 
 ## Sprach- und Videoanrufe
 
+<img src="docs/bilder/RESCUE27-Anrufe.png" width="172" align="right" alt="Anrufe über Dorfspy oder direkte Verbindung in der Nähe">
+
 Über das **Hörersymbol** in der Android-App erreichst du das [Anrufmenü](docs/anrufe.md). Im Freundeskreis wählst du zuerst die Person und dann **Sprachanruf** oder **Videoanruf**. Der Empfänger kann annehmen, nur mit Ton beitreten oder ablehnen. Die Kamera bleibt bis zur Zustimmung aus. Während des Gesprächs lassen sich Mikrofon, Kamera und Lautsprecher steuern.
+
+<br clear="right">
 
 ```mermaid
 flowchart LR
@@ -129,11 +156,12 @@ sequenceDiagram
 
 Alex und Carla bestätigen sich persönlich. Das Zwischenhandy kann eine verschlossene Kopie freiwillig weitertragen, ohne die beiden zu kennen. Es sieht keine Nachrichtentexte. Zeit und Größe der Übertragung können sichtbar bleiben. Die [Netzdokumentation](docs/netz.md) erläutert Speichergrenzen, Schlüssel und die optionale Internetbrücke.
 
-## Teststand 2.2 und Grenzen
+## Teststand 2.3 und Grenzen
 
 | Bereich | Geprüft und noch offen |
 | --- | --- |
 | Android | Testsignatur, Android ab 8.0. Vor öffentlicher Verteilung eigenen dauerhaften Schlüssel einrichten. |
+| Familie und Scanner | Einladung, Freigabe und Widerruf sowie ein echter Katalogtreffer über Dorfspy geprüft. Für die optische Erkennung und den Funkbetrieb stehen Tests mit realen Handys aus. |
 | Server | HTTPS, Anmeldung, private Vorräte, Verleih mit Rückgabe, Rollen und Kontolöschung. Auf dem eigenen Server laufen Node.js und SQLite. |
 | Gespräche | Live-Vermittlung mit Testkonten, verschlüsselte Testpakete im lokalen Netzwerk und simulierte Android-Mediengeräte. Verständlichkeit, Bildrate, Stromverbrauch und Funkreichweite mit zwei echten Handys bleiben zu prüfen. |
 | Krisenstab | Persönliche Codes für die lokale Rollenansicht. Die Webverwaltung nutzt Konten und serverseitige Teamrollen. Sie hat keinen zentralen Zugriff auf alle Standorte. |
@@ -160,7 +188,8 @@ Im Verzeichnis `mobile` ausführen.
 
 ```bash
 flutter analyze
-flutter test --dart-define=DEMO=true
+flutter test --dart-define=DORF=true test/server_test.dart test/pantry_barcode_test.dart test/family_transfer_test.dart test/family_screen_test.dart
+flutter test --dart-define=DEMO=true --dart-define=CHECK_CLOUD_ENVELOPE=true --dart-define=FIELD_SHOTS=true
 flutter test --flavor demo --dart-define=DEMO=true -d DEVICE_ID integration_test/lending_test.dart
 ./tool/build_android.sh demo
 ```
