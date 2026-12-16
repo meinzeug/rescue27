@@ -1,15 +1,16 @@
 {
   "name": "rescue27-service",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "private": true,
   "engines": {
     "node": ">=22.16.0"
   },
   "scripts": {
     "start": "node server.js",
-    "test": "node --test ./server.test.js ./calls.test.js ./family.test.js ./products.test.js ./energy*.test.js"
+    "test": "node --test ./server.test.js ./google*.test.js ./download.test.js ./calls.test.js ./family.test.js ./products.test.js ./energy*.test.js"
   },
   "dependencies": {
+    "google-auth-library": "11.4.1",
     "sharp": "0.35.6",
     "ws": "8.23.2"
   }

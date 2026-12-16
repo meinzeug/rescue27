@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:typed_data' show BytesBuilder;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'google_account.dart';
 
 const dorf = bool.fromEnvironment('DORF');
 const _host = 'rescue.dorfspy.de';
@@ -69,14 +70,16 @@ Future<ServerReply> _exchange(
 /// UI-visible identity. Credentials are kept out of widgets, error messages,
 /// device records, invitations and radio packets.
 class DorfUser {
-  const DorfUser._(this.uid, this.name, this.username);
-  final String uid, name, username;
+  const DorfUser._(this.uid, this.name, this.username, this.authProvider);
+  final String uid, name, username, authProvider;
+  bool get google => authProvider == 'google';
 
   factory DorfUser._read(dynamic value) {
     if (value is! ServerJson) throw const ServerFailure('invalid-response');
     final uid = value['uid'],
         name = value['name'],
-        username = value['username'];
+        username = value['username'],
+        provider = value['authProvider'] ?? 'password';
     if (uid is! String ||
         !RegExp(r'^[A-Za-z0-9_-]{1,160}$').hasMatch(uid) ||
         uid == 'guest' ||
@@ -84,13 +87,19 @@ class DorfUser {
         name is! String ||
         name.trim().isEmpty ||
         name.runes.length > 50 ||
+        (provider != 'password' && provider != 'google') ||
         username is! String ||
         !_validUsername.hasMatch(username)) {
       throw const ServerFailure('invalid-response');
     }
-    return DorfUser._(uid, name.trim(), username);
+    return DorfUser._(uid, name.trim(), username, provider as String);
   }
-  ServerJson _encode() => {'uid': uid, 'name': name, 'username': username};
+  ServerJson _encode() => {
+    'uid': uid,
+    'name': name,
+    'username': username,
+    if (google) 'authProvider': authProvider,
+  };
 }
 
 final _validUsername = RegExp(r'^[a-z0-9][a-z0-9._-]{2,39}$');
@@ -101,6 +110,19 @@ class ServerFailure implements Exception {
   const ServerFailure(this.code);
   final String code;
   String get message => switch (code) {
+    'google-config' =>
+      'Google-Anmeldung ist für diese App noch nicht eingerichtet. Du kannst dich mit deinem Benutzernamen anmelden oder den Gastzugang nutzen.',
+    'google-canceled' => 'Google-Anmeldung abgebrochen.',
+    'google-interrupted' =>
+      'Google-Anmeldung unterbrochen. Versuche es erneut.',
+    'google-device' =>
+      'Die Google-Kontoauswahl ist nicht verfügbar. Prüfe Google Play-Dienste und dein Google-Konto auf diesem Handy.',
+    'google-account' =>
+      'Bitte bestätige mit demselben Google-Konto, mit dem du angemeldet bist.',
+    'google-invalid' =>
+      'Die Google-Bestätigung ist ungültig oder abgelaufen. Bitte starte die Kontoauswahl erneut.',
+    'google-failed' =>
+      'Google-Anmeldung fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.',
     'invalid-username' =>
       'Benutzername mit 3 bis 40 Zeichen. Beginne mit einem Buchstaben oder einer Zahl. Erlaubt sind a–z, 0–9, Punkt, Unterstrich und Bindestrich.',
     'invalid-name' => 'Bitte gib einen Namen mit höchstens 50 Zeichen ein.',
@@ -133,8 +155,10 @@ class ServerFailure implements Exception {
 final dorfServer = DorfServer();
 
 class DorfServer extends ChangeNotifier {
-  DorfServer({ServerTransport? transport})
-    : _transport = transport ?? _exchange;
+  DorfServer({ServerTransport? transport, GoogleAccountClient? google})
+    : _transport = transport ?? _exchange,
+      _google = google ?? GoogleAccountClient();
+  final GoogleAccountClient _google;
   final ServerTransport _transport;
   static const _storage = FlutterSecureStorage();
   static const _key = 'r27.dorf.session.v1';
@@ -226,6 +250,8 @@ class DorfServer extends ChangeNotifier {
       if (reply.status == 401) {
         throw ServerFailure(switch (endpoint) {
           'login' || 'register' => 'invalid-credentials',
+          'auth/google' => 'google-invalid',
+          'auth/google/challenge' when bearer == null => 'google-invalid',
           'delete'
               when code == 'wrong-password' || code == 'invalid-credentials' =>
             'wrong-password',
@@ -276,25 +302,75 @@ class DorfServer extends ChangeNotifier {
           'password': password,
         },
       );
-      final account = DorfUser._read(result['user']);
-      if (account.username != handle) {
-        throw const ServerFailure('invalid-response');
-      }
-      final token = _readToken(result['token']);
-      try {
-        await _storage.write(
-          key: _key,
-          value: jsonEncode({'user': account._encode(), 'token': token}),
-        );
-      } catch (_) {
-        unawaited(_revoke(token));
-        throw const ServerFailure('storage');
-      }
-      _revision++;
-      _user = account;
-      _token = token;
-      notice = null;
-      notifyListeners();
+      await _accept(result, handle: handle);
+    } finally {
+      _signingIn = false;
+    }
+  }
+
+  Future<void> _accept(ServerJson result, {String? handle}) async {
+    final account = DorfUser._read(result['user']);
+    final token = _readToken(result['token']);
+    if (account.google != (handle == null) ||
+        (handle != null && account.username != handle)) {
+      unawaited(_revoke(token));
+      throw const ServerFailure('invalid-response');
+    }
+    try {
+      await _storage.write(
+        key: _key,
+        value: jsonEncode({'user': account._encode(), 'token': token}),
+      );
+    } catch (_) {
+      unawaited(_revoke(token));
+      throw const ServerFailure('storage');
+    }
+    _revision++;
+    _user = account;
+    _token = token;
+    notice = null;
+    notifyListeners();
+  }
+
+  Future<ServerJson> _googleProof({String? deleteBearer}) async {
+    final config = await _request('auth/google/config');
+    final clientId = config['clientId'];
+    if (clientId is! String ||
+        clientId.length > 256 ||
+        !RegExp(
+          r'^[a-zA-Z0-9][a-zA-Z0-9_-]{0,196}\.apps\.googleusercontent\.com$',
+        ).hasMatch(clientId)) {
+      throw const ServerFailure('google-config');
+    }
+    final challenge = await _request(
+      'auth/google/challenge',
+      data: {if (deleteBearer != null) 'purpose': 'delete'},
+      bearer: deleteBearer,
+    );
+    final nonce = challenge['nonce'];
+    if (nonce is! String ||
+        !RegExp(r'^[A-Za-z0-9_-]{22,128}$').hasMatch(nonce)) {
+      throw const ServerFailure('invalid-response');
+    }
+    try {
+      final credential = await _google.authenticate(clientId, nonce);
+      return {'credential': credential, 'nonce': nonce};
+    } on GoogleAccountFailure catch (failure) {
+      throw ServerFailure(failure.code);
+    } catch (_) {
+      throw const ServerFailure('google-failed');
+    }
+  }
+
+  Future<void> signInWithGoogle() async {
+    if (_signingIn || _user != null || _deleting || _forgetting) {
+      throw const ServerFailure('failed-precondition');
+    }
+    _signingIn = true;
+    try {
+      final proof = await _googleProof();
+      final result = await _request('auth/google', data: proof);
+      await _accept(result);
     } finally {
       _signingIn = false;
     }
@@ -381,7 +457,9 @@ class DorfServer extends ChangeNotifier {
     final result = await _authorized('session');
     if (revision != _revision) throw const ServerFailure('unauthenticated');
     final verified = DorfUser._read(result['user']);
-    if (verified.uid != profile || verified.username != _user?.username) {
+    if (verified.uid != profile ||
+        verified.username != _user?.username ||
+        verified.authProvider != _user?.authProvider) {
       await _forget(
         'Das Konto konnte nicht bestätigt werden. Bitte melde dich erneut an.',
       );
@@ -391,6 +469,7 @@ class DorfServer extends ChangeNotifier {
 
   Future<void> _forget(String? reason) async {
     _forgetting = true;
+    final google = _user?.google ?? false;
     _revision++;
     _token = null;
     _user = null;
@@ -405,6 +484,7 @@ class DorfServer extends ChangeNotifier {
             'Die lokale Anmeldung konnte nicht entfernt werden. Prüfe den geschützten Speicher.';
       }
     } finally {
+      if (google) await _google.clear();
       _forgetting = false;
       notifyListeners();
     }
@@ -425,6 +505,29 @@ class DorfServer extends ChangeNotifier {
     unawaited(_revoke(token));
   }
 
+  Future<ServerJson> _deleteGoogleAccount() async {
+    final token = _token;
+    if (token == null) throw const ServerFailure('unauthenticated');
+    try {
+      final proof = await _googleProof(deleteBearer: token);
+      return await _request('delete', data: proof, bearer: token);
+    } on ServerFailure catch (failure) {
+      if (failure.code == 'permission-denied') {
+        throw const ServerFailure('google-account');
+      }
+      if (failure.code != 'unauthenticated') rethrow;
+      // Either the challenge or the session can expire while the credential
+      // picker is open. Only a separate 401 for this bearer ends the session.
+      try {
+        await _request('session', bearer: token);
+      } on ServerFailure catch (check) {
+        if (check.code == 'unauthenticated') await _forget(check.message);
+        rethrow;
+      }
+      throw const ServerFailure('google-invalid');
+    }
+  }
+
   Future<void> deleteAccount(
     String password,
     Future<void> Function() eraseLocal,
@@ -434,7 +537,9 @@ class DorfServer extends ChangeNotifier {
     }
     _deleting = true;
     try {
-      final result = await _authorized('delete', data: {'password': password});
+      final result = _user!.google
+          ? await _deleteGoogleAccount()
+          : await _authorized('delete', data: {'password': password});
       if (result['ok'] != true) throw const ServerFailure('invalid-response');
       String? message;
       try {

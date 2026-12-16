@@ -6,6 +6,7 @@
 
 <p align="center">
   <a href="https://rescue.dorfspy.de">Dashboard</a> &nbsp;·&nbsp;
+  <a href="https://rescue.dorfspy.de/download/rescue27.apk">Android-APK</a> &nbsp;·&nbsp;
   <a href="#energielage">Energielage</a> &nbsp;·&nbsp;
   <a href="#bbk-empfehlungen">BBK-Checkliste</a> &nbsp;·&nbsp;
   <a href="docs/anrufe.md">Telefonieren</a> &nbsp;·&nbsp;
@@ -19,7 +20,19 @@
 
 Wer in der Nähe hat eine geladene Powerbank? Wer kann der Nachbarin einen Kanister Wasser bringen? Wie kommt eine Nachricht an, wenn zwei Handys zu unterschiedlichen Zeiten am selben Ort sind?
 
-Mit **RESCUE27 2.4** planen mehrere Haushalte gemeinsam, was sie anschaffen und im Ernstfall mitbringen. Eine optionale Checkliste nach BBK-Empfehlungen und die neue Energielage ergänzen Vorrat, Barcodescanner, Geräteverleih, Nachrichten, Sprach- und Videoanrufe. Die 350 bebilderten Anleitungen für Wohnung, Haus und Wildnis liegen direkt auf dem Handy.
+Mit **RESCUE27 2.5** planen mehrere Haushalte gemeinsam, was sie anschaffen und im Ernstfall mitbringen. Eine optionale Checkliste nach BBK-Empfehlungen und die neue Energielage ergänzen Vorrat, Barcodescanner, Geräteverleih, Nachrichten, Sprach- und Videoanrufe. Die 350 bebilderten Anleitungen für Wohnung, Haus und Wildnis liegen direkt auf dem Handy.
+
+## Mit Google anmelden
+
+<p align="center"><img src="docs/bilder/RESCUE27-Login.png" width="100%" alt="RESCUE27 im Browser mit APK-Download, Anmeldung per Passwort und Google-Zugang"></p>
+
+[Dashboard öffnen](https://rescue.dorfspy.de/) · [Android-App herunterladen](https://rescue.dorfspy.de/download/rescue27.apk) · [SHA-256 prüfen](https://rescue.dorfspy.de/download/rescue27.apk.sha256)
+
+Auf der Startseite kannst du die APK ohne Anmeldung herunterladen. Im Browser wählst du **Google-Anmeldung laden** und danach das gewünschte Konto. Android öffnet die Kontoauswahl direkt in der App. Verwende auf beiden Geräten dasselbe Google-Konto. Beim ersten Anmelden erhältst du einen zufälligen Anzeigenamen, den du im Profil ändern kannst.
+
+Ein bestehendes Passwortkonto bleibt eigenständig. Um weiter auf dessen Vorrat zuzugreifen, melde dich mit Benutzername und Passwort an. Auch das Gastprofil bleibt getrennt. Für die erste Google-Anmeldung brauchst du Internet und auf Android die Google Play-Dienste. Bereits lokal gespeicherte Inhalte sind weiterhin offline verfügbar.
+
+**Testversion 2.5.0 für Android ab 8.0.** Die APK nutzt das bisherige Testzertifikat der Dorfspy-Variante. Für Updates muss die Signatur übereinstimmen. [Installation und Konten](docs/einstieg.md) · [Datenschutzhinweise](https://rescue.dorfspy.de/datenschutz.html)
 
 ## Energielage
 
@@ -185,11 +198,11 @@ sequenceDiagram
 
 Alex und Carla bestätigen sich persönlich. Das Zwischenhandy kann eine verschlossene Kopie freiwillig weitertragen, ohne die beiden zu kennen. Es sieht keine Nachrichtentexte. Zeit und Größe der Übertragung können sichtbar bleiben. Die [Netzdokumentation](docs/netz.md) erläutert Speichergrenzen, Schlüssel und die optionale Internetbrücke.
 
-## Teststand 2.4 und Grenzen
+## Teststand 2.5 und Grenzen
 
 | Bereich | Geprüft und noch offen |
 | --- | --- |
-| Android | Testsignatur, Android ab 8.0. Vor öffentlicher Verteilung eigenen dauerhaften Schlüssel einrichten. |
+| Android | Testsignatur, Android ab 8.0. Für einen regulären Store-Release sind ein eigener dauerhafter Schlüssel und ein dazu passender Google-Client nötig. |
 | Familie und Scanner | Einladung, Freigabe und Widerruf sowie ein echter Katalogtreffer über Dorfspy geprüft. Für die optische Erkennung und den Funkbetrieb stehen Tests mit realen Handys aus. |
 | Server | HTTPS, Anmeldung, private Vorräte, Verleih mit Rückgabe, Rollen und Kontolöschung. Auf dem eigenen Server laufen Node.js und SQLite. |
 | Gespräche | Live-Vermittlung mit Testkonten, verschlüsselte Testpakete im lokalen Netzwerk und simulierte Android-Mediengeräte. Verständlichkeit, Bildrate, Stromverbrauch und Funkreichweite mit zwei echten Handys bleiben zu prüfen. |

@@ -5,6 +5,7 @@ import { devicePage, loansPage, friendsPage, clearLending, levels } from './lend
 import { teamPage, clearTeam } from './team.js';
 import { familyPage, clearFamily } from './family.js';
 import { energyPage, clearEnergy } from './energy.js';
+import { downloadLinks, offerGoogle, beginGoogle, deletionWarning } from './access.js';
 
 const pages = {
   pantry: ['Mein Vorrat', 'boxes', pantryPage],
@@ -25,25 +26,31 @@ function clearData() {
   clearPantry(); clearLending(); clearTeam(); clearFamily(); clearEnergy(); close(); toast('');
   session.revision++;
 }
-function auth(create = false, message = '') {
-  clearData();
-  session.user = null;
-  session.page = '';
-  document.title = 'RESCUE27 · ' + (create ? 'Konto erstellen' : 'Anmelden');
+function welcome(content) {
   $('#app').innerHTML = `<main class="auth">
     <section class="story">
       ${brand}
       <div class="intro">
         <h1>Gut vorbereitet.<br><em>Gemeinsam.</em></h1>
-        <p>Behalte deine Vorräte im Blick, verleihe Geräte und organisiere Hilfe im Freundeskreis.</p>
+        <p>Plane deine Vorräte, verleihe Geräte und organisiere Hilfe im Freundeskreis.</p>
+        ${downloadLinks}
       </div>
       <div class="art"><img src="/pantry.webp" alt="" width="840" height="560"></div>
     </section>
     <section class="welcome">
-      <div class="auth-box">
-        <span class="overline">${icon('shield-check',17)} Persönlicher Bereich</span>
+      <div class="auth-box">${content}
+        <div class="legal">${privacy}</div>
+      </div>
+    </section></main>`;
+}
+function auth(create = false, message = '') {
+  clearData();
+  session.user = null;
+  session.page = '';
+  document.title = 'RESCUE27 · ' + (create ? 'Konto erstellen' : 'Anmelden');
+  welcome(`<span class="overline">${icon('shield-check',17)} Persönlicher Bereich</span>
         <h2>${create ? 'Konto erstellen' : 'Willkommen zurück'}</h2>
-        <p>${create ? 'Du brauchst dafür keine E-Mail-Adresse.' : 'Melde dich bei RESCUE27 an.'}</p>
+        <p>${create ? 'Für ein Passwortkonto brauchst du keine E-Mail-Adresse.' : 'Melde dich bei RESCUE27 an.'}</p>
         <form data-form="${create ? 'register' : 'login'}" method="post">
           ${create ? fullname('') : ''}${username}
           ${create ? '<small>3–40 Zeichen. Kleinbuchstaben, Ziffern, Punkt, Binde- und Unterstrich. Mit Buchstabe oder Ziffer beginnen.</small>' : ''}
@@ -52,12 +59,23 @@ function auth(create = false, message = '') {
           <p class="error" id="pageError" role="alert">${esc(message)}</p>
           <button type="submit" class="btn primary big">${create ? 'Konto erstellen' : 'Anmelden'} ${icon('arrow-right')}</button>
         </form>
+        <div id="google-option" aria-live="polite"></div>
         <div class="switch">${create ? 'Bereits registriert?' : 'Noch kein Konto?'}
-          ${button(create ? 'loginMode' : 'registerMode',create ? 'Anmelden' : 'Konto erstellen','','link')}</div>
-        <div class="legal">${privacy}</div>
-      </div>
-    </section></main>`;
+          ${button(create ? 'loginMode' : 'registerMode',create ? 'Anmelden' : 'Konto erstellen','','link')}</div>`);
+  void offerGoogle($('#google-option'));
 }
+function googleFlow(deleting) {
+  if (deleting ? session.user?.authProvider !== 'google' : session.user) return;
+  clearData();
+  session.page = '';
+  document.title = 'RESCUE27 · Google-Anmeldung';
+  welcome(`<div id="google-view"></div>`);
+  return beginGoogle($('#google-view'),deleting);
+}
+actions.googleLogin = () => googleFlow(false);
+actions.googleDelete = () => googleFlow(true);
+actions.download = () => sheet('RESCUE27 für Android', downloadLinks +
+  note('Dies ist eine Testversion. Prüfe vor der Installation die SHA-256-Prüfsumme der heruntergeladenen Datei.'));
 actions.loginMode = () => auth();
 actions.registerMode = () => auth(true);
 actions.expired = () => auth(false,'Die Sitzung ist abgelaufen. Bitte melde dich erneut an.');
@@ -72,6 +90,7 @@ async function enter(user, first = 'pantry') {
     <aside>${brand}<nav aria-label="Bereiche">${Object.entries(pages).map(([k,[name,glyph]]) =>
       button('navigate',name,glyph,'nav-item',k)).join('')}</nav>
       <div class="account">
+        ${button('download','Android-App','monitor-smartphone','sidebar-apk')}
         <button class="identity" type="button" data-action="profile">${avatar(user.name)}
           <span class="grow"><b>${esc(user.name)}</b><small>Mein Konto</small></span>${icon('settings',18)}</button>
         <div class="bottom">${privacy}${button('logout','Abmelden','','link')}</div>
@@ -79,7 +98,7 @@ async function enter(user, first = 'pantry') {
     </aside>
     <main class="desk">
       <div class="topline"><span>${icon('shield-check',17)} Persönlicher Bereich</span>
-        <div class="actions">${button('refresh','Aktualisieren','refresh-cw','link')}${tool('profile','Mein Konto','settings')}</div></div>
+        <div class="actions">${tool('download','Android-App herunterladen','monitor-smartphone')}${button('refresh','Aktualisieren','refresh-cw','link')}${tool('profile','Mein Konto','settings')}</div></div>
       <p class="error" id="pageError" role="alert"></p><div id="view"></div>
     </main></div>`;
   await actions.navigate(first);
@@ -110,10 +129,12 @@ actions.navigate = async page => {
 actions.profile = async () => {
   const profile = await rpc('profile');
   if (profile.id !== session.user.uid) return actions.expired();
-  sheet('Mein Konto', `<div class="inline">${avatar(profile.name)}<b>${esc(session.user.username)}</b></div>
+  sheet('Mein Konto', `<div class="inline">${avatar(profile.name)}<div><b>${esc(session.user.username)}</b>
+    <small>${session.user.authProvider === 'google' ? 'Anmeldung über Google' : 'Anmeldung mit Passwort'}</small></div></div>
     ${fullname(profile.name)}${field('Gerätesuche im Freundeskreis',select('depth',Object.fromEntries(Object.entries(levels).filter(([id]) => id !== '0')),profile.depth))}
     ${field('Voreinstellung für neue Geräte',select('share',levels,profile.share))}
     ${note('Ein weiterer Kontaktgrad erweitert den Kreis jeweils um die Freunde der bisherigen Kontakte. Bestehende Geräte behalten ihre eigene Freigabe.')}
+    ${downloadLinks}
     <div class="actions">${button('logout','Abmelden')}${button('deleteAccount','Konto löschen','trash-2','link destructive')}</div>
     <div class="legal">${privacy}</div>`, async data => {
       const updated = await rpc('profile',{name:data.name,depth:+data.depth,share:+data.share});
@@ -123,10 +144,17 @@ actions.profile = async () => {
       toast('Profil gespeichert.');
     });
 };
-actions.deleteAccount = () => sheet('Konto endgültig löschen?',
-  `<p>Deine Vorräte, Kontakte und Geräte werden gelöscht. Von dir gegründete Familienverbünde und Teams werden für alle aufgelöst. Die Löschung kann nicht rückgängig gemacht werden.</p>
-  ${password(false)}<label class="check"><input type="checkbox" required>Ich möchte mein Konto endgültig löschen.</label>`,
-  async ({password}) => { await api('delete',{password}); auth(); toast('Konto gelöscht.'); },'Endgültig löschen',true);
+actions.deleteAccount = () => {
+  if (session.user.authProvider === 'google') {
+    return sheet('Konto löschen?',`<p>${deletionWarning}</p>
+      ${note('Bestätige zunächst dein bisheriges Google-Konto. Beim Laden verbindet sich dein Browser mit Google. Danach entscheidest du endgültig über die Löschung.')}
+      ${button('googleDelete','Google-Anmeldung laden','external-link','primary')}
+      ${button('close','Abbrechen')}`);
+  }
+  sheet('Konto endgültig löschen?', `<p>${deletionWarning}</p>
+    ${password(false)}<label class="check"><input type="checkbox" required>Ich möchte mein Konto endgültig löschen.</label>`,
+    async ({password}) => { await api('delete',{password}); auth(); toast('Konto gelöscht.'); },'Endgültig löschen',true);
+};
 
 async function start() {
   try { await enter((await api('session')).user); }

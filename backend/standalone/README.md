@@ -1,4 +1,4 @@
-# RESCUE27 2.4.0 selbst betreiben
+# RESCUE27 2.5.0 selbst betreiben
 
 Der Standarddienst verbindet das Web-Dashboard und die Android-Variante `dorf`. Ein einzelner Node-Prozess bedient HTTP und WebSockets auf dem lokalen IPv4-Loopback-Port `18427`. Caddy übernimmt HTTPS und WSS. Beide SQLite-Datenbanken liegen auf dem lokalen Datenträger. Die [optionale Firebase-Variante](../README.md) hat eigene Konten und einen getrennten Datenbestand.
 
@@ -30,34 +30,50 @@ Die folgenden Bash-Befehle beginnen im Projektstamm. Die Verzeichnisstruktur ist
 
 ```bash
 set -euo pipefail
-tar -czf rescue27-2.4.0.tar.gz \
-  backend/standalone/{server.js,stock.js,calls.js,family.js,products.js,energy.js,energy-sources.js,energy-gas.js,package.json,package-lock.json} \
+tar -czf rescue27-2.5.0.tar.gz \
+  backend/standalone/{server.js,google.js,download.js,stock.js,calls.js,family.js,products.js,energy.js,energy-sources.js,energy-gas.js,package.json,package-lock.json} \
   backend/standalone/deploy/{rescue27.service,rescue27.caddy} \
   backend/functions/{account,bridge,catalog,lending,mail,runtime,selfhost,service,shared,social,sqlite-store,team,transport}.js \
-  backend/dashboard/{index.html,datenschutz.html,dashboard.css,datenschutz.css,energy.css,icon.svg,manrope.woff2,pantry.webp} \
-  backend/dashboard/{app,bbk,energy,family,family-model,icons,lending,pantry,team,ui}.js \
+  backend/dashboard/{index.html,datenschutz.html,dashboard.css,access.css,datenschutz.css,energy.css,icon.svg,manrope.woff2,pantry.webp} \
+  backend/dashboard/{app,access,bbk,energy,family,family-model,icons,lending,pantry,team,ui}.js \
   backend/dashboard/{LICENSE-Lucide,LICENSE-Manrope}.txt \
   mobile/assets/pantry/{model,recipes,supplies,bbk-data}.js
-sha256sum rescue27-2.4.0.tar.gz
+sha256sum rescue27-2.5.0.tar.gz
 ```
 
 Das Paket enthält weder Laufzeitdaten noch Zugangsdaten, Tests, lokale `node_modules` oder die Firebase-Einstiegsdatei. Die Prüfsumme über einen vertrauenswürdigen Weg mit der Datei am Ziel vergleichen. Bei Änderungen am Dashboard oder an Modulimporten die Dateiliste erneut prüfen.
 
+## Google und Android-Download
+
+Bei der [Google Auth Platform](https://console.cloud.google.com/auth/overview) im selben Projekt zwei OAuth-Clients anlegen. Der Webclient bekommt als autorisierte JavaScript-Quelle ausschließlich `https://rescue.dorfspy.de`. Der [Web-Button](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid) verwendet den JavaScript-Callback. Eine Umleitungs-URL und ein Clientgeheimnis werden dafür nicht benötigt. Der Android-Client ist an `org.rescue27.app.dorf` und den SHA-1-Fingerabdruck aus `apksigner verify --print-certs rescue27.apk` gebunden. Bei einem Wechsel des Signierschlüssels die Clientregistrierung prüfen.
+
+Die Unit liest optional `/etc/rescue27/google.conf` (root, 0600). In zwei separaten Zeilen die öffentlichen IDs als `RESCUE27_GOOGLE_WEB_CLIENT_ID=…` und `RESCUE27_GOOGLE_ANDROID_CLIENT_ID=…` eintragen. Ohne Web-ID bleibt Google deaktiviert. Android holt die Web-ID als Ziel des ID-Tokens von `GET /api/auth/google/config`. Es gibt keine zusätzlichen Google-API-Berechtigungen.
+
+`POST /api/auth/google/challenge` vergibt eine einmalige, fünf Minuten gültige Nonce. Der Browser erhält zusätzlich ein geschütztes Bindungscookie. `POST /api/auth/google` prüft das [Google-ID-Token](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token) mit den öffentlichen Google-Schlüsseln und der Nonce. In der Kontodatenbank bleibt nur ein Hash der Google-Kennung als Zuordnung. Ein Serverneustart verwirft angefangene Anmeldungen, vorhandene Sitzungen bleiben erhalten. Für die Kontolöschung zusätzlich eine neue Challenge mit `{"purpose":"delete"}` in derselben Sitzung anfordern und den Nachweis an `/api/delete` senden. Keine Anmeldedaten oder Anfrageinhalte protokollieren.
+
+Vor dem Aktivieren der Version die geprüfte APK und die Prüfsumme im echten Unterordner `download` des Releaseverzeichnisses ablegen, außerhalb von `backend/dashboard`. Nach dem Kopieren prüfen, dass beide Dateien regulär, für den Dienst lesbar und nur von root schreibbar sind. Ohne diese Dateien liefern die öffentlichen Downloadpfade HTTP 404. Beispiel nach dem Erstellen von `$release` aus dem Projektstamm auf einem Build- und Zielsystem mit Zugriff auf das signierte Artefakt.
+
+```bash
+sudo install -d -m 0755 "$release/download"
+sudo install -m 0644 dist/RESCUE27-2.5.0-dorf.apk "$release/download/rescue27.apk"
+(cd "$release/download" && sha256sum rescue27.apk | sudo tee rescue27.apk.sha256 && sha256sum -c rescue27.apk.sha256)
+```
+
 ## Installation und Aktualisierung
 
-Auf dem Zielsystem im Verzeichnis des geprüften Archivs als regulärer Installationsnutzer beginnen. npm installiert die gesperrten Versionen von `sharp` und `ws`. Die optionalen plattformspezifischen Pakete werden für die Fotoverarbeitung gebraucht.
+Auf dem Zielsystem im Verzeichnis des geprüften Archivs als regulärer Installationsnutzer beginnen. npm installiert die gesperrten Versionen von `google-auth-library`, `sharp` und `ws`. Die optionalen plattformspezifischen Pakete werden für die Fotoverarbeitung gebraucht.
 
 ```bash
 set -euo pipefail
 work=$(mktemp -d)
-tar -xzf rescue27-2.4.0.tar.gz -C "$work"
+tar -xzf rescue27-2.5.0.tar.gz -C "$work"
 (
   cd "$work/backend/standalone"
   npm ci --include=optional --ignore-scripts --no-audit --no-fund
   node -e "require('node:sqlite'); require('sharp'); require('ws'); require('./server')"
 )
 sudo install -d -m 0755 /opt/rescue27/releases
-release=$(sudo mktemp -d /opt/rescue27/releases/2.4.0.XXXXXXXX)
+release=$(sudo mktemp -d /opt/rescue27/releases/2.5.0.XXXXXXXX)
 sudo cp -a "$work/." "$release/"
 sudo chown -R root:root "$release"
 sudo chmod -R a+rX,go-w "$release"
@@ -105,7 +121,7 @@ Die Anmeldung verwendet `username` und `password`. Für die Registrierung kommt 
 | --- | --- |
 | Registrierung und Anmeldung | `POST /api/register` und `POST /api/login` erwarten JSON und `X-Rescue-Client` mit `app` oder `web`. Nutzernamen haben 3 bis 40 Zeichen, Passwörter 12 bis 128. Der Dienst speichert einen zufälligen Salt und einen scrypt-Prüfwert. Pro Quelladresse sind höchstens acht Registrierungsversuche je Stunde und 18 Anmelde- oder Registrierungsversuche je fünf Minuten vorgesehen. |
 | Sitzung | Die App sendet den Bearer-Token im Authorization-Header. Der Browser erhält das Cookie `__Host-rescue27` mit `Secure`, `HttpOnly` und `SameSite=Strict`. Für Web-POSTs gilt die feste Origin. Gespeichert wird der SHA-256-Wert des Sitzungsschlüssels. Pro Konto sind bis zu zwölf Sitzungen mit jeweils höchstens 90 Tagen Laufzeit möglich. |
-| Abmeldung und Löschung | `GET /api/session` prüft die Sitzung. `POST /api/logout` beendet die aktuelle Sitzung. `POST /api/delete` verlangt zusätzlich das Passwort und entfernt das Konto mit seinen Sitzungen. Offene Löschaufträge werden beim Start und alle 15 Minuten erneut bearbeitet. |
+| Abmeldung und Löschung | `GET /api/session` prüft die Sitzung. `POST /api/logout` beendet die aktuelle Sitzung. `POST /api/delete` verlangt zusätzlich das Passwort oder eine frische Bestätigung desselben Google-Kontos und entfernt das Konto mit seinen Sitzungen. Offene Löschaufträge werden beim Start und alle 15 Minuten erneut bearbeitet. |
 | Vorräte und Geräte | Der private Haushaltsstand ist auf 1 MiB begrenzt. Versionskonflikte ergeben HTTP 409. Vor einem erneuten Speichern den aktuellen Stand laden und die Unterschiede klären. Der Server akzeptiert JSON bis 3.200.000 Byte. Gerätefotos dürfen vor der Base64-Kodierung bis 2 MiB und 16 Megapixel haben. |
 | Persönliche Nachrichten | Im Postfach liegen verschlüsselte Umschläge mit höchstens sieben Tagen Laufzeit. Abgelaufene Einträge werden beim Lesen ausgeschlossen und stapelweise bereinigt. Haushaltsdaten, Freundschaften, Teamtexte und Gerätefotos sind für den Server lesbar. Datenverzeichnis und Sicherungen entsprechend schützen. |
 | Anrufe | `/api/calls` verlangt WSS über den Proxy, den App-Header und einen gültigen Bearer-Token. Cookies, Origin und URL-Parameter sind ausgeschlossen. Nur direkt befreundete, gleichzeitig verbundene Personen können sich anrufen. Die zuletzt aufgebaute Verbindung ersetzt die vorherige desselben Kontos. Nach 30 Sekunden endet ein unbeantworteter Ruf. Video erfordert die Zustimmung beider Seiten. |

@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
 import 'cloud.dart';
 import 'preparedness/handbook.dart';
 
@@ -31,7 +32,7 @@ class _LoginState extends State<Login> {
   final mail = TextEditingController(),
       pass = TextEditingController(),
       name = TextEditingController();
-  bool create = false, busy = false;
+  bool create = false, busy = false, googleBusy = false, googleNote = false;
   String? note;
   @override
   void dispose() {
@@ -39,6 +40,22 @@ class _LoginState extends State<Login> {
     pass.dispose();
     name.dispose();
     super.dispose();
+  }
+
+  Future<void> _google() async {
+    if (busy || !dorf) return;
+    FocusScope.of(context).unfocus();
+    setState(() {
+      busy = googleBusy = googleNote = true;
+      note = null;
+    });
+    try {
+      await dorfServer.signInWithGoogle();
+    } catch (e) {
+      note = authMessage(e);
+    } finally {
+      if (mounted) setState(() => busy = googleBusy = false);
+    }
   }
 
   Future<void> run({bool reset = false}) async {
@@ -53,6 +70,7 @@ class _LoginState extends State<Login> {
     }
     setState(() {
       busy = true;
+      googleNote = false;
       note = null;
     });
     try {
@@ -118,6 +136,37 @@ class _LoginState extends State<Login> {
                     const Text(
                       'Konto auf rescue.dorfspy.de. Nach der ersten Anmeldung kannst du dein Profil auch offline öffnen.',
                     ),
+                    if (!kIsWeb &&
+                        defaultTargetPlatform == TargetPlatform.android) ...[
+                      const SizedBox(height: 16),
+                      _GoogleButton(onTap: busy ? null : _google),
+                      const SizedBox(height: 7),
+                      Text(
+                        googleBusy
+                            ? 'Google-Konto wird bestätigt …'
+                            : 'Beim ersten Mal entsteht ein eigenes RESCUE27-Konto. Ein bestehendes Passwortkonto bleibt getrennt.',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                      if (note != null && !busy && googleNote)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 10),
+                          child: Semantics(
+                            liveRegion: true,
+                            child: Text(note!),
+                          ),
+                        ),
+                      const SizedBox(height: 16),
+                      const Row(
+                        children: [
+                          Expanded(child: Divider()),
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 10),
+                            child: Text('oder'),
+                          ),
+                          Expanded(child: Divider()),
+                        ],
+                      ),
+                    ],
                     if (dorfServer.notice != null && note == null)
                       Padding(
                         padding: const EdgeInsets.only(top: 10),
@@ -174,7 +223,7 @@ class _LoginState extends State<Login> {
                           : null,
                     ),
                   ),
-                  if (note != null)
+                  if (note != null && !googleNote)
                     Padding(
                       padding: const EdgeInsets.only(top: 12),
                       child: Text(note!),
@@ -183,7 +232,7 @@ class _LoginState extends State<Login> {
                   FilledButton(
                     onPressed: busy ? null : run,
                     child: Text(
-                      busy
+                      busy && !googleBusy
                           ? 'Bitte warten …'
                           : create
                           ? 'Konto erstellen'
@@ -232,6 +281,54 @@ class _LoginState extends State<Login> {
   );
 }
 
+// Official Android light button asset from the Google Identity branding
+// bundle. Show its original 20 dp mark inside the localized native button.
+class _GoogleButton extends StatelessWidget {
+  const _GoogleButton({required this.onTap});
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => OutlinedButton(
+    onPressed: onTap,
+    style: OutlinedButton.styleFrom(
+      foregroundColor: const Color(0xff1f1f1f),
+      backgroundColor: Colors.white,
+      side: const BorderSide(color: Color(0xff747775)),
+      shape: const StadiumBorder(),
+      minimumSize: const Size(0, 48),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      textStyle: const TextStyle(
+        fontFamily: 'Google Sans',
+        fontFamilyFallback: ['Roboto'],
+        fontSize: 14,
+        fontWeight: FontWeight.w500,
+        height: 20 / 14,
+      ),
+    ),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        ClipRect(
+          child: Align(
+            widthFactor: .5,
+            heightFactor: .5,
+            child: Image.asset(
+              'assets/google-signin.png',
+              width: 40,
+              height: 40,
+              excludeFromSemantics: true,
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        const Flexible(
+          child: Text('Mit Google fortfahren', textAlign: TextAlign.center),
+        ),
+      ],
+    ),
+  );
+}
+
 Future<bool> confirmAction(
   BuildContext context,
   String title,
@@ -263,6 +360,7 @@ Future<bool> deleteRemote(
   Future<void> Function() eraseLocal,
 ) async {
   String password = '';
+  final google = dorf && dorfServer.user?.google == true;
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (c) => AlertDialog(
@@ -274,16 +372,22 @@ Future<bool> deleteRemote(
             const Text(
               'Deine Geräte, Freundschaften und die Daten dieses Profils auf diesem Handy werden gelöscht. Bereits zugestellte Nachrichten können bei Freunden verbleiben.',
             ),
-            TextField(
-              autofocus: true,
-              onChanged: (v) => password = v,
-              autocorrect: false,
-              enableSuggestions: false,
-              obscureText: true,
-              decoration: const InputDecoration(
-                labelText: 'Passwort bestätigen',
+            if (google) ...[
+              const SizedBox(height: 14),
+              const Text(
+                'Bestätige die Löschung im nächsten Schritt mit deinem bisherigen Google-Konto. Dein Google-Konto bleibt bestehen.',
               ),
-            ),
+            ] else
+              TextField(
+                autofocus: true,
+                onChanged: (v) => password = v,
+                autocorrect: false,
+                enableSuggestions: false,
+                obscureText: true,
+                decoration: const InputDecoration(
+                  labelText: 'Passwort bestätigen',
+                ),
+              ),
           ],
         ),
       ),
@@ -299,7 +403,7 @@ Future<bool> deleteRemote(
       ],
     ),
   );
-  if (confirmed != true || password.isEmpty) return false;
+  if (confirmed != true || (!google && password.isEmpty)) return false;
   if (dorf) {
     await dorfServer.deleteAccount(password, eraseLocal);
     return true;

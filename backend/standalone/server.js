@@ -10,6 +10,7 @@ const {promisify} = require('node:util');
 const {DatabaseSync} = require('node:sqlite');
 const {checkPantry} = require('./stock');
 const {installCalls} = require('./calls');
+const {createGoogleVerifier} = require('./google');
 const derive = promisify(scrypt);
 const hash = text => createHash('sha256').update(text).digest('hex');
 const cookieName = '__Host-rescue27';
@@ -49,7 +50,12 @@ function openDb(file) {
   return db;
 }
 
-function createServer({dataDir, serviceFactory, webRoot=path.resolve(__dirname,'../dashboard'), energySources=[]}){
+function createServer({dataDir, serviceFactory, webRoot=path.resolve(__dirname,'../dashboard'), energySources=[],
+  downloadDir=path.resolve(__dirname,'../../download'), googleClientId=null, googleAndroidClientId, googleVerify}){
+  const verifyGoogle=googleClientId && (googleVerify || createGoogleVerifier({
+    clientId:googleClientId,androidClientId:googleAndroidClientId
+  }));
+  const challenges=new Map();
   fs.mkdirSync(dataDir,{recursive:true, mode:0o700});
   const accounts=openDb(path.join(dataDir,'accounts.sqlite'));
   const energy=require('./energy').createEnergy(accounts, energySources);
@@ -57,6 +63,9 @@ function createServer({dataDir, serviceFactory, webRoot=path.resolve(__dirname,'
   accounts.exec(`
     CREATE TABLE IF NOT EXISTS users (
       uid TEXT PRIMARY KEY, username TEXT UNIQUE NOT NULL, name TEXT NOT NULL, salt TEXT NOT NULL, verifier BLOB NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS google_accounts (
+      subject_hash TEXT PRIMARY KEY, uid TEXT UNIQUE NOT NULL REFERENCES users(uid) ON DELETE CASCADE
     );
     CREATE TABLE IF NOT EXISTS sessions (
       id TEXT PRIMARY KEY, uid TEXT NOT NULL REFERENCES users(uid) ON DELETE CASCADE,
@@ -102,6 +111,7 @@ function createServer({dataDir, serviceFactory, webRoot=path.resolve(__dirname,'
   }
   const clean=setInterval(()=>{
     for(const [key,v] of counters)if(v.until<=Date.now())counters.delete(key);
+    for(const [key,v] of challenges)if(v.until<=Date.now())challenges.delete(key);
     query('DELETE FROM sessions WHERE expires<=?').run(Date.now());
   },60000);
   clean.unref();
@@ -114,14 +124,75 @@ function createServer({dataDir, serviceFactory, webRoot=path.resolve(__dirname,'
     try{return await derive(password,salt,32,{N:65536,r:8,p:2,maxmem:96*1024*1024});}
     finally{hashes--;}
   }
-  const publicUser=user=>({uid:user.uid,username:user.username,name:user.name});
+  const publicUser=user=>({uid:user.uid,username:user.username,name:user.name,authProvider:user.google?'google':'password'});
   const sessionHeader=(token,seconds)=>cookieName+'='+token+'; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age='+seconds;
   function sessionOf(req) {
     const bearer=/^Bearer ([a-zA-Z0-9_-]{43})$/.exec(req.headers.authorization||'');
     const cookie=(req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(cookieName+'='));
     const token=bearer?.[1] || cookie?.slice(cookieName.length+1);
     if(!token || token.length!==43) return null;
-    return query('SELECT s.id,s.issued,u.uid,u.username,u.name FROM sessions s JOIN users u ON s.uid=u.uid WHERE s.id=? AND s.expires>?').get(hash(token),Date.now());
+    return query(`SELECT s.id,s.issued,u.uid,u.username,u.name,g.uid IS NOT NULL AS google
+      FROM sessions s JOIN users u ON s.uid=u.uid LEFT JOIN google_accounts g ON g.uid=u.uid
+      WHERE s.id=? AND s.expires>?`).get(hash(token),Date.now());
+  }
+  // Only the issuing browser may redeem a web challenge. In the native app the
+  // nonce is carried by Credential Manager. Deletion also requires the exact
+  // live session which requested the operation, on both platforms.
+  const bindingName='__Host-rescue27-google=';
+  const bindingOf=req=>(req.headers.cookie||'').split(';').map(c=>c.trim())
+      .find(c=>c.startsWith(bindingName))?.slice(bindingName.length);
+  function challenge(req,res,client,body,ip){
+    ensure(verifyGoogle,'unavailable','Google-Anmeldung ist nicht eingerichtet.');
+    limit('challenge:'+ip,48,300000);
+    ensure(challenges.size<12000,'resource-exhausted','Bitte warte einen Moment.');
+    const deleting=body.purpose==='delete';
+    ensure(deleting || body.purpose===undefined);
+    const session=deleting && sessionOf(req);
+    if(deleting)ensure(session?.google,'unauthenticated','Bitte erneut mit Google anmelden.');
+    const nonce=randomBytes(32).toString('base64url');
+    let binding=null;
+    if(client==='web'){
+      const current=bindingOf(req);
+      binding=current && /^[\w-]{43}$/.test(current)?current:randomBytes(32).toString('base64url');
+      res.setHeader('Set-Cookie',bindingName+binding+'; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=300');
+    }
+    challenges.set(hash(nonce),{client,binding,sessionId:session?.id,until:Date.now()+300000});
+    return {nonce};
+  }
+  async function googleIdentity(req,body,client,sessionId){
+    ensure(verifyGoogle,'unavailable','Google-Anmeldung ist nicht eingerichtet.');
+    const message='Google-Anmeldung ungültig oder abgelaufen. Bitte erneut versuchen.';
+    ensure(typeof body.nonce==='string' && /^[\w-]{43}$/.test(body.nonce),'unauthenticated',message);
+    const key=hash(body.nonce), entry=challenges.get(key);
+    ensure(entry && entry.client===client && entry.until>Date.now() && entry.sessionId===sessionId &&
+      (client!=='web'||bindingOf(req)===entry.binding),'unauthenticated',message);
+    challenges.delete(key); // consume before any asynchronous work
+    let identity;
+    try {identity=await verifyGoogle(body.credential,body.nonce);}catch {ensure(false,'unauthenticated',message);}
+    ensure(identity?.sub && typeof identity.sub==='string' && entry.until>Date.now(),'unauthenticated',message);
+    return hash('google:'+identity.sub);
+  }
+  async function googleAccess(req,body,ip,client,res){
+    limit('auth:'+ip,18,300000);
+    const subject=await googleIdentity(req,body,client);
+    let account=query(`SELECT u.uid,u.username,u.name,1 AS google FROM google_accounts g
+      JOIN users u ON u.uid=g.uid WHERE g.subject_hash=?`).get(subject);
+    const create=!account;
+    if(create){
+      limit('register:'+ip,8,3600000);
+      spaceAvailable();
+      const uid=randomBytes(16).toString('hex');
+      account={uid,username:'r27-'+uid.slice(0,20),name:'Mitglied '+uid.slice(0,6),google:true};
+      accounts.exec('BEGIN IMMEDIATE');
+      try{
+        // Keep the existing users schema. Password logins explicitly exclude
+        // these accounts. No email, profile, ID token or Google password saved.
+        query('INSERT INTO users VALUES (?,?,?,?,?)').run(uid,account.username,account.name,randomBytes(16).toString('hex'),randomBytes(32));
+        query('INSERT INTO google_accounts VALUES (?,?)').run(subject,uid);
+        accounts.exec('COMMIT');
+      }catch(error){accounts.exec('ROLLBACK');throw error;}
+    }
+    return issueSession(account,create,client,res);
   }
   async function access(body,create,ip,client,res){
     limit('auth:'+ip,18,300000);
@@ -140,10 +211,13 @@ function createServer({dataDir, serviceFactory, webRoot=path.resolve(__dirname,'
       const added=query('INSERT OR IGNORE INTO users VALUES (?,?,?,?,?)').run(uid,username,account.name,salt,verifier);
       ensure(added.changes===1,'already-exists','Dieser Nutzername ist bereits belegt.');
     }else{
-      account=query('SELECT * FROM users WHERE username=?').get(username);
+      account=query('SELECT * FROM users WHERE username=? AND NOT EXISTS (SELECT 1 FROM google_accounts WHERE uid=users.uid)').get(username);
       const candidate=await passwordHash(body.password,account?.salt||randomBytes(16).toString('hex'));
       ensure(account && timingSafeEqual(account.verifier,candidate),'unauthenticated','Nutzername oder Passwort stimmt nicht.');
     }
+    return issueSession(account,create,client,res);
+  }
+  async function issueSession(account,create,client,res){
     const uid=account.uid;
     const now=Date.now();
     const token=randomBytes(32).toString('base64url');
@@ -198,17 +272,21 @@ function createServer({dataDir, serviceFactory, webRoot=path.resolve(__dirname,'
   }
 
   async function handle(req,res){
-    res.setHeader('Content-Security-Policy',"default-src 'self'; base-uri 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'");
+    const gis=verifyGoogle?' https://accounts.google.com/gsi/':'';
+    res.setHeader('Content-Security-Policy',`default-src 'self'; base-uri 'none'; script-src 'self'${gis && gis+'client'}; style-src 'self'${gis && gis+'style'}; img-src 'self' blob: data:; connect-src 'self'${gis}; frame-src 'self'${gis}; object-src 'none'; frame-ancestors 'none'; form-action 'self'`);
+    res.setHeader('Cross-Origin-Opener-Policy','same-origin-allow-popups');
     res.setHeader('X-Content-Type-Options','nosniff');
-    res.setHeader('Referrer-Policy','no-referrer');
+    res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
     res.setHeader('Permissions-Policy','geolocation=(), microphone=(), camera=()');
     const ip = req.headers['x-real-ip'] || req.socket.remoteAddress;
     const url=req.url.split('?')[0];
+    if(url.startsWith('/download/'))return require('./download').serveDownload(req,res,url,downloadDir);
     if(!url.startsWith('/api/')){
       ensure(['GET','HEAD'].includes(req.method),'not-found','Nicht gefunden.');
       return serveStatic(req,res,url);
     }
     limit('api:'+ip,600);
+    if(req.method==='GET' && url==='/api/auth/google/config')return reply(res,200,{clientId:googleClientId});
     if(req.method==='GET' && url==='/api/energy') return reply(res,200,energy.snapshot());
     if(req.method==='GET' && url==='/api/health') {
       accounts.prepare('SELECT 1').get();db.prepare('SELECT 1').get();
@@ -225,6 +303,8 @@ function createServer({dataDir, serviceFactory, webRoot=path.resolve(__dirname,'
     if(client==='web' || req.headers.origin) ensure(req.headers.origin===origin,'permission-denied','Ungültige Herkunft.');
     if(client==='app')ensure(!req.headers.cookie,'permission-denied','Keine Cookies für App-Anfragen.');
     const body=await bodyOf(req);
+    if(url==='/api/auth/google/challenge')return reply(res,200,challenge(req,res,client,body,ip));
+    if(url==='/api/auth/google')return reply(res,200,await googleAccess(req,body,ip,client,res));
     if(url==='/api/rescue' && body.action==='ping')return reply(res,200,{ok:true,service:'rescue27'});
     if(url==='/api/login'||url==='/api/register')return reply(res,200,await access(body,url==='/api/register',ip,client,res));
     if(url==='/api/product' && client==='app'){
@@ -243,9 +323,15 @@ function createServer({dataDir, serviceFactory, webRoot=path.resolve(__dirname,'
     const uid=s.uid;
     if(url==='/api/delete'){
       limit('delete:'+uid,5,300000);
-      const user=query('SELECT salt,verifier FROM users WHERE uid=?').get(uid);
-      const digest=await passwordHash(body.password,user.salt);
-      ensure(timingSafeEqual(user.verifier,digest),'permission-denied','Passwort stimmt nicht.');
+      if(s.google){
+        const subject=await googleIdentity(req,body,client,s.id);
+        ensure(query('SELECT 1 FROM google_accounts WHERE subject_hash=? AND uid=?').get(subject,uid),
+          'permission-denied','Bitte dasselbe Google-Konto verwenden.');
+      }else{
+        const user=query('SELECT salt,verifier FROM users WHERE uid=?').get(uid);
+        const digest=await passwordHash(body.password,user.salt);
+        ensure(timingSafeEqual(user.verifier,digest),'permission-denied','Passwort stimmt nicht.');
+      }
       ensure(sessionOf(req)?.uid===uid,'unauthenticated','Bitte erneut anmelden.');
       await rescue({data:{action:'deleteAccount'},auth:{uid,token:{auth_time:Math.floor(Date.now()/1000)}}});
       if(client==='web')res.setHeader('Set-Cookie',sessionHeader('',0));
@@ -297,6 +383,8 @@ module.exports={createServer};
 if(require.main===module){
   process.umask(0o077);
   const server=createServer({dataDir:process.env.RESCUE27_DATA_DIR||'/var/lib/rescue27',
+    googleClientId:process.env.RESCUE27_GOOGLE_WEB_CLIENT_ID||null,
+    googleAndroidClientId:process.env.RESCUE27_GOOGLE_ANDROID_CLIENT_ID,
     energySources:[...require('./energy-sources').providers(),...require('./energy-gas').sources]});
   server.listen(18427,'127.0.0.1');
   for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>server.close());

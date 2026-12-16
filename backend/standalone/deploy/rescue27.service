@@ -11,6 +11,7 @@ ExecStart=/usr/local/bin/node server.js
 Environment=NODE_ENV=production
 Environment=RESCUE27_SELFHOST=1
 Environment=RESCUE27_DATA_DIR=/var/lib/rescue27
+EnvironmentFile=-/etc/rescue27/google.conf
 StateDirectory=rescue27
 StateDirectoryMode=0700
 UMask=0077

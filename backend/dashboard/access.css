@@ -1,0 +1,79 @@
+/* Password access, optional Google widget and the standalone Android installer. */
+.app-package {display:flex;align-items:center;gap:12px 17px;flex-wrap:wrap;font-size:14px}
+.app-package small {margin-top:4px;font-size:12px}
+.app-package small a {font-weight:680}
+.apk-link {display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:12px 17px;border-radius:14px;color:#332113;background:#ffb786;font-weight:780;line-height:1.35;text-decoration:none}
+.apk-link:hover {background:#ffc9a3;text-decoration:none}
+.apk-link:focus-visible {outline-color:#e8844a}
+.auth .intro .app-package {margin-top:24px;color:#fffef6}
+.auth .intro .app-package small {color:#ebf3ee}
+.auth .story .intro {margin-top:clamp(34px,6vh,80px)}
+.auth .story .art {width:min(97%,54vh,545px);margin-top:12px}
+.auth .welcome {padding-block:clamp(36px,5vh,68px)}
+.auth-box form {margin-top:25px;gap:16px}
+.auth-box .switch {margin-top:19px;padding-top:13px}
+.auth-box .legal {margin-top:12px}
+.auth-box .overline {margin-bottom:13px}
+#google-option {text-align:center}
+#google-option>small {margin:14px auto 0;font-size:12px;max-width:45ch;line-height:1.55}
+#google-option .google-enable+small {margin-top:9px}
+.auth-or {display:flex;gap:11px;align-items:center;font-size:13px;color:var(--muted);margin:14px 0}
+.auth-or::before,.auth-or::after {content:"";flex:1;height:1px;background:var(--line)}
+.google-enable {width:100%;min-height:48px;font-size:15px}
+.google-step {display:grid;gap:15px;margin-top:24px}
+.google-step small {text-align:center}
+.google-back {display:inline-flex;gap:8px;align-items:center;margin-top:22px;min-height:40px;font-size:14px;font-weight:700;color:var(--leaf)}
+#google-button {width:100%;min-height:44px;display:grid;justify-items:center;align-items:center}
+#google-view .error {margin-top:16px}
+#google-view+div.legal {text-align:left}
+#google-view .google-confirm {margin:0}
+.google-confirm p {font-size:14px}
+.auth-box .google-confirm input[type=checkbox] {width:20px;min-height:20px}
+.google-confirm .check {align-items:flex-start}
+.google-confirm .check input {margin:1px 3px 0 0}
+.account .sidebar-apk {display:flex;justify-content:flex-start;gap:12px;width:100%;margin-bottom:8px;padding:12px 11px;background:#ffffff0e;color:#eef6eb;border-color:#ffffff20}
+.account .sidebar-apk svg {color:#ffb786}
+.account .sidebar-apk:hover {background:#ffffff18}
+dialog .app-package {padding:15px 16px;background:var(--paper);border-radius:16px}
+dialog .apk-link {font-size:14px;padding:11px 13px;min-height:45px}
+@media (min-width:761px) and (max-width:1040px) {
+  .auth .intro .app-package {flex-direction:column;align-items:flex-start}
+}
+@media (max-width:970px) {
+  .account .sidebar-apk {display:none}
+}
+@media (max-width:760px) {
+  .auth .story {padding-top:17px;padding-bottom:20px}
+  .auth .story .intro {width:100%;margin-top:18px}
+  .auth .intro h1,.auth .intro p {width:65%}
+  .auth .story .art {width:min(32%,185px);margin:0;top:15px;bottom:auto;right:4%}
+  .auth .intro .app-package {margin-top:18px;gap:10px 14px}
+  .auth .intro .apk-link {min-height:44px;padding:10px 13px;border-radius:12px}
+  .auth .welcome {padding-block:28px 32px}
+  .auth-box form {margin-top:21px}
+}
+@media (max-width:560px) {
+  .auth .story {padding-bottom:17px}
+  .auth .intro h1 {width:73%}
+  .auth .intro p {display:block;width:100%;margin-top:11px;font-size:13px}
+  .auth .story .art {top:38px;right:3.5%;width:32%}
+  .auth .intro .app-package {font-size:12px;gap:8px 11px}
+  .auth .intro .app-package small {font-size:11px;margin-top:3px}
+  .auth .intro .apk-link {padding-inline:10px;gap:6px}
+  .auth .intro .apk-link svg {width:17px}
+  .auth-box .switch {margin-top:16px;padding-top:10px}
+  .auth-or {margin:12px 0}
+  .auth-box .legal {margin-top:9px}
+  .auth .welcome {padding-block:23px}
+  .topline .actions {gap:3px}
+  .topline .icon-btn {width:34px}
+}
+@media (max-width:365px) {
+  .auth .intro .app-package {font-size:11px;gap:8px}
+  .auth .intro .app-package small {font-size:10px}
+  .auth .intro .apk-link {padding-inline:8px}
+  .topline {gap:4px}
+  .topline>span {font-size:11px;gap:4px}
+  .topline .actions {gap:0}
+  .topline .icon-btn {width:28px}
+}

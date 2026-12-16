@@ -1,4 +1,20 @@
-# RESCUE27 · Teststand 2.4 vom 16. Dezember 2026
+# RESCUE27 · Google-Anmeldung und Android 2.5.0
+
+Am 16. Dezember 2026 wurde die Anmeldung am [Dorfspy-Dashboard](https://rescue.dorfspy.de/) mit dem Google-Konto des Projektinhabers erfolgreich durchgeführt. Nach der Zustimmung zu den Basisangaben erschien „Mein Vorrat“. Ein Neuladen erhielt die Sitzung. Der Zugang verwendet einen zufälligen Anzeigenamen. Google-Kennungen erscheinen weder im Benutzernamen noch in der angezeigten Identität.
+
+| Prüfung | Umfang |
+| --- | --- |
+| Google Auth Platform | Projekt `rescue27`, Publikum extern, Veröffentlichungsstatus „In Produktion“. Web- und Android-Client mit derselben Ziel-ID. Startseite und Datenschutzhinweise sind hinterlegt. |
+| Backend | 63 Tests bestanden. Ein optionaler Live-Abruf von Gasdaten war deaktiviert. Lokale RSA-Signaturen, Zertifikatsprüfung, Ablaufzeiten, einmalige Nachweise, getrennte Konten, Sitzung nach Neustart und erneute Bestätigung für die Löschung. |
+| Web | Anmeldung und Registrierung auf vier Bildschirmbreiten geprüft. Die Löschprüfung mit abweichendem Google-Konto und die erfolgreiche Löschung liefen ausschließlich gegen lokale Testkonten mit simulierten Google-Antworten. |
+| Android | 22 gezielte Flutter-Tests für den Anmeldeablauf und vorhandene Serverkonten. Der Android-Plugin-Aufruf wurde bis zur nativen Schnittstelle geprüft. Auf dem isolierten Testgerät ist kein echtes Google-Konto eingerichtet. Der letzte Schritt der nativen Kontoauswahl mit Google Play-Diensten steht deshalb aus. |
+| APK-Auslieferung | Die ohne Anmeldung über HTTPS abgerufene APK war bytegleich mit dem lokalen Build. Auch die Teilabfrage stimmte. Auf Android 15 ließ sich diese Kopie über Version 2.4.0 installieren und starten. Die installierte Datei hatte dieselbe SHA-256-Prüfsumme. Paketname, Testzertifikat und Version 25 wurden geprüft. |
+
+Die [APK 2.5.0](https://rescue.dorfspy.de/download/rescue27.apk) hatte bei der Abnahme 89.819.750 Byte und den SHA-256-Wert `51f7e55e6b5ea39118e1d2f5323c37c2a6110d04e4d6593d5baff4d6819912ff`. Der Downloadpfad wird für Updates wiederverwendet.
+
+Das Wort „Produktion“ bezeichnet die Freigabe bei Google. Die Dorfspy-APK hat weiterhin eine Testsignatur. Die [Hinweise zum Testbetrieb](https://rescue.dorfspy.de/datenschutz.html) gelten weiterhin.
+
+## Vorheriger Teststand 2.4 vom 16. Dezember 2026
 
 Der Dienst unter [rescue.dorfspy.de](https://rescue.dorfspy.de) stellt Web-Dashboard, HTTPS-API und WebSocket-Vermittlung bereit. Der frühere Abnahmebericht darunter bezieht sich ausschließlich auf die getrennte Demo 2.0.
 
