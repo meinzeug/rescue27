@@ -99,6 +99,33 @@ void main() {
   });
 
   testWidgets(
+    'Startzahlen filtern Ausleihen und Freundschaft öffnet erlaubte Geräte',
+    (t) async {
+      final c = await open(t);
+      await tap(t, 'Anfragen');
+      expect(find.text('Alle Ausleihen'), findsOneWidget);
+      expect(
+        t
+            .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Anfragen · 0'))
+            .selected,
+        isTrue,
+      );
+      await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
+      expect(find.text('Was brauchst du?'), findsOneWidget);
+      await tap(t, 'Freunde');
+      await tap(t, 'Ben');
+      expect(find.text('Direkte Freundschaft'), findsOneWidget);
+      expect(find.text('Anrufen'), findsNothing);
+      expect(find.text('Winkelschleifer'), findsOneWidget);
+      await tap(t, 'Winkelschleifer');
+      expect(find.text('Ausleihen?'), findsOneWidget);
+      expect(c.requests, isEmpty);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
     'One-tap Flex request, switch to Ben, approve, return and view cleared requests',
     (tester) async {
       final c = await open(tester);

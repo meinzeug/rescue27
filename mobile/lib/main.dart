@@ -708,6 +708,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
           children: [
             if (!widget.guest)
               LendingHome(
+                active: !mode.village,
                 userId: widget.profile,
                 name: displayName,
                 demo: demo,

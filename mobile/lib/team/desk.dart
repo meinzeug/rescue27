@@ -125,7 +125,7 @@ class _TeamDeskState extends State<TeamDesk> with WidgetsBindingObserver {
   final mapKey = GlobalKey();
   int tab = 0, generation = 0;
   bool busy = false, loading = true, unlocked = false, setup = false;
-  String? issue, filter;
+  String? issue, filter, assignee;
   Offset center = const Offset(10.3, 51.25);
   double zoom = 1;
   Timer? idle, poll, deadline, positions;
@@ -212,6 +212,7 @@ class _TeamDeskState extends State<TeamDesk> with WidgetsBindingObserver {
       unlocked = false;
       tab = 0;
       filter = null;
+      assignee = null;
       issue = null;
       center = const Offset(10.3, 51.25);
       zoom = 1;
@@ -349,11 +350,12 @@ class _TeamDeskState extends State<TeamDesk> with WidgetsBindingObserver {
   }
 
   void _setFilter(String? value) => setState(() => filter = value);
-  void go(int index) {
+  void go(int index, {String? status, String? member}) {
     if (scroll.hasClients) scroll.jumpTo(0);
     setState(() {
       tab = index;
-      filter = null;
+      filter = status;
+      assignee = member;
     });
   }
 
@@ -361,88 +363,100 @@ class _TeamDeskState extends State<TeamDesk> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 760;
     final show = allowed;
-    return Listener(
-      onPointerDown: (_) => _activity(),
-      onPointerMove: (_) => _activity(),
-      child: Scaffold(
-        backgroundColor: const Color(0xfff7f8f3),
-        appBar: AppBar(
-          title: const Text('Lagezentrum'),
-          actions: [
-            if (!repo.exercise)
-              IconButton(
-                tooltip: 'Teamstand aktualisieren',
-                onPressed: busy ? null : () => _load(),
-                icon: const Icon(Icons.sync),
-              ),
-            if (show)
-              IconButton(
-                tooltip: 'Jetzt sperren',
-                onPressed: _lock,
-                icon: const Icon(Icons.lock_outline),
-              ),
-          ],
-          bottom: busy
-              ? const PreferredSize(
-                  preferredSize: Size.fromHeight(3),
-                  child: LinearProgressIndicator(minHeight: 3),
-                )
-              : null,
-        ),
-        body: SafeArea(
-          child: Row(
-            children: [
-              if (wide && show)
-                NavigationRail(
-                  scrollable: true,
-                  selectedIndex: tab,
-                  labelType: NavigationRailLabelType.all,
-                  destinations: [
-                    for (final (i, label) in labels.indexed)
-                      NavigationRailDestination(
-                        icon: Icon(icons[i]),
-                        label: Text(label),
-                      ),
-                  ],
-                  onDestinationSelected: go,
+    return PopScope(
+      canPop: !show || tab == 0,
+      onPopInvokedWithResult: (popped, _) {
+        if (!popped && show && tab != 0) go(assignee != null ? 4 : 0);
+      },
+      child: Listener(
+        onPointerDown: (_) => _activity(),
+        onPointerMove: (_) => _activity(),
+        child: Scaffold(
+          backgroundColor: const Color(0xfff7f8f3),
+          appBar: AppBar(
+            leading: show && tab != 0
+                ? BackButton(onPressed: () => go(assignee != null ? 4 : 0))
+                : null,
+            title: const FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text('Lagezentrum'),
+            ),
+            actions: [
+              if (!repo.exercise)
+                IconButton(
+                  tooltip: 'Teamstand aktualisieren',
+                  onPressed: busy ? null : () => _load(),
+                  icon: const Icon(Icons.sync),
                 ),
-              Expanded(
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: show ? 940 : 550),
-                    child: loading
-                        ? const Center(child: CircularProgressIndicator())
-                        : ListView(
-                            controller: scroll,
-                            padding: EdgeInsets.fromLTRB(
-                              wide ? 28 : 16,
-                              12,
-                              wide ? 28 : 16,
-                              38,
+              if (show)
+                IconButton(
+                  tooltip: 'Jetzt sperren',
+                  onPressed: _lock,
+                  icon: const Icon(Icons.lock_outline),
+                ),
+            ],
+            bottom: busy
+                ? const PreferredSize(
+                    preferredSize: Size.fromHeight(3),
+                    child: LinearProgressIndicator(minHeight: 3),
+                  )
+                : null,
+          ),
+          body: SafeArea(
+            child: Row(
+              children: [
+                if (wide && show)
+                  NavigationRail(
+                    scrollable: true,
+                    selectedIndex: tab,
+                    labelType: NavigationRailLabelType.all,
+                    destinations: [
+                      for (final (i, label) in labels.indexed)
+                        NavigationRailDestination(
+                          icon: Icon(icons[i]),
+                          label: Text(label),
+                        ),
+                    ],
+                    onDestinationSelected: go,
+                  ),
+                Expanded(
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: show ? 940 : 550),
+                      child: loading
+                          ? const Center(child: CircularProgressIndicator())
+                          : ListView(
+                              controller: scroll,
+                              padding: EdgeInsets.fromLTRB(
+                                wide ? 28 : 16,
+                                12,
+                                wide ? 28 : 16,
+                                38,
+                              ),
+                              children: show ? _content() : _locked(),
                             ),
-                            children: show ? _content() : _locked(),
-                          ),
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
+          bottomNavigationBar: !show || wide
+              ? null
+              : NavigationBar(
+                  selectedIndex: tab,
+                  onDestinationSelected: go,
+                  labelBehavior:
+                      MediaQuery.sizeOf(context).width < 380 ||
+                          MediaQuery.textScalerOf(context).scale(14) > 17
+                      ? NavigationDestinationLabelBehavior.onlyShowSelected
+                      : null,
+                  destinations: [
+                    for (final (i, label) in labels.indexed)
+                      NavigationDestination(icon: Icon(icons[i]), label: label),
+                  ],
+                ),
         ),
-        bottomNavigationBar: !show || wide
-            ? null
-            : NavigationBar(
-                selectedIndex: tab,
-                onDestinationSelected: go,
-                labelBehavior:
-                    MediaQuery.sizeOf(context).width < 380 ||
-                        MediaQuery.textScalerOf(context).scale(14) > 17
-                    ? NavigationDestinationLabelBehavior.onlyShowSelected
-                    : null,
-                destinations: [
-                  for (final (i, label) in labels.indexed)
-                    NavigationDestination(icon: Icon(icons[i]), label: label),
-                ],
-              ),
       ),
     );
   }

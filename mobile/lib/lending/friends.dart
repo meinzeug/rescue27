@@ -264,6 +264,62 @@ class _Friends extends StatelessWidget {
                 ),
               ),
               title: Text(f['name'], style: _strong),
+              subtitle: Text(
+                CallAccess.of(context)?.gateway == null
+                    ? 'Geräte und Ausleihen öffnen'
+                    : 'Geräte, Ausleihen und Anruf',
+                style: _small,
+              ),
+              onTap: () => contactActions(
+                context,
+                id: f['id'],
+                name: f['name'],
+                local: false,
+                details: (sheet) => ListenableBuilder(
+                  listenable: c,
+                  builder: (_, _) {
+                    final devices = <String, Json>{
+                      for (final d in [...c.results, ...c.loans])
+                        if (d['ownerId'] == f['id'] ||
+                            d['borrowerId'] == f['id'])
+                          d['id']: d,
+                    };
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          'Sichtbare Geräte · ${devices.length}',
+                          style: _strong,
+                        ),
+                        const Text(
+                          'Aus deinen aktuellen Suchergebnissen und Ausleihen.',
+                          style: _small,
+                        ),
+                        for (final device in devices.values)
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(device['name']),
+                            subtitle: Text(
+                              device['loaned'] == true
+                                  ? 'Ausgeliehen'
+                                  : 'Gerät ansehen',
+                            ),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () {
+                              Navigator.pop(sheet);
+                              Navigator.push<void>(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => _Detail(c, device['id']),
+                                ),
+                              );
+                            },
+                          ),
+                      ],
+                    );
+                  },
+                ),
+              ),
               trailing: PopupMenuButton<String>(
                 tooltip: 'Freundschaft verwalten',
                 onSelected: (action) => alter(action, f),

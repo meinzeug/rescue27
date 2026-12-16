@@ -39,7 +39,43 @@ export const date = (n, time = true) => n ? new Date(n).toLocaleString('de-DE', 
   dateStyle: 'medium', ...(time ? {timeStyle: 'short'} : {})
 }) : '';
 export const view = html => { $('#view').innerHTML = html; };
-export const reload = () => actions.navigate(session.page);
+export const reload = () => actions.refresh();
+
+// Only predefined destinations belong in history. Keep IDs, names, codes and queries in memory.
+const destinations = {
+  pantry: {tab:['stock','week','cart','bbk'], week:['1','2','3','4'],
+    filter:['due','equipment','Wasser','Essen','Ausrüstung','Gekocht','Hygiene','Gesundheit']},
+  family: {section:['overview','kit','custom','cart']},
+  devices: {scope:['mine','all']}, loans: {filter:['active','incoming','outgoing']}, friends: {},
+  team: {status:['open','mine','late','done','all']},
+  energy: {kind:['power','storage','gas','news'],country:/^[A-Z]{2}$/},
+};
+function parameters(page,options) {
+  const values = new URLSearchParams();
+  if (Object.hasOwn(destinations,page)) {
+    for (const [key,allowed] of Object.entries(destinations[page])) {
+      const value=String(options?.[key] ?? '');
+      if (Array.isArray(allowed) ? allowed.includes(value) : allowed.test(value)) values.set(key,value);
+    }
+  }
+  return values;
+}
+export function readRoute() {
+  const [page,search] = location.hash.slice(1).split('?');
+  const valid = Object.hasOwn(destinations,page) ? page : 'pantry';
+  const options=Object.fromEntries(parameters(valid,Object.fromEntries(new URLSearchParams(search))));
+  return {page:valid,options};
+}
+export function rememberView(options={},replace=false) {
+  if (!session.user || !Object.hasOwn(destinations,session.page)) return;
+  const query=parameters(session.page,options).toString();
+  const hash='#'+session.page+(query?'?'+query:'');
+  if (hash !== location.hash) history[replace?'replaceState':'pushState'](null,'',hash);
+}
+export const linkRow = (action,id,symbol,title,caption,extra='',links='') =>
+  `<div class="row linked-row"><button type="button" class="row-link" data-action="${action}" data-id="${esc(id)}">
+    ${symbol}<span class="grow"><strong>${esc(title)}</strong>${caption ? `<span class="row-caption">${esc(caption)}</span>` : ''}${extra}</span>
+    ${icon('chevron-right',18)}</button>${links?`<div class="actions">${links}</div>`:''}</div>`;
 let timeout;
 export function toast(text) {
   window.clearTimeout(timeout);
@@ -125,7 +161,7 @@ export async function guard(fn) {
   for (const el of document.querySelectorAll('.error')) el.textContent = '';
   try { await fn(); }
   catch (err) { warn(err); }
-  finally { busy = false; document.body.removeAttribute('aria-busy'); }
+  finally { busy = false; document.body.removeAttribute('aria-busy'); document.dispatchEvent(new Event('rescue-idle')); }
 }
 document.addEventListener('click', event => {
   const control = event.target.closest('button[data-action]');

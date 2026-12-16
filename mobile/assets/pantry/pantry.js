@@ -22,8 +22,10 @@ function stockPage() {
   const s = M.summary(state);
   return (
     pageTitle('Mein Vorrat', ib('addStock', 'plus', 'Vorrat hinzufügen', '', 'round dark')) +
-    `<section class="banner stockbanner"><div><strong>${days(s.days)}</strong><small>ohne Strom</small></div>
-      <div><strong>${portions(s.portions)}</strong><small>vorgekocht</small></div>${ib('calculations', 'info', 'Reichweite verstehen', '', 'plain')}</section>
+    `<section class="banner stockbanner"><button type="button" class="stock-value" data-action="calculations"><strong>${days(s.days)}</strong><small>ohne Strom ${icon('chevron-right',13)}</small></button>
+      <button type="button" class="stock-value" data-action="cooked"><strong>${portions(s.portions)}</strong><small>vorgekocht ${icon('chevron-right',13)}</small></button>${ib('calculations', 'info', 'Reichweite verstehen', '', 'plain')}</section>
+    ${stockSummary(s)}
+    ${view.bbkItem ? focusNotice(bbk.item(view.bbkItem).name) : ''}
     ${bbk.entry()}
     ${searchBox('Vorrat durchsuchen')}${chips(['Alle', 'Bald fällig', ...categories])}
     <div id="results">${stockResults()}</div>
@@ -36,7 +38,7 @@ function stockResults() {
     .filter((r) => {
       const p = productInfo(r);
       return (
-        (filter === 'Alle' || filter === p.category || (filter === 'Bald fällig' && dueSoon(r))) &&
+        stockMatches(r) && (filter === 'Alle' || filter === p.category || (filter === 'Bald fällig' && dueSoon(r))) &&
         [p.name, p.category, r.place, r.barcode].join(' ').toLowerCase().includes(query.trim().toLowerCase())
       );
     })
@@ -48,7 +50,7 @@ function stockResults() {
       'package-open',
       btn('addStock', icon('plus', 18) + 'Ersten Vorrat eintragen', 'primary')
     );
-  if (!rows.length) return empty('Keine passenden Einträge', 'Ändere die Suche oder den Filter.', 'search');
+  if (!rows.length) return empty('Keine passenden Einträge', 'Ändere die Suche oder den Filter.', 'search',btn('clearScope','Alle Einträge zeigen','secondary'));
   return `<div class="panel">${rows
     .map((r) => {
       const p = productInfo(r);
@@ -155,9 +157,7 @@ function changeStock(id, amount) {
   toast('Bestand aktualisiert');
 }
 function stockFilter(label) {
-  go('stock');
-  filter = label;
-  render(0);
+  go('stock',{filter:label});
 }
 Object.assign(actions, {
   addStock: catalog,
@@ -171,7 +171,7 @@ Object.assign(actions, {
       `<p>${esc(productInfo(byId(id)).name)} aus dem Bestand entfernen?</p>${btn('confirmRemove', 'Löschen', 'danger wide', id)}${btn('close', 'Abbrechen', 'secondary wide mt')}`
     ),
   confirmRemove: (id) => changeStock(id, byId(id).qty),
-  stat: (id) => (id === 'gear' ? go('gear') : go('calcs')),
+  stat: (id) => (id === 'gear' ? go('gear') : stockFilter(id==='water'?'Wasser':'Essen')),
   due: () => stockFilter('Bald fällig'),
   cooked: () => stockFilter('Gekocht'),
 });
@@ -210,7 +210,7 @@ const priceOf = (r, m = r.market) => state.prices[priceKey(r, m)];
 const linePrice = (r, m = r.market) =>
   priceOf(r, m) == null ? null : priceOf(r, m) * (r.product ? r.qty : 1);
 function shoppingPage() {
-  const rows = visibleCart(),
+  const rows = visibleCart().filter(cartMatches),
     checked = rows.filter((r) => r.checked);
   const known = rows.filter((r) => linePrice(r) != null);
   const total = known.reduce((sum, r) => sum + linePrice(r), 0);
@@ -218,7 +218,8 @@ function shoppingPage() {
   return (
     pageTitle('Einkaufsliste', ib('newCart', 'plus', 'Artikel hinzufügen', '', 'round dark')) +
     chips(['Alle', ...Object.keys(M.markets)], marketFilter, 'market') +
-    `<div class="between shopstats"><div><strong>${checked.length} von ${rows.length} abgehakt</strong><small>${known.length} Artikel mit Preis</small></div><b>${known.length ? money.format(total) : '– €'}</b></div>
+    `${view.scope ? focusNotice(view.scope==='item'?bbk.item(view.bbkItem).name:cartFilters[view.scope]) : ''}
+    <button type="button" class="between shopstats" data-action="cartDetails"><span class="grow"><strong>${checked.length} von ${rows.length} abgehakt</strong><small>${known.length} Artikel mit Preis</small></span><b>${known.length ? money.format(total) : '– €'}</b>${icon('chevron-right',17)}</button>
     ${
       rows.length
         ? `<div class="panel">${rows
@@ -235,17 +236,17 @@ function shoppingPage() {
             })
             .join('')}</div>
     <p class="fine">Tippe auf einen Artikel für Markt, Menge und Preis. Nur deine eigenen Preise werden summiert. Pfand ggf. ergänzen.</p>
-    ${checked.length ? btn('checkout', icon('check', 18) + 'Einkauf abschließen', 'primary wide checkout') : ''}`
+    ${view.scope ? btn('clearScope','Zur vollständigen Marktliste','secondary wide') : checked.length ? btn('checkout', icon('check', 18) + 'Einkauf abschließen', 'primary wide checkout') : ''}`
         : empty(
-            'Deine Liste ist leer',
-            marketFilter === 'Alle'
+            view.scope ? 'Keine passenden Einträge' : 'Deine Liste ist leer',
+            view.scope ? 'Wähle einen anderen Markt oder zeige die ganze Liste.' : marketFilter === 'Alle'
               ? 'Übernimm fehlende Vorräte oder die Zutaten für ein Rezept.'
               : 'Für ' + marketFilter + ' ist noch nichts eingeplant.',
             'shopping-basket',
-            btn('plan', 'Zum Wochenplan' + icon('arrow-right', 18), 'primary')
+            view.scope ? btn('clearScope','Alle zeigen','secondary') : btn('plan', 'Zum Wochenplan' + icon('arrow-right', 18), 'primary')
           )
     }
-    <div class="panel mt">${linkRow('newCart', 'list-plus', 'Artikel hinzufügen')}${linkRow('plan', 'calendar-days', 'Bedarf aus dem Plan')}${linkRow('allRecipes', 'chef-hat', 'Zutaten aus Rezepten')}</div>
+    <div class="panel mt">${linkRow('newCart', 'list-plus', 'Artikel hinzufügen')}${linkRow('plan', 'calendar-days', 'Bedarf aus dem Plan')}${linkRow('allRecipes', 'chef-hat', 'Zutaten aus Rezepten')}${linkRow('bbk','list-checks','BBK-Empfehlungen')}</div>
     ${heading('Märkte und Angebote')}
     <div class="panel">${links.map(([m, url]) => `<a href="${url}" class="line linkrow">${icon('store', 20)}<span class="grow">${m === 'NP' ? 'NP · EDEKA / nah & gut' : m === 'Netto' ? 'Netto Marken-Discount' : m}</span>${icon('external-link', 17)}</a>`).join('')}</div>
     <p class="fine">Die Links öffnen die Marktsuche oder Angebote im Browser. Viele NP-Märkte werden auf EDEKA oder nah &amp; gut umgestellt. Preise und Verfügbarkeit vor Ort prüfen.</p>`
@@ -373,7 +374,7 @@ function gearPage() {
       .map(
         (cat) =>
           heading(cat === 'Ausrüstung' ? 'Licht, Strom und Alltag' : cat) +
-          '<div class="panel">' +
+          '<div class="panel">' + linkRow('stockCategory','package-open','Bestand ansehen',cat,cat) +
           rows
             .filter((row) => row.p.category === cat)
             .map(({ p, have, want, need }) =>

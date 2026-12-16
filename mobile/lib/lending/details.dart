@@ -612,7 +612,8 @@ Widget _conflict(BuildContext context, LendingController c, Json d) => _Plate(
 );
 
 class _RequestCard extends StatelessWidget {
-  const _RequestCard(this.r, this.c);
+  const _RequestCard(this.r, this.c, {this.open});
+  final VoidCallback? open;
   final Json r;
   final LendingController c;
   @override
@@ -630,6 +631,15 @@ class _RequestCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(incoming ? question : r['deviceName'], style: _strong),
+          if (open != null)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: open,
+                icon: const Icon(Icons.inventory_2_outlined, size: 18),
+                label: const Text('Gerät ansehen'),
+              ),
+            ),
           if ((r['message'] ?? '') != '') ...[
             _gap,
             Text(r['message'], style: _body),

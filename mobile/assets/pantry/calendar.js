@@ -56,7 +56,7 @@ function recipeRail() {
     .join('');
 }
 function weekTabs(w, action) {
-  return `<div class="segments">${S.weeks.map((v, i) => btn(action, 'Woche ' + (i + 1), w === i + 1 ? 'on' : '', i + 1)).join('')}</div>`;
+  return `<div class="segments">${S.weeks.map((v, i) => btn(action, 'Woche ' + (i + 1), w === i + 1 ? 'on' : '', i + 1, `aria-pressed="${w===i+1}"`)).join('')}</div>`;
 }
 function menuOverview(w) {
   const meals = weekMenu(w).filter((d) => d.r);
@@ -84,9 +84,9 @@ function calendarPage() {
     pageTitle('Kochkalender', '', true) +
     weekTabs(w, 'menuWeek') +
     `<div class="banner"><span class="overline">${people()} · 4 Wochen</span>
-      <h2>${extra} Extraportionen geplant</h2>
+      <h2>${btn('cookingSummary', extra + ' Extraportionen geplant' + icon('chevron-right',18),'calendar-total')}</h2>
       <p>${extra >= state.people ? 'Das entspricht ' + Math.floor(extra / state.people) + ' weiteren Abendessen für deinen Haushalt. ' : ''}Kühlplatz prüfen. Erst eingelagerte Portionen zählen zum Kühlvorrat.</p>
-      ${btn('setExtras', icon('sliders-horizontal', 17) + 'Alle Abende anpassen', 'link')}</div>
+      ${rowLinks(quick('setExtras','Alle Abende anpassen','','sliders-horizontal'),quick('cooked','Kühlvorrat'))}</div>
     ${heading('Woche ' + w + ' · ' + sumExtras(meals) + ' extra')}
     <div class="panel">${meals.map(dinnerLine).join('')}</div>
     <p class="fine">Vorschläge für sieben Abende. Tippe auf den Stift, um ein Gericht zu tauschen, die Portionen zu ändern oder einen Abend freizuhalten.</p>
@@ -175,7 +175,6 @@ forms.weeklyCart = ({ market }, w, fd) => {
   }
   M.addIngredients(state, { ingredients: weekIngredients(+w) }, 1, items, market);
   save();
-  marketFilter = market;
-  go('shop');
+  go('shop', {market});
   toast(items.length + ' Zutaten übernommen');
 };

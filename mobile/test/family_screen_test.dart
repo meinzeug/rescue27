@@ -214,6 +214,21 @@ void main() {
   }
 
   exercise(
+    'open water contributions and follow shopping link without changing inventory',
+    (s) async {
+      await s.start();
+      await s.hit('27 l');
+      expect(find.text('Trinkwasser nach Haushalt'), findsOneWidget);
+      expect(find.text('9 l vorhanden · 6 l geplant'), findsOneWidget);
+      await s.tap(find.text('Einkäufe abstimmen').last);
+      await s.visible(find.text('Trinkwasser einplanen'));
+      await s.tester.binding.handlePopRoute();
+      await s.tester.pumpAndSettle();
+      expect(find.text('Es fehlen 73 l'), findsOneWidget);
+    },
+  );
+
+  exercise(
     'water already stored and promised shopping remain separate for three households',
     (s) async {
       await s.start();

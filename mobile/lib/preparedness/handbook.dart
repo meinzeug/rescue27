@@ -124,7 +124,7 @@ class PreparednessLinks extends StatelessWidget {
                 ),
         ),
         const SizedBox(height: 9),
-        const EnergyLink(),
+        EnergyLink(profile: profile),
       ],
     );
   }
@@ -234,13 +234,23 @@ class _HandbookScreenState extends State<HandbookScreen> {
     });
   }
 
-  void detail(GuideCard card) {
+  void detail(GuideCard card, GuideLibrary library) {
     FocusManager.instance.primaryFocus?.unfocus();
     Navigator.push<void>(
       context,
       MaterialPageRoute(
         builder: (_) => _Detail(
           card: card,
+          related: library.cards
+              .where(
+                (other) =>
+                    other.id != card.id &&
+                    other.topic == card.topic &&
+                    other.area == card.area,
+              )
+              .take(3)
+              .toList(),
+          open: (other) => detail(other, library),
           profile: widget.profile,
           isMarked: () => saved.contains(card.id),
           toggle: () => toggle(card.id),
@@ -573,7 +583,7 @@ class _HandbookScreenState extends State<HandbookScreen> {
         return Padding(
           padding: const EdgeInsets.only(bottom: 9),
           child: _paper(
-            onTap: () => detail(c),
+            onTap: () => detail(c, lib),
             child: Row(
               children: [
                 FieldArt(c.art.first, size: 54),
@@ -640,11 +650,15 @@ Widget _paper({
 class _Detail extends StatefulWidget {
   const _Detail({
     required this.card,
+    required this.related,
+    required this.open,
     required this.profile,
     required this.isMarked,
     required this.toggle,
   });
   final GuideCard card;
+  final List<GuideCard> related;
+  final ValueChanged<GuideCard> open;
   final String profile;
   final bool Function() isMarked;
   final Future<void> Function() toggle;
@@ -917,6 +931,41 @@ class _DetailState extends State<_Detail> {
                       label: const Text('Eigenen Vorrat prüfen'),
                     ),
                   ),
+                if (!c.urgent &&
+                    c.art.any(
+                      (a) => const {
+                        'battery',
+                        'light',
+                        'radio',
+                        'solar',
+                        'bag',
+                      }.contains(a),
+                    ))
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.checklist_rounded),
+                    label: const Text('BBK-Checkliste öffnen'),
+                    onPressed: () =>
+                        showPantry(context, widget.profile, page: 'bbk'),
+                  ),
+                if (!c.urgent && widget.related.isNotEmpty) ...[
+                  const SizedBox(height: 18),
+                  Text(
+                    'Weitere Anleitungen · ${c.topic}',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: _pine,
+                    ),
+                  ),
+                  for (final other in widget.related)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: FieldArt(other.art.first, size: 38),
+                      title: Text(other.title),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => widget.open(other),
+                    ),
+                ],
                 const SizedBox(height: 18),
                 Text(
                   'Grundlage · ${c.source}',

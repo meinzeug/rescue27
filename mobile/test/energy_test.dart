@@ -258,6 +258,31 @@ void main() {
     },
   );
 
+  testWidgets('Reading details lead to the corresponding country filter', (
+    t,
+  ) async {
+    final feed = EnergyFeed(repository: Fixture(), clock: () => now);
+    addTearDown(feed.dispose);
+    await t.pumpWidget(MaterialApp(home: EnergyPage(feed: feed)));
+    await t.pumpAndSettle();
+    final row = find.text('Schweden · SE');
+    await t.scrollUntilVisible(
+      row,
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await t.ensureVisible(row);
+    await t.pumpAndSettle();
+    await t.tap(row);
+    await t.pumpAndSettle();
+    final all = find.text('Alle Energiedaten für Schweden');
+    expect(all, findsOneWidget);
+    await t.ensureVisible(all);
+    await t.tap(all);
+    await t.pumpAndSettle();
+    expect(t.widget<TextField>(find.byType(TextField)).controller!.text, 'SE');
+    expect(find.text('Deutschland · DE'), findsNothing);
+  });
   testWidgets(
     'Small screens, large text, exact country codes, filters and above-capacity values',
     (t) async {

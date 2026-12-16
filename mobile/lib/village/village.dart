@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../cloud.dart';
 import '../preparedness/handbook.dart';
 import '../calls/view.dart';
+import '../lending/contact.dart';
 import '../family/access.dart';
 import '../preparedness/pantry.dart';
 import '../auth.dart';
@@ -209,7 +210,90 @@ class _VillageState extends State<Village> {
   int tab = 0;
   VillageSession get s => widget.session;
   MeshService get m => s.mesh;
-  void jump(int n) => setState(() => tab = n);
+  String jobFilter = 'Alle';
+  String? conversation, focusedJob;
+  bool reachableOnly = false;
+  void jump(
+    int n, {
+    String status = 'Alle',
+    String? job,
+    String? peer,
+    bool reachable = false,
+  }) {
+    FocusScope.of(context).unfocus();
+    setState(() {
+      tab = n;
+      jobFilter = status;
+      focusedJob = job;
+      conversation = peer;
+      reachableOnly = reachable;
+    });
+  }
+
+  void _back() {
+    if (conversation != null) {
+      jump(1);
+    } else if (focusedJob != null) {
+      jump(2, status: 'Offen');
+    } else {
+      jump(0);
+    }
+  }
+
+  bool _match(Job job, String label) => switch (label) {
+    'Offen' => !job.done,
+    'Eigene' => job.mine && !job.done,
+    'Dringend' => job.root.kind == 'urgent' && !job.done,
+    'Erledigt' => job.done,
+    _ => true,
+  };
+
+  void _friend(MeshPeer p) => contactActions(
+    context,
+    id: p.id,
+    name: p.name,
+    local: true,
+    details: (sheet) => ListenableBuilder(
+      listenable: m,
+      builder: (_, _) {
+        if (!m.peers.any((peer) => peer.id == p.id)) {
+          return const Text('Der Kontakt ist nicht mehr bestätigt.');
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _row(
+              Icons.chat_bubble_outline,
+              'Nachricht schreiben',
+              'Empfänger vor dem Senden prüfen',
+              () {
+                Navigator.pop(sheet);
+                _compose(context, s, 'message', target: p.id);
+              },
+            ),
+            _row(
+              Icons.forum_outlined,
+              'Verlauf öffnen',
+              'Private Nachrichten und Funkproben',
+              () {
+                Navigator.pop(sheet);
+                jump(3, peer: p.id);
+              },
+            ),
+            _row(
+              Icons.volunteer_activism_outlined,
+              'Um Hilfe bitten',
+              'Bitte an diesen Kontakt vorbereiten',
+              () {
+                Navigator.pop(sheet);
+                _compose(context, s, 'help', target: p.id);
+              },
+            ),
+          ],
+        );
+      },
+    ),
+  );
   Future<void> startNetwork() async {
     bool carry = m.relay;
     final choice = await showDialog<String>(
@@ -279,187 +363,217 @@ class _VillageState extends State<Village> {
       final caption = '${demo ? 'Demo · ' : ''}Stand ${_time(DateTime.now())}';
       final count = board.jobs.where((j) => !j.done).length;
       final header = ['Dorfmodus', 'Freunde', 'Aufgaben', 'Nachrichten'][tab];
-      return Scaffold(
-        appBar: AppBar(
-          backgroundColor: _forest,
-          foregroundColor: Colors.white,
-          systemOverlayStyle: SystemUiOverlayStyle.light,
-          titleSpacing: 20,
-          title: Text(
-            header,
-            style: const TextStyle(
-              fontWeight: FontWeight.bold,
-              letterSpacing: -.5,
-            ),
-          ),
-          actions: [
-            const PhoneButton(),
-            IconButton(
-              tooltip: 'Orientierung',
-              onPressed: () => openGuide(context, s.profile),
-              icon: const Icon(Icons.health_and_safety_outlined),
-            ),
-            IconButton(
-              tooltip: 'Mein Dorf',
-              onPressed: () => openSettings(context, s),
-              icon: const Icon(Icons.tune_rounded),
-            ),
-            PopupMenuButton<String>(
-              tooltip: 'Modus und Geräte',
-              onSelected: (v) {
-                if (v == 'book') {
-                  showHandbook(context, s.profile);
-                } else if (v == 'pantry') {
-                  showPantry(context, s.profile);
-                } else if (v == 'desk') {
-                  s.desk(context, () => jump(2));
-                } else if (v == 'catalog') {
-                  s.showCatalog();
-                } else {
-                  s.leave();
-                }
-              },
-              itemBuilder: (_) => [
-                const PopupMenuItem(
-                  value: 'book',
-                  child: Text('Offline-Handbuch'),
-                ),
-                const PopupMenuItem(
-                  value: 'pantry',
-                  child: Text('Vorräte & Küche'),
-                ),
-                if (!s.guest)
-                  const PopupMenuItem(
-                    value: 'desk',
-                    child: Text('Krisenstab · Anmeldung'),
-                  ),
-                if (!s.guest)
-                  const PopupMenuItem(
-                    value: 'catalog',
-                    child: Text('Geräte ansehen'),
-                  ),
-                const PopupMenuItem(
-                  value: 'exit',
-                  child: Text('Dorfmodus beenden'),
-                ),
-              ],
-            ),
-          ],
-        ),
-        body: SafeArea(
-          top: false,
-          child: Column(
-            children: [
-              Container(
-                width: double.infinity,
-                color: _forest,
-                padding: const EdgeInsets.fromLTRB(20, 1, 16, 16),
-                child: Row(
-                  children: [
-                    Icon(
-                      reached > 0
-                          ? Icons.hub_outlined
-                          : Icons.sensors_off_rounded,
-                      color: reached > 0 ? const Color(0xff92ebba) : _gold,
-                      size: 21,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            short,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14,
-                            ),
-                          ),
-                          Text(
-                            caption,
-                            style: const TextStyle(
-                              color: Color(0xffc0d8cc),
-                              fontSize: 12,
-                            ),
-                          ),
-                          if (s.mail?.warning != null)
-                            Text(
-                              s.mail!.warning!,
-                              style: const TextStyle(
-                                color: _gold,
-                                fontSize: 12,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                    if (!m.active)
-                      TextButton(
-                        style: TextButton.styleFrom(foregroundColor: _gold),
-                        onPressed: startNetwork,
-                        child: const Text('Starten'),
-                      )
-                    else if (m.battery >= 0)
-                      Text(
-                        '${m.battery} %',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                  ],
+      return PopScope(
+        canPop: tab == 0,
+        onPopInvokedWithResult: (popped, _) {
+          if (!popped && tab != 0) _back();
+        },
+        child: Scaffold(
+          appBar: AppBar(
+            leading: tab == 0 ? null : BackButton(onPressed: _back),
+            backgroundColor: _forest,
+            foregroundColor: Colors.white,
+            systemOverlayStyle: SystemUiOverlayStyle.light,
+            titleSpacing: tab == 0 ? 14 : 0,
+            title: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                header,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: -.5,
                 ),
               ),
-              Expanded(
-                child: Align(
-                  alignment: Alignment.topCenter,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 720),
-                    child: ListView(
-                      key: PageStorageKey(tab),
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 30),
-                      children: switch (tab) {
-                        0 => overview(board),
-                        1 => friends(),
-                        2 => jobs(board),
-                        _ => messages(),
-                      },
-                    ),
-                  ),
+            ),
+            actions: [
+              const PhoneButton(),
+              if (tab == 0)
+                IconButton(
+                  tooltip: 'Orientierung',
+                  onPressed: () => openGuide(context, s.profile),
+                  icon: const Icon(Icons.health_and_safety_outlined),
                 ),
+              IconButton(
+                tooltip: 'Mein Dorf',
+                onPressed: () => openSettings(context, s),
+                icon: const Icon(Icons.tune_rounded),
+              ),
+              PopupMenuButton<String>(
+                tooltip: 'Modus und Geräte',
+                onSelected: (v) {
+                  if (v == 'book') {
+                    showHandbook(context, s.profile);
+                  } else if (v == 'pantry') {
+                    showPantry(context, s.profile);
+                  } else if (v == 'desk') {
+                    s.desk(context, () => jump(2));
+                  } else if (v == 'catalog') {
+                    s.showCatalog();
+                  } else {
+                    s.leave();
+                  }
+                },
+                itemBuilder: (_) => [
+                  const PopupMenuItem(
+                    value: 'book',
+                    child: Text('Offline-Handbuch'),
+                  ),
+                  const PopupMenuItem(
+                    value: 'pantry',
+                    child: Text('Vorräte & Küche'),
+                  ),
+                  if (!s.guest)
+                    const PopupMenuItem(
+                      value: 'desk',
+                      child: Text('Krisenstab · Anmeldung'),
+                    ),
+                  if (!s.guest)
+                    const PopupMenuItem(
+                      value: 'catalog',
+                      child: Text('Geräte ansehen'),
+                    ),
+                  const PopupMenuItem(
+                    value: 'exit',
+                    child: Text('Dorfmodus beenden'),
+                  ),
+                ],
               ),
             ],
           ),
-        ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: tab,
-          onDestinationSelected: jump,
-          destinations: [
-            const NavigationDestination(
-              icon: Icon(Icons.dashboard_outlined),
-              selectedIcon: Icon(Icons.dashboard),
-              label: 'Übersicht',
+          body: SafeArea(
+            top: false,
+            child: Column(
+              children: [
+                Material(
+                  color: _forest,
+                  child: InkWell(
+                    onTap: () => openSettings(context, s),
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.fromLTRB(20, 1, 16, 16),
+                      child: Row(
+                        children: [
+                          Icon(
+                            reached > 0
+                                ? Icons.hub_outlined
+                                : Icons.sensors_off_rounded,
+                            color: reached > 0
+                                ? const Color(0xff92ebba)
+                                : _gold,
+                            size: 21,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  short,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                Text(
+                                  caption,
+                                  style: const TextStyle(
+                                    color: Color(0xffc0d8cc),
+                                    fontSize: 12,
+                                  ),
+                                ),
+                                if (s.mail?.warning != null)
+                                  Text(
+                                    s.mail!.warning!,
+                                    style: const TextStyle(
+                                      color: _gold,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          if (!m.active)
+                            TextButton(
+                              style: TextButton.styleFrom(
+                                foregroundColor: _gold,
+                              ),
+                              onPressed: startNetwork,
+                              child: const Text('Starten'),
+                            )
+                          else if (m.battery >= 0)
+                            Text(
+                              '${m.battery} %',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          const Icon(
+                            Icons.chevron_right,
+                            color: Colors.white,
+                            size: 20,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 720),
+                      child: ListView(
+                        key: PageStorageKey(
+                          'village/$tab/$reachableOnly/$jobFilter/$focusedJob/$conversation',
+                        ),
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 30),
+                        children: switch (tab) {
+                          0 => overview(board),
+                          1 => friends(),
+                          2 => jobs(board),
+                          _ => messages(),
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
-            const NavigationDestination(
-              icon: Icon(Icons.people_outline),
-              selectedIcon: Icon(Icons.people),
-              label: 'Freunde',
-            ),
-            NavigationDestination(
-              icon: Badge.count(
-                count: count,
-                isLabelVisible: count > 0,
-                child: const Icon(Icons.checklist_rounded),
+          ),
+          bottomNavigationBar: NavigationBar(
+            labelBehavior: MediaQuery.textScalerOf(context).scale(14) > 17
+                ? NavigationDestinationLabelBehavior.onlyShowSelected
+                : null,
+            selectedIndex: tab,
+            onDestinationSelected: jump,
+            destinations: [
+              const NavigationDestination(
+                icon: Icon(Icons.dashboard_outlined),
+                selectedIcon: Icon(Icons.dashboard),
+                label: 'Übersicht',
               ),
-              label: 'Aufgaben',
-            ),
-            const NavigationDestination(
-              icon: Icon(Icons.forum_outlined),
-              selectedIcon: Icon(Icons.forum),
-              label: 'Nachrichten',
-            ),
-          ],
+              const NavigationDestination(
+                icon: Icon(Icons.people_outline),
+                selectedIcon: Icon(Icons.people),
+                label: 'Freunde',
+              ),
+              NavigationDestination(
+                icon: Badge.count(
+                  count: count,
+                  isLabelVisible: count > 0,
+                  child: const Icon(Icons.checklist_rounded),
+                ),
+                label: 'Aufgaben',
+              ),
+              const NavigationDestination(
+                icon: Icon(Icons.forum_outlined),
+                selectedIcon: Icon(Icons.forum),
+                label: 'Nachrichten',
+              ),
+            ],
+          ),
         ),
       );
     },
@@ -533,7 +647,7 @@ class _VillageState extends State<Village> {
           _title('Deine Bitte bleibt sichtbar.'),
           const Text('Prüfe, ob jemand ausdrücklich zugesagt hat.'),
           TextButton(
-            onPressed: () => jump(2),
+            onPressed: () => jump(2, status: 'Eigene'),
             child: const Text('Antworten prüfen'),
           ),
         ], color: _mint)
@@ -543,7 +657,7 @@ class _VillageState extends State<Village> {
           Text(content(next.root)),
           Text(board.suggestion(next, s.inventory())),
           TextButton(
-            onPressed: () => jump(2),
+            onPressed: () => jump(2, job: next.key),
             child: const Text('Aufgabe ansehen'),
           ),
         ], color: _mint)
@@ -577,8 +691,8 @@ class _VillageState extends State<Village> {
           ),
         ], color: _mint),
       for (final entry in [
-        ('safe', Icons.check_circle_outline_rounded),
         ('help', Icons.front_hand_outlined),
+        ('safe', Icons.check_circle_outline_rounded),
         ('offer', Icons.volunteer_activism_outlined),
       ])
         Padding(
@@ -605,6 +719,9 @@ class _VillageState extends State<Village> {
                   fontSize: 17,
                 ),
               ),
+              subtitle: entry.$1 == 'help'
+                  ? const Text('An Freunde · kein Notruf', style: _small)
+                  : null,
               trailing: const Icon(Icons.arrow_forward_rounded, size: 20),
               onTap: () => _compose(context, s, entry.$1),
             ),
@@ -627,9 +744,13 @@ class _VillageState extends State<Village> {
       LocationSharingBanner(mesh: m),
       _title('Dorfkoordination'),
       _box([
-        Text(
+        _row(
+          Icons.people_alt_outlined,
           '${m.peers.where((p) => p.direct || p.viaRelay).length} von ${m.peers.length} lokal erreichbar',
-          style: const TextStyle(fontWeight: FontWeight.bold),
+          m.peers.isEmpty
+              ? 'Kontakte vor Ort verbinden'
+              : 'Erreichbare Kontakte öffnen',
+          () => jump(1, reachable: m.peers.isNotEmpty),
         ),
         const Text(
           'Privater, möglicherweise unvollständiger Stand. Eine fehlende Antwort sagt nichts über die Sicherheit einer Person aus.',
@@ -639,7 +760,19 @@ class _VillageState extends State<Village> {
           Icons.checklist,
           '${board.jobs.where((j) => !j.done).length} offene Aufgaben',
           'Hilfegesuche und Zusagen',
-          () => jump(2),
+          () => jump(2, status: 'Offen'),
+        ),
+        _row(
+          Icons.map_outlined,
+          'Karte und Liste',
+          'Geteilte Orte und Anlaufstellen',
+          () => s.map(context),
+        ),
+        _row(
+          Icons.forum_outlined,
+          'Private Nachrichten',
+          'Verlauf und Zustellstatus',
+          () => jump(3),
         ),
         _row(
           Icons.sensors,
@@ -663,51 +796,96 @@ class _VillageState extends State<Village> {
   }
 
   List<Widget> friends() => [
-    _box([
-      _row(
-        Icons.person_add_alt_1,
-        'Vor Ort verbinden',
-        'Persönlichen QR-Code abgleichen',
-        () => _pair(context, s),
+    if (m.peers.isNotEmpty || reachableOnly)
+      Wrap(
+        spacing: 8,
+        children: [
+          ChoiceChip(
+            label: Text('Alle · ${m.peers.length}'),
+            selected: !reachableOnly,
+            onSelected: (_) => jump(1),
+          ),
+          ChoiceChip(
+            label: Text(
+              'Erreichbar · ${m.peers.where((p) => p.direct || p.viaRelay).length}',
+            ),
+            selected: reachableOnly,
+            onSelected: (_) => jump(1, reachable: true),
+          ),
+        ],
       ),
-      _row(
-        Icons.map_outlined,
-        'Karte und Liste',
-        'Entfernungen, Anlaufstelle und Ort teilen',
-        () => s.map(context),
-      ),
-      _row(
-        Icons.hub_outlined,
-        'Mein Dorf',
-        'Funk, Weiterleitung und Offline-Test',
-        () => openSettings(context, s),
-      ),
-    ]),
-    _box([
-      _row(
-        Icons.network_check,
-        'Funkprobe',
-        'Zustellquote und Zeit bis zur Bestätigung',
-        () => _push(context, _FieldTest(s)),
-      ),
-    ]),
-    _title('Bestätigte Handys · ${m.peers.length}'),
+    if (!reachableOnly) ...[
+      _box([
+        _row(
+          Icons.person_add_alt_1,
+          'Vor Ort verbinden',
+          'Persönlichen QR-Code abgleichen',
+          () => _pair(context, s),
+        ),
+        _row(
+          Icons.map_outlined,
+          'Karte und Liste',
+          'Entfernungen, Anlaufstelle und Ort teilen',
+          () => s.map(context),
+        ),
+        _row(
+          Icons.hub_outlined,
+          'Mein Dorf',
+          'Funk, Weiterleitung und Offline-Test',
+          () => openSettings(context, s),
+        ),
+      ]),
+      _box([
+        _row(
+          Icons.network_check,
+          'Funkprobe',
+          'Zustellquote und Zeit bis zur Bestätigung',
+          () => _push(context, _FieldTest(s)),
+        ),
+      ]),
+    ],
+    _title(
+      reachableOnly
+          ? 'Erreichbare Kontakte'
+          : 'Bestätigte Handys · ${m.peers.length}',
+    ),
+    if (reachableOnly && !m.peers.any((p) => p.direct || p.viaRelay))
+      _box([
+        const Text('Gerade ist kein Kontakt per Funk erreichbar.'),
+        _row(
+          Icons.hub_outlined,
+          'Netz prüfen',
+          'Funk und Akkureserve',
+          () => openSettings(context, s),
+        ),
+        TextButton(
+          onPressed: () => jump(1),
+          child: const Text('Alle Kontakte zeigen'),
+        ),
+      ]),
     if (m.peers.isEmpty)
       const Text(
         'Noch keine Kontakte. Ein Geräteaufkleber gibt keinen Zugriff auf dein Dorf.',
         style: _small,
       ),
-    for (final p in m.peers)
+    for (final p in m.peers.where(
+      (p) => !reachableOnly || p.direct || p.viaRelay,
+    ))
       _box([
         _row(
           p.direct ? Icons.wifi_tethering : Icons.person_outline,
           p.name,
-          _seen(p),
-          () => _compose(context, s, 'message', target: p.id),
+          '${_seen(p)} · Kontakt öffnen',
+          () => _friend(p),
         ),
         Text('Prüfcode  ${p.fingerprint}', style: _small),
         Wrap(
           children: [
+            TextButton.icon(
+              onPressed: () => _compose(context, s, 'message', target: p.id),
+              icon: const Icon(Icons.chat_bubble_outline, size: 18),
+              label: const Text('Nachricht'),
+            ),
             TextButton(
               onPressed: () => _compose(context, s, 'test', target: p.id),
               child: const Text('Offline testen'),
@@ -761,33 +939,89 @@ class _VillageState extends State<Village> {
       ],
     ),
     const SizedBox(height: 14),
-    if (board.jobs.isEmpty)
+    if (focusedJob != null)
+      OutlinedButton.icon(
+        onPressed: () => jump(2),
+        icon: const Icon(Icons.list),
+        label: const Text('Alle Aufgaben zeigen'),
+      )
+    else
+      Wrap(
+        spacing: 7,
+        children: [
+          for (final label in [
+            'Alle',
+            'Offen',
+            'Dringend',
+            'Eigene',
+            'Erledigt',
+          ])
+            ChoiceChip(
+              label: Text(
+                '$label · ${board.jobs.where((j) => _match(j, label)).length}',
+              ),
+              selected: jobFilter == label,
+              showCheckmark: false,
+              onSelected: (_) => jump(2, status: label),
+            ),
+        ],
+      ),
+    const SizedBox(height: 10),
+    if (board.jobs.isEmpty && focusedJob == null)
       _box([
         _title('Keine offenen Aufgaben'),
         const Text(
           'Eine Zusage ist freiwillig. Auch ohne verteilte Rollen können alle direkt helfen.',
         ),
+      ])
+    else if (!board.jobs.any(_jobVisible))
+      _box([
+        const Text('Keine aktuellen Aufgaben in dieser Auswahl.'),
+        TextButton(
+          onPressed: () => jump(2),
+          child: const Text('Auswahl aufheben'),
+        ),
       ]),
-    for (final j in board.jobs) _jobTile(context, s, board, j),
-    _title('Meldungen und Verlauf'),
-    for (final e in m.events.reversed.where(
-      (e) =>
-          e.kind != 'message' &&
-          e.kind != 'test' &&
-          e.kind != 'location' &&
-          (!tasks.contains(e.kind) || !current(e, board.now)),
-    ))
-      _eventTile(context, s, e),
+    for (final j in board.jobs.where(_jobVisible))
+      _jobTile(context, s, board, j),
+    if (focusedJob == null && jobFilter == 'Alle') ...[
+      _title('Meldungen und Verlauf'),
+      for (final e in m.events.reversed.where(
+        (e) =>
+            e.kind != 'message' &&
+            e.kind != 'test' &&
+            e.kind != 'location' &&
+            (!tasks.contains(e.kind) || !current(e, board.now)),
+      ))
+        _eventTile(context, s, e),
+    ],
   ];
+  bool _jobVisible(Job j) =>
+      focusedJob != null ? j.key == focusedJob : _match(j, jobFilter);
   List<Widget> messages() {
     final all =
         m.events
-            .where((e) => {'message', 'test', 'location'}.contains(e.kind))
+            .where(
+              (e) =>
+                  {'message', 'test', 'location'}.contains(e.kind) &&
+                  (conversation == null ||
+                      (e.author == m.id ? e.recipient : e.author) ==
+                          conversation),
+            )
             .toList()
           ..sort((a, b) => b.created.compareTo(a.created));
     return [
+      if (conversation != null)
+        InputChip(
+          label: Text('Mit ${nameFor(m, conversation!)}'),
+          deleteButtonTooltipMessage: 'Alle Nachrichten',
+          onDeleted: () => jump(3),
+        ),
       FilledButton.icon(
-        onPressed: () => _compose(context, s, 'message'),
+        onPressed:
+            conversation != null && !m.peers.any((p) => p.id == conversation)
+            ? null
+            : () => _compose(context, s, 'message', target: conversation),
         icon: const Icon(Icons.edit_outlined),
         label: const Text('Nachricht schreiben'),
       ),

@@ -1,6 +1,16 @@
-# RESCUE27 · Erste Schritte mit Android 2.5
+# RESCUE27 · Erste Schritte mit Android 2.6
 
-Lade die [APK für Android ab 8.0](https://rescue.dorfspy.de/download/rescue27.apk) auf der [Startseite](https://rescue.dorfspy.de/) ohne Konto herunter. Die [zugehörige Prüfsumme](https://rescue.dorfspy.de/download/rescue27.apk.sha256) lässt sich unter Linux im selben Verzeichnis wie die APK mit `sha256sum -c rescue27.apk.sha256` vergleichen. Diese Testversion verwendet dieselbe Signatur wie die 2.4.0-Dorfspy-APK. Bei einer Warnung über eine abweichende Signatur die alte App samt Daten behalten und die Quelle prüfen.
+Lade die [APK für Android ab 8.0](https://rescue.dorfspy.de/download/rescue27.apk) auf der [Startseite](https://rescue.dorfspy.de/) ohne Konto herunter. Die [zugehörige Prüfsumme](https://rescue.dorfspy.de/download/rescue27.apk.sha256) lässt sich unter Linux im selben Verzeichnis wie die APK mit `sha256sum -c rescue27.apk.sha256` vergleichen. Diese Testversion verwendet dieselbe Signatur wie die 2.5.0-Dorfspy-APK. Bei einer Warnung über eine abweichende Signatur die alte App samt Daten behalten und die Quelle prüfen.
+
+## Kennzahlen öffnen
+
+Tippe auf **Trinkwasser**, **Essen** oder **Ausstattung**, um den passenden Bestand zu sehen. Im Familienplan öffnet dieselbe Menge die Aufschlüsselung nach Haushalt. Geplante Einkäufe stehen getrennt vom vorhandenen Bestand. Bei anderen Haushalten bedeutet „Nicht geteilt“, dass du die Menge nicht kennst.
+
+Im Web bringt dich **Schnellzugriff** direkt in eine Ansicht. Im Browser kannst du mit „Zurück“ und „Vorwärts“ zwischen Bereichen und gespeicherten Filtern wechseln. Die Adresse enthält keine Namen, Freitextsuchen oder Haushaltskennungen. Deshalb führt ein geteilter Link immer in den eigenen zugänglichen Bereich. Personenbezogene Filter wählst du nach einem Neuladen erneut aus.
+
+Unter **Energielage** zeigt ein Tipp auf einen Messwert den Datenstand und die Quelle. Die Quelldatei oder Webseite braucht Internet. Auf dem Handy kannst du die zuvor gespeicherten Meldungen offline lesen. Beachte den Zeitpunkt des letzten erfolgreichen Abrufs.
+
+## Einrichtung
 
 1. **Ohne Konto loslegen.** Auf der Startseite kannst du [Vorräte](vorrat.md), das Handbuch und den Dorfmodus öffnen. Das Gastprofil bleibt auf dem Gerät. Wenn du zwischen Handy und Browser wechseln möchtest, lege vor der ersten gemeinsamen Planung ein Konto an.
 2. **Geräte verbinden.** Wähle in der App und unter [rescue.dorfspy.de](https://rescue.dorfspy.de) dasselbe Google-Konto. Die erste Anmeldung legt einen Zugang an. Du kannst im Profil den Anzeigenamen ändern. Alternativ verwendest du einen Benutzernamen und ein eigenes langes Passwort. Beide Anmeldearten führen zu getrennten Konten. Für Passwortkonten gibt es keine Wiederherstellung per E-Mail. Das Dashboard ist ein privater Testbetrieb. Nutze Beispieldaten.

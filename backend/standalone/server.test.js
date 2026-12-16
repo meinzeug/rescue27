@@ -90,7 +90,7 @@ test('TLS proxy contract, private stock, persistence and revocation', async t=>{
   const root=await fetch(base);
   assert.equal(root.status,200);
   assert.match(root.headers.get('content-security-policy'),/frame-ancestors 'none'/);
-  for(const route of ['/pantry/model.js','/pantry/supplies.js','/pantry/bbk-data.js','/app.js','/dashboard.css']){
+  for(const route of ['/pantry/model.js','/pantry/supplies.js','/pantry/bbk-data.js','/app.js','/dashboard.css','/navigation.css','/stock-links.css']){
     assert.equal((await fetch(base+route)).status,200,route);
   }
   for(const route of ['/server.js','/pantry/recipes.js','/accounts.sqlite','/%2e%2e%2fserver.js']){

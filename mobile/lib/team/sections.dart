@@ -166,20 +166,34 @@ extension _Sections on _TeamDeskState {
     final open = due.where((t) => t['status'] == 'Offen').length;
     Widget summary(String label, int n, int target) => Expanded(
       child: InkWell(
-        onTap: () => go(target),
+        onTap: () => go(target, status: target == 1 ? label : null),
         borderRadius: BorderRadius.circular(10),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                '$n',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 30,
-                  fontWeight: FontWeight.w700,
-                ),
+              Row(
+                children: [
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        '$n',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 30,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const Icon(
+                    Icons.chevron_right,
+                    color: Color(0xffc4e3d3),
+                    size: 18,
+                  ),
+                ],
               ),
               Text(
                 label,
@@ -196,11 +210,15 @@ extension _Sections on _TeamDeskState {
         style: _strong.copyWith(color: Colors.white, fontSize: 23),
       ),
       const SizedBox(height: 6),
-      Text(
-        '${repo.members.length} Mitglieder · ${repo.role}',
-        style: const TextStyle(color: Color(0xffd0e7d8)),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          onPressed: () => go(4),
+          style: TextButton.styleFrom(foregroundColor: const Color(0xffd0e7d8)),
+          icon: const Icon(Icons.groups_outlined),
+          label: Text('${repo.members.length} Mitglieder · ${repo.role}'),
+        ),
       ),
-      const SizedBox(height: 16),
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -211,7 +229,15 @@ extension _Sections on _TeamDeskState {
       ),
       if (overdue > 0) ...[
         const SizedBox(height: 8),
-        _badge('$overdue überfällig', attention: true),
+        FilledButton.tonalIcon(
+          icon: const Icon(Icons.alarm),
+          style: FilledButton.styleFrom(
+            backgroundColor: _apricot,
+            foregroundColor: _rust,
+          ),
+          label: Text('$overdue überfällig · Anzeigen'),
+          onPressed: () => go(1, status: 'Überfällig'),
+        ),
       ],
     ], color: _forest);
     final board = Column(
@@ -242,8 +268,14 @@ extension _Sections on _TeamDeskState {
               child: const Text('Zum Journal'),
             ),
           ])
-        else
+        else ...[
           _note(repo.notes.first),
+          OutlinedButton.icon(
+            onPressed: () => go(3),
+            icon: const Icon(Icons.menu_book_outlined),
+            label: const Text('Zum Journal'),
+          ),
+        ],
         _heading('Dorffunk'),
         _panel([
           Text('$jobs laufende Anfragen', style: _strong),
@@ -324,7 +356,14 @@ extension _Sections on _TeamDeskState {
   List<Widget> _board() {
     final tasks =
         repo.tasks
-            .where((t) => filter == null || filter == t['status'])
+            .where(
+              (t) =>
+                  (assignee == null || assignee == t['uid']) &&
+                  (filter == null ||
+                      (filter == 'Überfällig'
+                          ? _late(t)
+                          : filter == t['status'])),
+            )
             .toList()
           ..sort((a, b) {
             final done = (a['status'] == 'Erledigt' ? 1 : 0).compareTo(
@@ -334,6 +373,15 @@ extension _Sections on _TeamDeskState {
           });
     return [
       _heading('Aufgabenboard'),
+      if (assignee != null)
+        Align(
+          alignment: Alignment.centerLeft,
+          child: InputChip(
+            label: Text('Für ${repo.person(assignee!)}'),
+            deleteButtonTooltipMessage: 'Alle Zuständigen anzeigen',
+            onDeleted: () => go(1, status: filter),
+          ),
+        ),
       if (repo.coordinates)
         FilledButton.icon(
           onPressed: busy ? null : () => editTask(null),
@@ -349,7 +397,7 @@ extension _Sections on _TeamDeskState {
       Wrap(
         spacing: 7,
         children: [
-          for (final s in <String?>[null, ...teamStates])
+          for (final s in <String?>[null, ...teamStates, 'Überfällig'])
             ChoiceChip(
               label: Text(s ?? 'Alle'),
               selected: filter == s,
@@ -682,6 +730,16 @@ extension _Sections on _TeamDeskState {
                 tooltip: 'Rolle bearbeiten',
               ),
           ],
+        ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: () => go(1, member: m['uid']),
+            icon: const Icon(Icons.checklist),
+            label: Text(
+              'Aufgaben anzeigen · ${repo.tasks.where((t) => t['uid'] == m['uid']).length}',
+            ),
+          ),
         ),
       ]),
     if (repo.pending.isNotEmpty && repo.manages) _heading('Offene Einladungen'),

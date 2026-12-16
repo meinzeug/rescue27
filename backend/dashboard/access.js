@@ -7,7 +7,7 @@ export const downloadLinks = `<section class="app-package" aria-label="App für 
       <path d="M12 3v12m-5-5 5 5 5-5M4 16v3q0 2 2 2h12q2 0 2-2v-3"/></svg>
     APK herunterladen
   </a>
-  <div><b>Android 8+ · Version 2.5.0</b>
+  <div><b>Android 8+ · Version 2.6.0</b>
     <small>Testsignatur · <a href="/download/rescue27.apk.sha256" target="_blank" rel="noopener noreferrer">SHA-256 prüfen</a></small>
   </div>
 </section>`;

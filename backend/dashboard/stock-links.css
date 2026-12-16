@@ -1,0 +1,65 @@
+/* Actions shared by the household, BBK checklist and family views. */
+.stock-metric, .stock-figure, .stock-line, .stock-pick {text-align:left;overflow-wrap:anywhere}
+.stock-metric {position:relative;align-content:space-between;color:var(--ink);font-weight:inherit}
+.stock-metric .inline>svg {margin-left:auto;color:var(--leaf)}
+.stock-label {font-size:15px;font-weight:780;line-height:1.3}
+.stock-metric:hover,.stock-figure:hover,.stock-line:hover,.stock-pick:hover {background:#f1f7ed;border-color:#98b59e}
+.stock-metric:focus-visible,.stock-pick:focus-visible,.stock-line:focus-visible,.stock-figure:focus-visible {outline-offset:1px}
+.stock-range {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stock-range:hover,.stock-privacy:hover,.stock-line:hover b,.stock-pick:hover b,.stock-inline:hover {text-decoration:underline;text-underline-offset:4px}
+.stock-privacy {color:inherit;min-height:40px;text-align:left}
+.stock-switch,.stock-shortcuts,.stock-insight,.stock-sources {display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
+.stock-shortcuts {margin:-5px 0 12px}
+.stock-insight {background:#eff5ec;justify-content:space-between;border-radius:15px;padding:15px 18px;margin:0 0 16px}
+.stock-insight>div:first-child {flex:1 1 270px;line-height:1.5}
+.stock-insight small {margin-top:5px}
+.stock-switch {margin:12px 0 15px;gap:7px}
+.stock-switch .btn {padding:8px 13px;font-size:13px;min-height:40px}
+.stock-switch .soft {border-color:#9bb99e;color:var(--dark)}
+.stock-pick {border-radius:8px;gap:12px;padding:14px 8px;min-height:56px}
+.stock-pick>strong,.stock-pick>.pill {max-width:37%;text-align:right}
+.stock-pick>svg,.stock-line>svg,.stock-figure small svg {color:var(--leaf)}
+.stock-pick>.grow {flex:1}
+.stock-pick .grow .pill {margin-top:6px}
+.stock-line {gap:11px;min-height:45px;padding:4px;border-radius:10px}
+.stock-line b {display:block;margin-bottom:3px}
+.stock-inline {display:inline-flex;align-items:center;gap:4px;min-height:40px;color:var(--leaf);font-size:13px}
+.bbk-levels .stock-inline {padding:5px 8px;border-radius:10px;background:#eff6ed}
+.bbk-levels .stock-inline.planned {background:#fff5e9}
+.bbk-numbers>.stock-figure {display:grid;align-content:space-between;gap:5px;padding:9px 11px;background:#ffffffa8;border-radius:11px;border:1px solid #d5e6e2}
+.bbk-numbers>.stock-figure:hover {background:#fff}
+.house-facts>.stock-figure {display:grid;align-content:start;gap:4px;padding:13px 15px;border-radius:13px;background:#fdf4e9}
+.house-facts>.stock-figure:first-child {background:#eef6fa}
+.house-facts>.stock-figure:hover {box-shadow:inset 0 0 0 1px #98b59e}
+.stock-figure small:first-child {display:flex;align-items:center;justify-content:space-between;gap:4px}
+.stock-sources {gap:3px 12px}
+.stock-sources .btn.link,.btn.stock-visibility {font-size:13px;justify-content:flex-start;text-align:left}
+.bbk-group .stock-tips {padding:0 13px;margin:0 0 8px}
+.bbk-group .stock-tips summary {font-size:13px;min-height:42px;padding:8px 0;justify-content:space-between;font-weight:740}
+.bbk-group .stock-tips:not([open]) summary svg {transform:none}
+.stock-tips .bbk-source {margin-bottom:13px}
+#tab:focus,#familyContent:focus {outline:0}
+.pantry-tabs,.family-tabs {scroll-margin-top:12px}
+@media (max-width:760px) {
+  .stock-label {font-size:clamp(11px,3vw,14px)}
+  .stock-metric .inline>svg {position:absolute;top:15px;right:9px;width:15px}
+  .stock-pick {gap:8px;padding:13px 2px;font-size:14px}
+  .stock-pick small {font-size:12px}
+  .stock-pick .tile {height:34px;width:34px}
+  .stock-pick>.pill {white-space:normal;line-height:1.35}
+  .stock-insight {padding:13px}
+  .stock-insight .btn,.stock-switch .btn {font-size:13px;min-height:42px;padding:8px 10px}
+  .stock-shortcuts .btn,.stock-sources .btn.link {min-height:42px}
+  .house-facts>.stock-figure {padding:10px}
+  .stock-switch {gap:5px}
+  .stock-inline {min-height:42px}
+  .stock-cart>.actions {flex-basis:auto}
+  .stock-cart .stock-line {flex-basis:160px}
+}
+@media (max-width:440px) {
+  .stock-range {gap:4px}
+  .stock-range>svg {display:none}
+  .stock-pick>.tile {display:none}
+  .stock-switch .btn {flex:1 1 auto}
+  .stock-pick>strong {font-size:13px}
+}

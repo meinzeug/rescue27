@@ -1,4 +1,31 @@
-# RESCUE27 · Google-Anmeldung und Android 2.5.0
+# RESCUE27 · Navigation in Web und Android 2.6.0
+
+Am 16. Dezember 2026 wurden die [Direktlinks im Dashboard](../README.md#direkt-zur-passenden-ansicht) und die mobilen Detailansichten mit Testdaten geprüft. Die Android-Testversion trägt den Versionscode 26 und verwendet dasselbe Testzertifikat wie 2.5.0.
+
+| Bereich | Geprüfte Wege |
+| --- | --- |
+| Dashboard | Chrome bei 320, 360 und 1280 Pixeln. Schnellzugriff per Tastatur, Zurück, Vorwärts und Neuladen, direkte Ziele, Mengen, Einkaufspreise und leere Listen. Unbekannte Parameter werden verworfen. |
+| Familienverbund | Anzeige freigegebener Mengen und zugesagter Einkäufe pro Haushalt, Sprung in die Einkaufsliste, Rückweg und Prüfung der Freigaben. |
+| Geräte und Lagezentrum | Geräte im Freundeskreis, offene und laufende Ausleihen, Aufgaben nach Status und Person, Detailansicht einer fremden Aufgabe ohne Bearbeitungsrecht, Teamjournal. |
+| Energie | Messwert, Quellenhinweis, Länderfilter und Rückweg aus der Checkliste. Ein fehlender Wert bleibt unbekannt. Die Prüfung der Navigation verwendet lokale Testdaten. |
+| Offlinebetrieb | 32 Tests zur Vorratslogik, 20 mobile Layouts und eine simulierte Android-Schnittstelle ohne Internet. Das Öffnen von Filtern und Hinweisen ändert den Bestand nicht. |
+| Android | Analyse von Anwendung und Tests. 151 Tests im Demo-Durchlauf bestanden, drei konfigurationsbedingt übersprungen. 39 Tests in der Dorfspy-Konfiguration bestanden. Die Hilfeschaltfläche ist auch bei 320 × 680 ohne Scrollen erreichbar. Der Klick öffnet den Entwurf und versendet keine Nachricht. |
+| Server | 63 Tests bestanden. Der optionale Live-Abruf von BFE und Bundesnetzagentur wurde ausgelassen. |
+| APK | Alle drei Prozessorvarianten, das Signaturzertifikat, die Offlinekarte und 27 eingebettete Dateien aus Handbuch, Illustrationen und Vorratsansicht geprüft. |
+
+Die APK 2.6.0 hat 90.022.045 Byte und den SHA-256-Wert `2e04fdc7327c3cdc9f4ef7fe586d054e3f5d9f647514b04de0c2145f5926e07f`. Die verlinkte [Prüfsumme](https://rescue.dorfspy.de/download/rescue27.apk.sha256) bezieht sich jeweils auf den aktuell angebotenen Download.
+
+Die Tests für den Browser liegen in [dashboard_navigation.cjs](../tests/dashboard_navigation.cjs) und [pantry_navigation.cjs](../tests/pantry_navigation.cjs). Beide benötigen `playwright-core` mit einem passenden Chromium-Browser. Das Dashboard verwendet isolierte Antworten. Der Vorratstest simuliert die lokale Flutter-Schnittstelle. Für die Funktionsprüfung benötigt man kein persönliches Konto.
+
+```bash
+node tests/dashboard_navigation.cjs
+node tests/pantry_navigation.cjs
+node tests/ui.cjs
+node --test tests/*.test.js
+(cd backend/standalone && npm test)
+```
+
+## Vorheriger Teststand mit Google-Anmeldung und Android 2.5.0
 
 Am 16. Dezember 2026 wurde die Anmeldung am [Dorfspy-Dashboard](https://rescue.dorfspy.de/) mit dem Google-Konto des Projektinhabers erfolgreich durchgeführt. Nach der Zustimmung zu den Basisangaben erschien „Mein Vorrat“. Ein Neuladen erhielt die Sitzung. Der Zugang verwendet einen zufälligen Anzeigenamen. Google-Kennungen erscheinen weder im Benutzernamen noch in der angezeigten Identität.
 

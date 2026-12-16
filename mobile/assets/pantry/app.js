@@ -20,7 +20,7 @@ function render(scroll = window.scrollY) {
     cook: cookPage,
     settings: settingsPage,
     calcs: calcsPage,
-    guide: () => pageTitle('Sicher aufbewahren', '', true) + '<article class="prose">' + GUIDE + '</article>',
+    guide: guidePage,
   };
   const page = view.page;
   app.innerHTML = sections[page]();
@@ -77,12 +77,12 @@ function home() {
         <img src="img/pantry.webp" alt="" class="pantry-art">
         <div class="hero-copy">
           ${btn('calculations', 'Dein Notvorrat' + icon('info', 15), 'hero-label')}
-          <h1 class="count"><b>${s.days > 99 ? '99+' : s.days}</b><span>von ${state.days} Tagen</span></h1>
+          <h1 class="count"><button type="button" class="count-link" data-action="calculations"><b>${s.days > 99 ? '99+' : s.days}</b><span>von ${state.days} Tagen</span></button></h1>
           ${meter(s.days, state.days)}
           ${btn('addStock', icon('plus', 18) + 'Einlagern', 'primary compact')}
         </div>
       </div>
-      <div class="stats">${stats.map(([label, i, value, id]) => btn('stat', `<span>${icon(i, 17)}${label}</span><strong>${value}</strong>`, 'stat ' + id, id)).join('')}</div>
+      <div class="stats">${stats.map(([label, i, value, id]) => btn('stat', `<span>${icon(i, 17)}${label}${icon('chevron-right',12)}</span><strong>${value}</strong>`, 'stat ' + id, id)).join('')}</div>
     </section>
     ${urgent.length ? `<div class="panel mt">${linkRow('due', 'calendar-clock', 'Fristen prüfen', urgent.length + ' bald fällig oder überfällig')}</div>` : ''}
     ${state.cook ? `<div class="panel mt">${linkRow('resume', 'cooking-pot', 'Weiterkochen', recipe(state.cook.id).title + ' · Schritt ' + (state.cook.index + 1))}</div>` : ''}
@@ -95,6 +95,7 @@ function home() {
       'panel weekcard'
     )}
     ${bbk.entry()}
+    <div class="panel mt">${linkRow('calendar','calendar-days','Kochkalender','Abende, Portionen und Wochenzutaten')}${state.cart.length ? linkRow('shopping','shopping-basket','Einkaufsliste',state.cart.filter(r=>!r.checked).length+' offen · '+state.cart.length+' insgesamt') : ''}</div>
     ${heading('Heute vorkochen', 'allRecipes', 'Alle Rezepte')}
     <div class="rail">${recipeRail()}</div>
     ${s.portions ? `<div class="panel mt">${linkRow('cooked', 'snowflake', portions(s.portions) + ' vorgekocht', 'Kühlvorrat ansehen')}</div>` : ''}
@@ -112,7 +113,8 @@ function planPage() {
     `${weekTabs(w, 'week')}
     <section class="banner"><span class="overline">${shortDate(M.offset(state.start, (w - 1) * 7))} – ${shortDate(M.offset(state.start, w * 7 - 1))} · ${people()}</span>
     <h2>${week.title}</h2><p>${week.description}</p>${meter(plan.complete, plan.total)}
-    <small>${plan.complete} von ${plan.total} Aufgaben und Vorratszielen erreicht</small></section>
+    <small>${plan.complete} von ${plan.total} Aufgaben und Vorratszielen erreicht</small>
+    ${rowLinks(quick('planGoals','Vorratsziele'), quick('calendar','Kochabende',w), quick('shopping','Einkauf'))}</section>
     ${bbk.entry()}
     ${heading('Diese Woche')}
     <div class="panel">${week.tasks
@@ -124,7 +126,7 @@ function planPage() {
       )
       .join('')}</div>
     ${menuOverview(w)}
-    ${heading('Vorratsziele', 'calculations', 'Berechnung')}
+    <div id="weekly-goals">${heading('Vorratsziele', 'calculations', 'Berechnung')}</div>
     <p class="muted">Bis Ende der Woche sind ${fmt(step)} ${step === 1 ? 'Tag' : 'Tage'} für ${people()} vorgesehen. Mengen gelten insgesamt, inklusive der Vorwochen.</p>
     ${toBuy.length ? btn('planCart', icon('list-plus') + toBuy.length + ' fehlende Artikel planen', 'primary wide', w) : btn('shopping', icon('shopping-basket') + (missing.length ? 'Einkaufsliste ansehen' : 'Einkauf öffnen'), 'secondary wide')}
     <div class="panel mt">${plan.rows
@@ -161,22 +163,22 @@ function calcsPage() {
   return (
     pageTitle('Deine Reichweite', '', true) +
     `<section class="banner"><span class="overline">${people()} · Ziel ${days(state.days)}</span>
-    <h2>${days(s.days)} ohne Strom</h2><p>Wasser für ${days(s.waterDays)} und Essen für ${days(s.foodDays)}. Der kleinere Wert zählt.</p></section>
+    <h2>${days(s.days)} ohne Strom</h2><p>Wasser für ${days(s.waterDays)} und Essen für ${days(s.foodDays)}. Der kleinere Wert zählt.</p>${rowLinks(quick('settings','Ziel ändern'),quick('plan','Wochenplan'))}</section>
     <article class="prose"><h2>Wasser und Essen</h2>
-    <p><strong>${fmt(s.liters)} von ${fmt(s.waterGoal)} l</strong> Trinkwasser. Gerechnet wird mit 1,5 l zum Trinken und 0,5 l zum Kochen je Person und Tag. Brauchwasser kommt dazu.</p>
-    <p><strong>${fmt(s.kcal)} von ${fmt(s.energyGoal)} kcal</strong> aus ungekühlt haltbaren, direkt essbaren Lebensmitteln. Als Planwert dienen 2.200 kcal pro erwachsener Person und Tag. Bereits fällige Einträge zählen ab dem Folgetag nicht mehr.</p>
+    <p><strong>${fmt(s.liters)} von ${fmt(s.waterGoal)} l</strong> Trinkwasser. Gerechnet wird mit 1,5 l zum Trinken und 0,5 l zum Kochen je Person und Tag. Brauchwasser kommt dazu.</p>${rowLinks(quick('stockCategory','Trinkwasser ansehen','Wasser'),quick('bbk','Wasser planen'))}
+    <p><strong>${fmt(s.kcal)} von ${fmt(s.energyGoal)} kcal</strong> aus ungekühlt haltbaren, direkt essbaren Lebensmitteln. Als Planwert dienen 2.200 kcal pro erwachsener Person und Tag. Bereits fällige Einträge zählen ab dem Folgetag nicht mehr.</p>${rowLinks(quick('stockCategory','Essensvorrat','Essen'),quick('recipeFilter','Ohne Kochen','Ohne Kochen'))}
     <h2>Was der Wert aussagt</h2><p>Die Reichweite ist eine Schätzung in ganzen Tagen. Packungsgrößen und Energiegehalt können abweichen. Persönlicher Bedarf, Nährstoffverteilung, Medikamente und Ausrüstung sind gesondert zu prüfen. Berücksichtige Kinder, Haustiere, Hitze, Erkrankungen und Allergien.</p>
     <p>Der Einkaufsvorschlag verteilt ganze Packungen auf vier Wochen. Das BBK empfiehlt möglichst zehn Tage. Dein eigenes Ziel darf darüber oder darunter liegen. Prüfe bei langen Zeiträumen Lagerplatz, Gewicht und Haltbarkeit.</p>
-    <h2>Gekochte Portionen</h2><p>Deine ${portions(s.portions)} im Kühl- und Gefriervorrat sind separat vermerkt. Sie brauchen eine durchgehende Kühlkette und oft Strom zum Aufwärmen. Datumsangaben sind Erinnerungen und keine Sicherheitsgarantie.</p>
+    <h2>Gekochte Portionen</h2><p>Deine ${portions(s.portions)} im Kühl- und Gefriervorrat sind separat vermerkt. Sie brauchen eine durchgehende Kühlkette und oft Strom zum Aufwärmen. Datumsangaben sind Erinnerungen und keine Sicherheitsgarantie.</p>${rowLinks(quick('cooked','Portionen ansehen'),quick('guide','Kühlzeiten'))}
     <h2>Quellen</h2><p><a href="https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/So-koennen-Sie-sich-vorbereiten/Bevorraten/bevorraten_node.html">BBK · Essen und Trinken bevorraten</a></p>
     <p><a href="https://www.ernaehrungsvorsorge.de/private-vorsorge/notvorrat/vorratstabelle/">BLE · Beispielvorrat für Erwachsene</a></p>
     <p><a href="https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Ratgeber-Checkliste/ratgeber-checkliste_node.html">BBK · Checkliste für Krisen</a></p></article>`
   );
 }
 Object.assign(actions, {
-  allRecipes: () => go('recipes', {}, true),
-  plan: () => go('plan', {}, true),
-  shopping: () => go('shop', {}, true),
+  allRecipes: () => go('recipes'),
+  plan: () => go('plan'),
+  shopping: () => go('shop', {market:'Alle'}),
   week: (id) => {
     view.week = Number(id);
     render(0);
@@ -206,8 +208,7 @@ forms.planCart = ({ market }, w, fd) => {
   }
   const n = M.addPlan(state, +w, market, selected);
   save();
-  marketFilter = market;
-  go('shop');
+  go('shop', {market});
   toast(n + ' Artikel auf die Liste gesetzt');
 };
 forms.settings = (d) => {
@@ -222,7 +223,7 @@ if (embedded) {
   // Start only once, after the correct profile has been read successfully.
   window.startPantry = (saved, page) => {
     if (saved !== null) Object.assign(state, saved);
-    view = { page: ['home', 'plan', 'stock', 'shop', 'recipes', 'guide'].includes(page) ? page : 'home' };
+    view = page === 'bbk' ? bbk.initial() : { page: ['home', 'plan', 'stock', 'shop', 'recipes', 'guide', 'gear'].includes(page) ? page : 'home' };
     render(0);
     delete window.startPantry;
     return document.getElementById('main').children.length > 0;

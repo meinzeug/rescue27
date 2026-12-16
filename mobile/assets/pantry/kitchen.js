@@ -33,6 +33,7 @@ function simpleRecipe(r) {
 function recipesPage() {
   return (
     pageTitle('Rezepte', ib('guide', 'book-open', 'Sicher aufbewahren')) +
+    rowLinks(quick('calendar','Kochkalender','','calendar-days'),quick('cooked','Vorgekocht','','snowflake')) +
     searchBox('Rezept oder Zutat suchen') +
     chips(['Alle', 'Favoriten', 'Eintopf', 'Ofen', 'Pfanne', 'Ohne Kochen']) +
     '<div id="results">' +
@@ -58,7 +59,7 @@ function recipeResults() {
         filter === 'Favoriten'
           ? 'Mit dem Herz speicherst du deine Lieblingsrezepte.'
           : 'Probiere einen anderen Suchbegriff oder Filter.',
-        'chef-hat'
+        'chef-hat', btn('clearScope','Alle Rezepte zeigen','secondary')
       );
 }
 function amount(n, u) {
@@ -67,7 +68,7 @@ function amount(n, u) {
   return fmt(n) + ' ' + u;
 }
 function stepper(n, min, max, act) {
-  return `<div class="stepper">${btn(act, icon('minus', 18), '', -1, `aria-label="Weniger" ${n <= min ? 'disabled' : ''}`)}<b>${n}</b>${btn(act, icon('plus', 18), '', 1, `aria-label="Mehr" ${n >= max ? 'disabled' : ''}`)}</div>`;
+  return `<div class="stepper">${btn(act, icon('minus', 18), '', -1, `aria-label="Weniger" ${n <= min ? 'disabled' : ''}`)}${btn('portionDialog', '<b>'+n+'</b>', 'portion-number', '', 'aria-label="Portionen direkt eingeben"')}${btn(act, icon('plus', 18), '', 1, `aria-label="Mehr" ${n >= max ? 'disabled' : ''}`)}</div>`;
 }
 function recipePage() {
   const r = recipe(view.id),
@@ -75,7 +76,7 @@ function recipePage() {
     extra = n - state.people,
     cold = r.category === 'Ohne Kochen';
   return `<div class="recipe-hero">${photo(r)}${ib('back', 'arrow-left', 'Zurück', '', 'round photo-back')}${favButton(r, 'round photo-fav')}</div>
-    <div class="recipe-intro"><div class="meta">${icon('clock', 16)} ${r.minutes} Min. <i></i> ${r.category} <i></i> ca. ${r.kcal} kcal pro Portion</div>
+    <div class="recipe-intro"><div class="meta">${icon('clock', 16)} ${r.minutes} Min. <i></i> ${quick('recipeFilter',r.category,r.category)} <i></i> ca. ${r.kcal} kcal pro Portion</div>
     <h1>${r.title}</h1><p>${r.intro}</p></div>
     <section class="banner batch">
       <div class="between"><div><strong>Portionen gesamt</strong><small>${Math.min(state.people, n)} für heute · ${Math.max(0, extra)} extra</small></div>${stepper(n, view.slot != null ? state.people : 1, view.slot != null ? state.people + 48 : 60, 'servings')}</div>
@@ -86,10 +87,10 @@ function recipePage() {
       }
       ${n > 6 ? '<p>In mehreren Durchgängen garen und kühlen. Die Zeitangaben gelten für eine Familienportion.</p>' : ''}
       ${view.slot != null ? `<small>Im Kochkalender für ${eveningName(view.slot)} gespeichert.</small>` : ''}
-    </section>
+    ${rowLinks(quick('portionDialog','Menge eingeben'),quick('calendar','Kochkalender',view.slot!=null?Math.floor(view.slot/7)+1:''))}</section>
     ${btn('startCook', icon('chef-hat', 20) + (state.cook?.id === r.id ? 'Weiterkochen' : 'Kochen starten'), 'primary wide mt', r.id)}
     ${heading('Zutaten', 'ingredients', 'Zur Einkaufsliste')}
-    <div class="panel ingredients">${r.ingredients.map((i) => `<div class="between"><span>${i.name}</span><b>${amount(i.amount * n, i.unit)}</b></div>`).join('')}</div>
+    <div class="panel ingredients">${ingredientRows(r,n)}</div>
     ${heading('Zubereitung')}<ol class="steps">${r.steps.map((s) => `<li><strong>${s.title}</strong><p>${s.text}</p></li>`).join('')}</ol>
     ${block('Aufbewahren', r.storage, 'snowflake')}
     <div class="panel mt">${linkRow('guide', 'shield-check', 'Einkochen und Botulismus', 'Was ist im Wasserbad sicher?')}</div>
@@ -113,14 +114,15 @@ function cookPage() {
         : ''
     }
     <details class="panel tip"><summary>Zutaten für ${portions(c.qty)}</summary>
-    <div class="ingredients">${r.ingredients.map((i) => `<div class="between"><span>${i.name}</span><b>${amount(i.amount * c.qty, i.unit)}</b></div>`).join('')}</div></details>
+    <div class="ingredients">${ingredientRows(r,c.qty)}</div></details>
+    ${rowLinks(quick('cookOverview','Alle Schritte'),quick('guide','Aufbewahrung'))}
     ${c.index === r.steps.length - 1 ? block('Für später', r.storage, 'snowflake') : ''}
     <div class="cook-actions between">${c.index ? ib('prevStep', 'arrow-left', 'Voriger Schritt') : ''}
     ${btn('nextStep', (c.index === r.steps.length - 1 ? 'Kochen abschließen' : 'Nächster Schritt') + icon('arrow-right', 19), 'primary grow')}</div>`
   );
 }
 function simpleRecipeInfo(r, n) {
-  return `<div class="line mini-recipe">${photo(r)}<div><strong>${r.title}</strong><small>${portions(n)}</small></div></div>`;
+  return `<button type="button" data-action="cookOverview" class="line linkrow mini-recipe">${photo(r)}<span class="grow"><strong>${r.title}</strong><small>${portions(n)}</small></span>${icon('chevron-right',18)}</button>`;
 }
 function timerLabel() {
   const c = state.cook;
@@ -191,14 +193,14 @@ Object.assign(actions, {
     save();
     render();
   },
-  ingredients: () => {
+  ingredients: (selected='') => {
     const r = recipe(view.id),
       qty = batch(r);
     modal(
       'Zutaten einkaufen',
       `<p>${r.title} · ${portions(qty)}</p>
     ${field('Markt', pickMarket(state.market))}<p class="fine">Lass weg, was du schon zu Hause hast.</p>
-    <div class="checks">${r.ingredients.map((i, n) => `<label class="line"><input type="checkbox" name="items" checked value="${n}"><span class="grow">${i.name}</span><b>${amount(i.amount * qty, i.unit)}</b></label>`).join('')}</div>
+    <div class="checks">${r.ingredients.map((i, n) => `<label class="line"><input type="checkbox" name="items" ${selected==='' || +selected===n ? 'checked' : ''} value="${n}"><span class="grow">${i.name}</span><b>${amount(i.amount * qty, i.unit)}</b></label>`).join('')}</div>
     ${submit('Auf die Einkaufsliste', 'list-plus')}`,
       'ingredients',
       r.id
@@ -256,8 +258,7 @@ forms.ingredients = ({ market }, id, fd) => {
   }
   M.addIngredients(state, recipe(id), batch(recipe(id)), items, market);
   save();
-  marketFilter = market;
-  go('shop');
+  go('shop', {market});
   toast(items.length + ' Zutaten übernommen');
 };
 forms.meal = ({ place, qty }, id) => {

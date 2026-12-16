@@ -220,13 +220,34 @@ void main() {
       await t.pumpWidget(MaterialApp(home: Village(session: s)));
       await t.pumpAndSettle();
       expect(find.text('Bist du gerade in Sicherheit?'), findsOneWidget);
-      await t.tap(find.text('Brauche Hilfe'));
+      final help = find.text('Brauche Hilfe');
+      expect(help.hitTestable(), findsOneWidget);
+      expect(find.text('An Freunde · kein Notruf'), findsOneWidget);
+      await t.tap(help);
       await t.pumpAndSettle();
       expect(find.text('Geht nur an ausgewählte Freunde'), findsOneWidget);
       expect(m.events, isEmpty);
       expect(m.pendingPackets, isEmpty);
       await t.pageBack();
       await t.pumpAndSettle();
+      await t.scrollUntilVisible(
+        find.text('0 offene Aufgaben'),
+        220,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await t.pumpAndSettle();
+      await t.tap(find.text('0 offene Aufgaben'));
+      await t.pumpAndSettle();
+      expect(
+        t
+            .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Offen · 0'))
+            .selected,
+        isTrue,
+      );
+      await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
+      expect(find.text('Dorfmodus'), findsOneWidget);
+      expect(m.events, isEmpty);
       for (final label in ['Freunde', 'Aufgaben', 'Nachrichten', 'Übersicht']) {
         await t.tap(find.text(label).last);
         await t.pumpAndSettle();

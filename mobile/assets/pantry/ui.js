@@ -70,7 +70,7 @@ const linkRow = (action, i, title, sub = '', id = '') =>
   );
 const heading = (name, action, label) =>
   `<div class="between sectionhead"><h2>${name}</h2>${action ? btn(action, label + icon('chevron-right', 16), 'link') : ''}</div>`;
-const pageTitle = (title, extra = '', back = false) =>
+const pageTitle = (title, extra = '', back = historyStack.length > 0) =>
   `<header class="between page-title">${back ? ib('back', 'arrow-left', 'Zurück') : ''}<h1 class="grow">${title}</h1>${extra}</header>`;
 const block = (title, body, i = 'info', cls = '') =>
   `<section class="advice ${cls}">${icon(i, 20)}<div><strong>${title}</strong><p>${body}</p></div></section>`;
@@ -113,19 +113,32 @@ function toast(message) {
   clearTimeout(noticeTimeout);
   noticeTimeout = setTimeout(() => n.classList.remove('visible'), 3500);
 }
+const sheetTrail = [];
 function modal(title, content, form = '', id = '') {
+  if (sheet.open && sheet.firstElementChild) {
+    sheetTrail.push({ node: sheet.firstElementChild, scroll: sheet.scrollTop });
+  }
   sheet.innerHTML = `<div class="sheet-body"><div class="between sheet-top"><h2 id="sheetTitle">${title}</h2>${ib('close', 'x', 'Schließen')}</div>${form ? `<form data-form="${form}" data-id="${esc(id)}">${content}</form>` : content}</div>`;
+  if (sheetTrail.length) sheet.querySelector('.sheet-top').insertAdjacentHTML('afterbegin',
+    ib('sheetBack', 'arrow-left', 'Zurück', '', 'plain'));
   if (!sheet.open) sheet.showModal();
   document.body.classList.add('locked');
   sheet.scrollTop = 0;
 }
 function closeSheet() {
+  sheetTrail.length = 0;
   if (sheet.open) sheet.close();
   document.body.classList.remove('locked');
 }
+function dismissSheet() {
+  const prev = sheetTrail.pop();
+  if (!prev) return closeSheet();
+  sheet.replaceChildren(prev.node);
+  sheet.scrollTop = prev.scroll;
+}
 sheet.addEventListener('cancel', (e) => {
   e.preventDefault();
-  closeSheet();
+  dismissSheet();
 });
 sheet.addEventListener('click', (e) => {
   if (e.target === sheet && e.clientY < sheet.getBoundingClientRect().top) closeSheet();
@@ -133,15 +146,20 @@ sheet.addEventListener('click', (e) => {
 function go(page, props = {}, topLevel = false) {
   closeSheet();
   if (topLevel) historyStack = [];
-  else historyStack.push({ view, filter, query, scroll: window.scrollY });
+  else historyStack.push({
+    view, filter, query, marketFilter, scroll: window.scrollY,
+    open: Array.from(app.querySelectorAll?.('details:not(.bbk-group)') || [], el => el.open),
+    rails: Array.from(app.querySelectorAll?.('.rail,.chips') || [], el => el.scrollLeft),
+  });
   view = { page, ...props };
-  filter = 'Alle';
-  query = '';
+  filter = props.filter || 'Alle';
+  query = props.query || '';
+  if (props.market) marketFilter = props.market;
   render(0);
 }
 function back() {
   if (sheet.open) {
-    closeSheet();
+    dismissSheet();
     return true;
   }
   if (historyStack.length) {
@@ -149,7 +167,11 @@ function back() {
     view = prev.view;
     filter = prev.filter;
     query = prev.query;
+    marketFilter = prev.marketFilter;
     render(prev.scroll);
+    app.querySelectorAll?.('details:not(.bbk-group)').forEach((el,i) => {if (prev.open[i]) el.open = true;});
+    app.querySelectorAll?.('.rail,.chips').forEach((el,i) => {el.scrollLeft = prev.rails[i] || 0;});
+    window.scrollTo(0, prev.scroll);
     return true;
   }
   if (view.page !== 'home') {
@@ -161,10 +183,12 @@ function back() {
 window.rescueBack = back;
 const actions = {
   close: closeSheet,
+  sheetBack: dismissSheet,
   back,
   tab: (id) => go(id, {}, true),
   filter: (id) => {
     filter = id;
+    if (view.page === 'stock') delete view.bbkItem;
     render();
   },
   guide: () => go('guide'),

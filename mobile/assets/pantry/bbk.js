@@ -41,9 +41,9 @@ const bbk = (() => {
       <div class="bbk-period" role="group" aria-label="Wasser für">
         ${[3, 10].map((n) => btn('bbkDays', days(n), '', n, `aria-pressed="${n === view.horizon}"`)).join('')}
       </div></div>
-      <p><b>${amount(have, 'l')}</b> von ${amount(goal, 'l')} vorhanden</p>
+      ${btn('stockCategory','<b>'+amount(have, 'l')+'</b> von '+amount(goal,'l')+' vorhanden'+icon('chevron-right',15),'water-value','Wasser')}
       ${meter(have, goal)}
-      <p>${amount(pending, 'l')} geplant · ${amount(left, 'l')} noch einzuplanen</p>
+      <p>${btn('bbkCart',amount(pending, 'l')+' geplant'+icon('chevron-right',14),'water-planned',water.id)} · ${amount(left, 'l')} noch einzuplanen</p>
       ${buy && water ? btn('bbkWater', icon('list-plus', 19) + amount(buy, water.unit) + ' à ' + esc(pack(water)) + ' einplanen', 'primary wide') : ''}
       <small>${people()} · 2 l pro Person und Tag zum Trinken und Kochen. Dein Ziel von ${state.days} Tagen bleibt gleich.</small>
     </section>`;
@@ -54,14 +54,14 @@ const bbk = (() => {
     .replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[-/]/g, ' ');
   function itemRow(entry) {
     const { have, pending } = status(entry);
-    return `<label class="bbk-item">
+    return `<div class="bbk-item"><label class="bbk-choice">
       <input type="checkbox" name="bbkSelect" value="${esc(entry.id)}" ${view.chosen.has(entry.id) ? 'checked' : ''}>
       <span class="grow"><strong>${esc(entry.name)}</strong>
         <small>${label(entry)}</small>
-        ${have ? `<span class="bbk-have">${icon('package-check', 16)}${amount(have, entry.unit)} vorhanden</span>` : ''}
-        ${pending ? `<span class="bbk-planned">${icon('shopping-basket', 16)}${amount(pending, entry.unit)} geplant</span>` : ''}
-      </span>
-    </label>`;
+      </span></label>
+        ${have ? btn('bbkStock',icon('package-check',16)+amount(have,entry.unit)+' vorhanden'+icon('chevron-right',14),'bbk-have',entry.id) : ''}
+        ${pending ? btn('bbkCart',icon('shopping-basket',16)+amount(pending,entry.unit)+' geplant'+icon('chevron-right',14),'bbk-planned',entry.id) : ''}
+    </div>`;
   }
   function results() {
     const terms = normalize(query.trim()).split(/\s+/).filter(Boolean);
@@ -109,8 +109,8 @@ const bbk = (() => {
         ${waterCard()}
         <h2>Deine Checkliste</h2>
         <div class="bbk-counts">
-          <div>${icon('package-check', 18)} ${count(items, 'have')} vorhanden</div>
-          <div>${icon('shopping-basket', 18)} ${count(items, 'pending')} geplant</div>
+          ${btn('bbkFilter',icon('package-check',18)+count(items,'have')+' vorhanden'+icon('chevron-right',14),'bbk-summary','Vorhanden')}
+          ${btn('bbkFilter',icon('shopping-basket',18)+count(items,'pending')+' geplant'+icon('chevron-right',14),'bbk-summary','Geplant')}
         </div>
         <p class="fine">Gezählt werden Artikelarten. Ein Artikel kann schon da sein und zusätzlich auf der Liste stehen. Prüfe die Mengen für deinen Haushalt.</p>
         <label class="search">${icon('search', 20)}<input type="search" value="${esc(query)}" placeholder="Artikel oder Gruppe suchen" aria-label="Artikel oder Gruppe suchen" id="bbk-query"></label>
@@ -170,8 +170,9 @@ const bbk = (() => {
        ${submit(cart ? 'Auf die Einkaufsliste' : 'In den Vorrat eintragen', cart ? 'list-plus' : 'package-check')}`,
       'bbk', destination);
   }
+  const initial = () => ({ page:'bbk', chosen:new Set(), expanded:new Set(), horizon:10 });
   Object.assign(actions, {
-    bbk: () => go('bbk', { chosen: new Set(), expanded: new Set(), horizon: 10 }),
+    bbk: () => go('bbk', initial()),
     bbkDays: (id) => {
       view.horizon = Number(id);
       $('.bbk-water').outerHTML = waterCard();
@@ -216,5 +217,5 @@ const bbk = (() => {
     toast(ids.length + (destination === 'cart' ? ' Artikel auf die Einkaufsliste gesetzt' : ' Artikel eingelagert'));
   };
 
-  return { page, entry, item, amount, quantity, foodNote };
+  return { page, entry, item, amount, quantity, foodNote, initial };
 })();

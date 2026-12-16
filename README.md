@@ -20,7 +20,24 @@
 
 Wer in der Nähe hat eine geladene Powerbank? Wer kann der Nachbarin einen Kanister Wasser bringen? Wie kommt eine Nachricht an, wenn zwei Handys zu unterschiedlichen Zeiten am selben Ort sind?
 
-Mit **RESCUE27 2.5** planen mehrere Haushalte gemeinsam, was sie anschaffen und im Ernstfall mitbringen. Eine optionale Checkliste nach BBK-Empfehlungen und die neue Energielage ergänzen Vorrat, Barcodescanner, Geräteverleih, Nachrichten, Sprach- und Videoanrufe. Die 350 bebilderten Anleitungen für Wohnung, Haus und Wildnis liegen direkt auf dem Handy.
+Mit **RESCUE27 2.6** planen mehrere Haushalte gemeinsam, was sie anschaffen und im Ernstfall mitbringen. Eine optionale Checkliste nach BBK-Empfehlungen und die neue Energielage ergänzen Vorrat, Barcodescanner, Geräteverleih, Nachrichten, Sprach- und Videoanrufe. Die 350 bebilderten Anleitungen für Wohnung, Haus und Wildnis liegen direkt auf dem Handy.
+
+## Direkt zur passenden Ansicht
+
+[![Vorratsansicht mit Schnellzugriff und anklickbaren Reichweiten eines Testhaushalts](docs/bilder/RESCUE27-Webnavigation.png)](https://rescue.dorfspy.de/#pantry?tab=stock)
+
+Im Web öffnet **Schnellzugriff** mit **Strg + K** oder **⌘ + K** die Suche nach Funktionen. Tippe etwa „Prüftermine“ oder „Gasspeicher“ ein und bestätige mit der Eingabetaste. Die folgenden Links öffnen nach der Anmeldung den jeweiligen Bereich im eigenen Konto.
+
+| Was möchtest du wissen? | Hier geht es weiter |
+| --- | --- |
+| Wie lange reicht das Wasser? | [Trinkwasser im Regal](https://rescue.dorfspy.de/#pantry?tab=stock&filter=Wasser) · [Vier-Wochen-Plan](https://rescue.dorfspy.de/#pantry?tab=week) |
+| Was muss ich prüfen oder besorgen? | [Prüftermine](https://rescue.dorfspy.de/#pantry?tab=stock&filter=due) · [BBK-Checkliste](https://rescue.dorfspy.de/#pantry?tab=bbk) · [Einkaufsliste](https://rescue.dorfspy.de/#pantry?tab=cart) |
+| Was bringen die anderen mit? | [Haushalte](https://rescue.dorfspy.de/#family?section=overview) · [Ausstattung](https://rescue.dorfspy.de/#family?section=kit) · [Gemeinsame Einkäufe](https://rescue.dorfspy.de/#family?section=cart) |
+| Wer hat welches Gerät? | [Geräte suchen](https://rescue.dorfspy.de/#devices?scope=all) · [Laufende Ausleihen](https://rescue.dorfspy.de/#loans?filter=active) · [Freunde](https://rescue.dorfspy.de/#friends) |
+| Was steht im Team an? | [Meine Aufgaben](https://rescue.dorfspy.de/#team?status=mine) · [Überfällige Aufgaben](https://rescue.dorfspy.de/#team?status=late) |
+| Wie aktuell ist die Meldung? | [Stromausfälle](https://rescue.dorfspy.de/#energy?kind=power) · [Gasspeicher der EU](https://rescue.dorfspy.de/#energy?kind=storage&country=EU) · [Behördenmeldungen](https://rescue.dorfspy.de/#energy?kind=news) |
+
+In der **Android-App** führen die Mengen im Familienplan zu den Beiträgen der einzelnen Haushalte. Im Dorfmodus öffnet „Brauche Hilfe“ die Empfängerauswahl. Der Hinweis „An Freunde · kein Notruf“ steht direkt am Knopf. Im Offline-Handbuch führen thematisch passende Anleitungen zum nächsten Schritt.
 
 ## Mit Google anmelden
 
@@ -32,7 +49,7 @@ Auf der Startseite kannst du die APK ohne Anmeldung herunterladen. Im Browser w�
 
 Ein bestehendes Passwortkonto bleibt eigenständig. Um weiter auf dessen Vorrat zuzugreifen, melde dich mit Benutzername und Passwort an. Auch das Gastprofil bleibt getrennt. Für die erste Google-Anmeldung brauchst du Internet und auf Android die Google Play-Dienste. Bereits lokal gespeicherte Inhalte sind weiterhin offline verfügbar.
 
-**Testversion 2.5.0 für Android ab 8.0.** Die APK nutzt das bisherige Testzertifikat der Dorfspy-Variante. Für Updates muss die Signatur übereinstimmen. [Installation und Konten](docs/einstieg.md) · [Datenschutzhinweise](https://rescue.dorfspy.de/datenschutz.html)
+**Testversion 2.6.0 für Android ab 8.0.** Die APK nutzt das bisherige Testzertifikat der Dorfspy-Variante. Für Updates muss die Signatur übereinstimmen. [Installation und Konten](docs/einstieg.md) · [Datenschutzhinweise](https://rescue.dorfspy.de/datenschutz.html)
 
 ## Energielage
 
@@ -198,7 +215,7 @@ sequenceDiagram
 
 Alex und Carla bestätigen sich persönlich. Das Zwischenhandy kann eine verschlossene Kopie freiwillig weitertragen, ohne die beiden zu kennen. Es sieht keine Nachrichtentexte. Zeit und Größe der Übertragung können sichtbar bleiben. Die [Netzdokumentation](docs/netz.md) erläutert Speichergrenzen, Schlüssel und die optionale Internetbrücke.
 
-## Teststand 2.5 und Grenzen
+## Teststand 2.6 und Grenzen
 
 | Bereich | Geprüft und noch offen |
 | --- | --- |

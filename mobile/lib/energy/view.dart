@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../preparedness/pantry.dart';
 import 'data.dart';
 import 'feed.dart';
 
@@ -30,7 +31,8 @@ IconData _icon(EnergyKind kind) => switch (kind) {
 };
 
 class EnergyLink extends StatelessWidget {
-  const EnergyLink({super.key});
+  const EnergyLink({super.key, this.profile});
+  final String? profile;
   @override
   Widget build(BuildContext context) => Material(
     color: Colors.white,
@@ -42,7 +44,7 @@ class EnergyLink extends StatelessWidget {
       borderRadius: _radius,
       onTap: () => Navigator.push<void>(
         context,
-        MaterialPageRoute(builder: (_) => const EnergyPage()),
+        MaterialPageRoute(builder: (_) => EnergyPage(profile: profile)),
       ),
       child: const Padding(
         padding: EdgeInsets.fromLTRB(13, 10, 12, 10),
@@ -72,7 +74,8 @@ class EnergyLink extends StatelessWidget {
 }
 
 class EnergyPage extends StatefulWidget {
-  const EnergyPage({super.key, this.feed});
+  const EnergyPage({super.key, this.feed, this.profile});
+  final String? profile;
   final EnergyFeed? feed;
 
   @override
@@ -82,6 +85,15 @@ class EnergyPage extends StatefulWidget {
 class _EnergyPageState extends State<EnergyPage> {
   late final _feed = widget.feed ?? EnergyFeed.shared;
   final _query = TextEditingController();
+  final _scroll = ScrollController();
+  void _focusArea(String area) {
+    setState(() {
+      _query.text = area;
+      _filter = null;
+    });
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
+
   final _expanded = <String>{};
   EnergyKind? _filter;
   bool _top = false;
@@ -102,6 +114,7 @@ class _EnergyPageState extends State<EnergyPage> {
   @override
   void dispose() {
     if (_top) _feed.stop();
+    _scroll.dispose();
     _query.dispose();
     super.dispose();
   }
@@ -162,6 +175,7 @@ class _EnergyPageState extends State<EnergyPage> {
             child: RefreshIndicator(
               onRefresh: _feed.refresh,
               child: ListView(
+                controller: _scroll,
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 physics: const AlwaysScrollableScrollPhysics(),
@@ -173,6 +187,18 @@ class _EnergyPageState extends State<EnergyPage> {
                     'Fehlende Meldungen schließen einen Ausfall nicht aus. Die Quellen decken unterschiedliche Regionen und Zeiträume ab.',
                     style: _small,
                   ),
+                  if (widget.profile != null)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        icon: const Icon(Icons.checklist_rounded),
+                        label: const Text(
+                          'Vorsorge mit der BBK-Checkliste prüfen',
+                        ),
+                        onPressed: () =>
+                            showPantry(context, widget.profile!, page: 'bbk'),
+                      ),
+                    ),
                   if (report != null && report.sources.isNotEmpty) ...[
                     const SizedBox(height: 16),
                     TextField(
@@ -180,7 +206,7 @@ class _EnergyPageState extends State<EnergyPage> {
                       onChanged: (_) => setState(() {}),
                       textInputAction: TextInputAction.search,
                       decoration: InputDecoration(
-                        labelText: 'Land oder Ländercode',
+                        labelText: 'Land, Ländercode oder Meldung',
                         hintText: 'Deutschland, DE, EU …',
                         prefixIcon: const Icon(Icons.search),
                         suffixIcon: _query.text.isEmpty
@@ -225,6 +251,7 @@ class _EnergyPageState extends State<EnergyPage> {
                     for (final entry in rowsBySource.entries)
                       _SourceCard(
                         source: entry.key,
+                        focusArea: _focusArea,
                         rows: entry.value,
                         older: older,
                         expanded:
@@ -326,6 +353,7 @@ class _EnergyPageState extends State<EnergyPage> {
 class _SourceCard extends StatelessWidget {
   const _SourceCard({
     required this.source,
+    required this.focusArea,
     required this.rows,
     required this.older,
     required this.expanded,
@@ -333,6 +361,7 @@ class _SourceCard extends StatelessWidget {
     required this.toggle,
   });
   final EnergySource source;
+  final ValueChanged<String> focusArea;
   final List<EnergyRow> rows;
   final bool older, expanded, canToggle;
   final VoidCallback toggle;
@@ -383,7 +412,7 @@ class _SourceCard extends StatelessWidget {
             const Text('Keine Einträge übermittelt.', style: _small),
             _gap,
           ],
-          for (final row in expanded ? rows : rows.take(3)) _row(row),
+          for (final row in expanded ? rows : rows.take(3)) _row(context, row),
           if (canToggle && rows.length > 3)
             TextButton.icon(
               onPressed: toggle,
@@ -397,7 +426,82 @@ class _SourceCard extends StatelessWidget {
     );
   }
 
-  Widget _row(EnergyRow row) {
+  Future<void> _details(
+    BuildContext context,
+    EnergyRow row,
+    String? number,
+  ) async {
+    final area = row.code.isNotEmpty ? row.code : row.country;
+    final country = row.country.isNotEmpty ? row.country : area;
+    final target = row.url ?? source.url;
+    final choice = await showModalBottomSheet<bool>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (ctx) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(22, 0, 22, 22),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                [
+                  source.kind.title,
+                  country,
+                ].where((s) => s.isNotEmpty).join(' · '),
+                style: _bold,
+              ),
+              _gap,
+              Text(
+                number ?? (row.title.isEmpty ? source.name : row.title),
+                style: _bold.copyWith(fontSize: 22),
+              ),
+              if (number != null && row.title.isNotEmpty && row.title != number)
+                Text(row.title),
+              if (row.detail.isNotEmpty) ...[_gap, Text(row.detail)],
+              if (row.date != null)
+                Text('Datenstand · ${row.date}', style: _small),
+              if (older || source.stale)
+                const Text(
+                  'Letzter verfügbarer Stand. Angaben können veraltet sein.',
+                  style: TextStyle(color: _rust),
+                ),
+              const Divider(height: 28),
+              Text(source.name, style: _bold),
+              if (source.lastSuccess != null)
+                Text(
+                  'Quelle abgerufen · ${_time(source.lastSuccess!)}',
+                  style: _small,
+                ),
+              if (source.coverage.isNotEmpty)
+                Text(source.coverage, style: _small),
+              if (target != null)
+                _ExternalLink(
+                  target,
+                  row.url == null ? 'Quelle öffnen' : 'Zum Eintrag',
+                ),
+              if (area.isNotEmpty) ...[
+                _gap,
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.pop(ctx, true),
+                  icon: const Icon(Icons.filter_list),
+                  label: Text('Alle Energiedaten für $country'),
+                ),
+              ],
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Zurück zur Liste'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (choice == true && context.mounted) focusArea(area);
+  }
+
+  Widget _row(BuildContext context, EnergyRow row) {
     final count = row.count;
     final percent = row.percent;
     final String? number;
@@ -410,39 +514,64 @@ class _SourceCard extends StatelessWidget {
     } else {
       number = null;
     }
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 7),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Divider(color: _line, height: 18),
-          if (row.country.isNotEmpty || row.code.isNotEmpty)
-            Text(
-              [row.country, row.code].where((s) => s.isNotEmpty).join(' · '),
-              style: _bold,
-            ),
-          if (number != null) ...[
-            const SizedBox(height: 3),
-            Text(
-              number,
-              style: _bold.copyWith(
-                color: (count ?? 0) > 0 ? _rust : _ink,
-                fontSize: count == null && percent == null ? 14 : 18,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => _details(context, row, number),
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 7),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Divider(color: _line, height: 18),
+              if (row.country.isNotEmpty || row.code.isNotEmpty)
+                Text(
+                  [
+                    row.country,
+                    row.code,
+                  ].where((s) => s.isNotEmpty).join(' · '),
+                  style: _bold,
+                ),
+              if (number != null) ...[
+                const SizedBox(height: 3),
+                Text(
+                  number,
+                  style: _bold.copyWith(
+                    color: (count ?? 0) > 0 ? _rust : _ink,
+                    fontSize: count == null && percent == null ? 14 : 18,
+                  ),
+                ),
+              ],
+              if (row.title.isNotEmpty &&
+                  row.title != number &&
+                  (source.id != 'grid' || count == null))
+                Text(
+                  row.title,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: _ink,
+                  ),
+                ),
+              if (row.detail.isNotEmpty)
+                Text(
+                  row.detail,
+                  style: _small,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              if (row.date != null)
+                Text('Datenstand · ${row.date}', style: _small),
+              const SizedBox(height: 6),
+              const Row(
+                children: [
+                  Expanded(child: Text('Details und Quelle', style: _bold)),
+                  Icon(Icons.chevron_right, color: _pine),
+                ],
               ),
-            ),
-          ],
-          if (row.title.isNotEmpty &&
-              row.title != number &&
-              (source.id != 'grid' || count == null))
-            Text(
-              row.title,
-              style: const TextStyle(fontWeight: FontWeight.w700, color: _ink),
-            ),
-          if (row.detail.isNotEmpty) Text(row.detail, style: _small),
-          if (row.date != null) Text('Datenstand · ${row.date}', style: _small),
-          if (row.url != null && row.url != source.url)
-            _ExternalLink(row.url!, 'Zum Eintrag'),
-        ],
+            ],
+          ),
+        ),
       ),
     );
   }

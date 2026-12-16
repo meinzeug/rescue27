@@ -1,8 +1,13 @@
 import { $, session, actions, rpc, mutate, esc, button, tool, avatar, input, field,
   select, textarea, note, pill, row, tile, heading, panel, empty, date, view,
-  sheet, confirmAction, saved, close, guard, ApiError } from './ui.js';
+  linkRow, rememberView, sheet, confirmAction, saved, close, guard, ApiError } from './ui.js';
 
-let team, invites, friends, timer;
+let team, invites, friends, timer, statusFilter='all';
+const filters = {all:'Alle',open:'Offen',mine:'Meine',late:'Überfällig',done:'Erledigt'};
+const late = t => t.status!=='Erledigt' && t.due && t.due<Date.now();
+const matches = (t,key) => ({
+  all:true,open:t.status!=='Erledigt',mine:t.uid===session.user.uid,late:late(t),done:t.status==='Erledigt',
+})[key];
 const roles = ['Koordination','Lage'];
 const states = ['Offen','In Arbeit','Erledigt'];
 const member = uid => team.members.find(person=>person.uid===uid);
@@ -39,7 +44,8 @@ async function loadTeam(review=false) {
     throw error;
   }
 }
-export async function teamPage() {
+export async function teamPage(options) {
+  if (options) statusFilter=Object.hasOwn(filters,options.status) ? options.status : 'all';
   clearTeam();
   await loadTeam();
   if (session.page === 'team') timer = setInterval(()=>{
@@ -66,41 +72,78 @@ function render() {
     (team?note('Du kannst nur einem Team angehören.'):'')) : '';
   if (!team) return view(heading('Lagezentrum',scope) + offers +
     panel('Dein privates Team',empty('Gemeinsam organisieren','Eine Leitung kann dich über eure Freundschaft einladen. Du kannst auch selbst ein Team gründen.','users-round',
-      button('newTeam','Team gründen','plus','primary'))) +
+      '<div class="actions">'+button('newTeam','Team gründen','plus','primary')+button('navigate','Freunde','users-round','','friends')+'</div>')) +
     panel('Rollen im Überblick',row(tile('shield-check'),'Leitung','Verwaltet die Mitglieder, verteilt Aufgaben und kann das Team auflösen.')+
       row(tile('list-checks'),'Koordination','Erstellt Aufgaben, benennt Zuständige und setzt Fristen.')+
       row(tile('notebook-pen'),'Lage','Aktualisiert den Stand eigener Aufgaben. Alle Mitglieder können im Journal berichten.')));
   const available = friends.filter(p=>!member(p.uid || p.id) && !team.pending.some(e=>e.uid===(p.uid || p.id)));
   const plan = canPlan();
-  const people = team.members.map(p=>row(avatar(p.name),p.name+(p.uid===session.user.uid?' · Du':''),p.role,
+  const people = team.members.map(p=>linkRow('teamPerson',p.uid,avatar(p.name),p.name+(p.uid===session.user.uid?' · Du':''),p.role+' · '+team.tasks.filter(t=>t.uid===p.uid && t.status!=='Erledigt').length+' offen','',
     leader() && p.uid!==session.user.uid ? tool('memberRole','Rolle von '+p.name+' bearbeiten','settings-2',p.uid) : '')).join('');
   const pending = leader() ? team.pending.map(p=>row(avatar(p.name),p.name,p.role+' · eingeladen',
     button('revokeOffer','Zurückziehen','','link',p.uid))).join('') : '';
+  const toolbar = '<div class="view-filters" role="group" aria-label="Aufgaben filtern">'+
+    Object.entries(filters).map(([id,label])=>`<button class="btn" type="button" aria-pressed="${id===statusFilter}" data-action="taskFilter" data-id="${id}">${label} · ${team.tasks.filter(t=>matches(t,id)).length}</button>`).join('')+'</div>';
   const tasks = states.map(status=>{
-    const group = team.tasks.filter(t=>t.status===status);
+    const group = team.tasks.filter(t=>t.status===status && matches(t,statusFilter));
     if (!group.length) return '';
     return `<h3 class="group">${esc(status)} · ${group.length}</h3>` + group.map(t=>{
-      const overdue = t.due && t.due < Date.now() && status!=='Erledigt';
+      const overdue = late(t);
       const link = plan || t.uid===session.user.uid ? tool('editTeamTask',plan?'Aufgabe bearbeiten':'Status ändern','pencil',t.id) : '';
-      return row(tile(status==='Erledigt'?'circle-check':status==='In Arbeit'?'clock':'circle-dashed',overdue?'orange':''),t.title,
-        member(t.uid)?.name || 'Noch nicht zugewiesen',link,
+      return linkRow('taskDetails',t.id,tile(status==='Erledigt'?'circle-check':status==='In Arbeit'?'clock':'circle-dashed',overdue?'orange':''),t.title,
+        member(t.uid)?.name || 'Noch nicht zugewiesen',
         (t.due ? pill((overdue?'Überfällig · ':'Bis ')+date(t.due),overdue?'warn':'neutral') : '') +
-        (t.note ? '<p class="preserve">'+esc(t.note)+'</p>' : ''));
+        (t.note ? '<span class="row-caption">'+esc(t.note)+'</span>' : ''),link);
     }).join('');
   }).join('');
-  const journal = [...team.notes].sort((a,b)=>b.at-a.at).map(n=>row(avatar(n.name),n.name,date(n.at),'','<p class="preserve">'+esc(n.text)+'</p>')).join('');
+  const journal = team.notes.map((n,i)=>({n,i})).sort((a,b)=>b.n.at-a.n.at)
+    .map(({n,i})=>linkRow('journalEntry',i,avatar(n.name),n.name,date(n.at),'<span class="row-caption">'+esc(n.text)+'</span>')).join('');
+  const missing=team.tasks.length ? empty('Keine Treffer','In diesem Filter gibt es keine Aufgaben.','list-filter',button('taskFilter','Alle Aufgaben','rotate-ccw','','all')) :
+    empty('Keine Aufgaben','Leitung und Koordination können Aufgaben verteilen.','clipboard-list');
   view(heading('Lagezentrum',scope) +
-    `<div class="team-title"><div><span class="overline">Privates Team</span><h2>${esc(team.name)}</h2></div>${pill('Deine Rolle · '+team.role)}</div>
-    <div class="columns"><div>${panel('Aufgaben',tasks || empty('Keine Aufgaben','Leitung und Koordination können Aufgaben verteilen.','clipboard-list'),
+    `<div class="team-title"><div><span class="overline">Privates Team</span><h2>${esc(team.name)}</h2></div>${button('teamPerson','Deine Rolle · '+team.role,'chevron-right','',session.user.uid)}</div>
+    <div class="columns"><div>${panel('Aufgaben',toolbar + (tasks || missing),
       plan ? button('newTeamTask','Aufgabe','plus','primary') : '')}
       ${panel('Schichtjournal',journal || empty('Noch keine Einträge','Halte bei der Übergabe fest, was erledigt ist und was offen bleibt.','notebook-pen'),
         button('teamNote','Eintrag','plus'))}
     </div><div>${panel('Mitglieder',people + pending +
-      (leader() && !available.length ? note('Für weitere Einladungen brauchst du direkte Freunde, die noch nicht im Team oder eingeladen sind.') : '') +
+      (leader() && !available.length ? note('Für weitere Einladungen brauchst du direkte Freunde, die noch nicht im Team oder eingeladen sind.')+button('navigate','Zum Freundeskreis','users-round','link','friends') : '') +
       '<div class="more">'+button('leaveTeam',leader()?'Team auflösen':'Team verlassen','','link destructive')+'</div>',
       leader() && available.length ? button('offerTeam','Einladen','plus') : pill(team.members.length))}
       ${offers}</div></div>`);
 }
+actions.taskFilter = status => {
+  if (!Object.hasOwn(filters,status)) return;
+  statusFilter=status;
+  rememberView({status});
+  render();
+  $('.view-filters [aria-pressed=true]').focus({preventScroll:true});
+};
+actions.teamPerson = uid => {
+  const who=member(uid);
+  if (!who) return;
+  const assigned=team.tasks.filter(t=>t.uid===uid);
+  sheet(who.name, pill(who.role)+
+    '<h3 class="group">Zugewiesene Aufgaben · '+assigned.length+'</h3>'+
+    (assigned.map(t=>linkRow('taskDetails',t.id,tile('clipboard-list'),t.title,
+      t.status+(t.due?' · '+date(t.due):''),late(t)?pill('Überfällig','warn'):'')).join('') || '<p>Keine Aufgaben zugewiesen.</p>')+
+    (leader() && uid!==session.user.uid ? button('memberRole','Rolle verwalten','settings-2','',uid) : ''));
+};
+actions.taskDetails = id => {
+  const t=team.tasks.find(task=>task.id===id);
+  if (!t) return;
+  const who=member(t.uid);
+  sheet(t.title, pill(t.status)+(t.due ? ' '+pill((late(t)?'Überfällig · ':'Bis ')+date(t.due),late(t)?'warn':'neutral') : '')+
+    (t.note ? '<p class="preserve">'+esc(t.note)+'</p>' : '')+
+    (who ? linkRow('teamPerson',who.uid,avatar(who.name),who.name,who.role) : note('Noch nicht zugewiesen'))+
+    (canPlan() || t.uid===session.user.uid ? button('editTeamTask',canPlan()?'Aufgabe bearbeiten':'Status ändern','pencil','primary',id) : ''));
+};
+actions.journalEntry = index => {
+  const n=team.notes[index];
+  if (!n) return;
+  sheet('Schichtjournal',row(avatar(n.name),n.name,date(n.at))+'<p class="preserve">'+esc(n.text)+'</p>'+
+    button('teamNote','Neuer Eintrag','plus'));
+};
 actions.newTeam = () => sheet('Privates Team gründen',field('Teamname',input('name','','maxlength="60" required pattern=".*\\S.*"'))+
   note('Du übernimmst die Leitung. Andere Mitglieder sehen deinen Anzeigenamen. Eine Einladung gilt 48 Stunden.'),
   data=>update('teamCreate',data,'Team gegründet.'),'Team gründen');
@@ -137,7 +180,10 @@ actions.teamNote = () => sheet('Schichtübergabe',field('Eintrag ins Teamjournal
   data=>update('teamNote',data,'Eintrag geteilt.'),'Im Team teilen');
 const local = ms => ms ? new Date(ms-new Date(ms).getTimezoneOffset()*60000).toISOString().slice(0,16) : '';
 actions.newTeamTask = () => editTask();
-actions.editTeamTask = id => editTask(team.tasks.find(t=>t.id===id));
+actions.editTeamTask = id => {
+  const task=team.tasks.find(t=>t.id===id);
+  if (task && (canPlan() || task.uid===session.user.uid)) editTask(task);
+};
 function editTask(task) {
   const status=field('Status',select('status',states,task?.status));
   const ref = task ? {id:task.id,version:task.version} : {};

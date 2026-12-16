@@ -11,6 +11,7 @@ import 'package:printing/printing.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 import 'core.dart';
+import 'contact.dart';
 import 'controller.dart';
 import 'labels.dart';
 import '../preparedness/handbook.dart';
@@ -31,6 +32,7 @@ class LendingHome extends StatefulWidget {
     required this.userId,
     required this.name,
     required this.demo,
+    this.active = true,
     required this.openVillage,
     required this.openProfile,
     required this.callBackend,
@@ -39,7 +41,7 @@ class LendingHome extends StatefulWidget {
     this.controller,
   });
   final String userId, name;
-  final bool demo;
+  final bool demo, active;
   final VoidCallback openVillage, openProfile;
   final LoanGateway callBackend;
   final ValueChanged<List<String>> onInventory;
@@ -62,6 +64,16 @@ class _LendingHomeState extends State<LendingHome> with WidgetsBindingObserver {
   final _text = TextEditingController();
   Timer? _timer, _typing;
   int tab = 0;
+  String loanFilter = 'Alle';
+  void _select(int selected, [String label = 'Alle']) {
+    FocusScope.of(context).unfocus();
+    setState(() {
+      tab = selected;
+      loanFilter = label;
+    });
+    if (selected != 0 && !c.demo) unawaited(c.refresh());
+  }
+
   bool foreground = true;
   String? _lastDemo;
   List<String>? _lastItems;
@@ -207,6 +219,7 @@ class _LendingHomeState extends State<LendingHome> with WidgetsBindingObserver {
       ScaffoldMessenger.of(context).hideCurrentSnackBar();
       await _protect(context, () => c.changePerson(selected));
       if (mounted) {
+        loanFilter = 'Alle';
         setState(
           () => tab = c.requests.any((v) => v['ownerId'] == c.uid) ? 1 : 0,
         );
@@ -228,7 +241,14 @@ class _LendingHomeState extends State<LendingHome> with WidgetsBindingObserver {
       padding: const EdgeInsets.fromLTRB(19, 12, 10, 8),
       child: Row(
         children: [
-          const CustomPaint(size: Size.square(37), painter: _Mark()),
+          if (tab == 0)
+            const CustomPaint(size: Size.square(37), painter: _Mark())
+          else
+            IconButton(
+              tooltip: 'Zur Startseite',
+              icon: const Icon(Icons.arrow_back),
+              onPressed: () => _select(0),
+            ),
           const SizedBox(width: 9),
           if (!largeText)
             const Text(
@@ -434,6 +454,83 @@ class _LendingHomeState extends State<LendingHome> with WidgetsBindingObserver {
     );
   }
 
+  Map<String, int> get _loanCounts => {
+    'Anfragen': c.requests.length,
+    'Geliehen': c.loans.where((d) => d['ownerId'] != c.uid).length,
+    'Verliehen': c.loans.where((d) => d['ownerId'] == c.uid).length,
+  };
+
+  Widget _shortcuts() => Padding(
+    padding: const EdgeInsets.only(top: 10),
+    child: Material(
+      color: _forest,
+      clipBehavior: Clip.antiAlias,
+      borderRadius: BorderRadius.circular(17),
+      child: LayoutBuilder(
+        builder: (_, b) {
+          final stacked =
+              MediaQuery.textScalerOf(context).scale(13) > b.maxWidth / 19;
+          final links = [
+            for (final entry in _loanCounts.entries)
+              InkWell(
+                onTap: () => _select(1, entry.key),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 10,
+                  ),
+                  child: Flex(
+                    direction: stacked ? Axis.horizontal : Axis.vertical,
+                    crossAxisAlignment: stacked
+                        ? CrossAxisAlignment.center
+                        : CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '${entry.value}',
+                            style: const TextStyle(
+                              fontSize: 20,
+                              color: Colors.white,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          const Icon(
+                            Icons.chevron_right,
+                            color: Color(0xffabd5be),
+                            size: 17,
+                          ),
+                        ],
+                      ),
+                      if (stacked) const SizedBox(width: 8),
+                      Text(
+                        entry.key,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ];
+          return stacked
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: links,
+                )
+              : Row(
+                  children: [for (final link in links) Expanded(child: link)],
+                );
+        },
+      ),
+    ),
+  );
+
   Widget _loansPage() {
     final borrowed = c.loans.where((d) => d['ownerId'] != c.uid);
     final lent = c.loans.where((d) => d['ownerId'] == c.uid);
@@ -442,7 +539,32 @@ class _LendingHomeState extends State<LendingHome> with WidgetsBindingObserver {
       children: [
         const Text('Ausleihen', style: _large),
         _gap,
-        if (c.requests.isEmpty && c.loans.isEmpty && c.waiting == 0) ...[
+        Wrap(
+          spacing: 7,
+          children: [
+            for (final label in ['Alle', ..._loanCounts.keys])
+              ChoiceChip(
+                label: Text(
+                  label == 'Alle' ? label : '$label · ${_loanCounts[label]}',
+                ),
+                selected: loanFilter == label,
+                onSelected: (_) => setState(() => loanFilter = label),
+              ),
+          ],
+        ),
+        if (loanFilter != 'Alle' && _loanCounts[loanFilter] == 0)
+          _empty(
+            Icons.task_alt,
+            'Hier ist gerade nichts offen',
+            'Wähle einen anderen Bereich oder zeige alle Ausleihen.',
+            buttons: [
+              TextButton(
+                onPressed: () => setState(() => loanFilter = 'Alle'),
+                child: const Text('Alle Ausleihen'),
+              ),
+            ],
+          )
+        else if (c.requests.isEmpty && c.loans.isEmpty && c.waiting == 0) ...[
           _gap,
           _empty(
             Icons.swap_horiz_rounded,
@@ -456,26 +578,33 @@ class _LendingHomeState extends State<LendingHome> with WidgetsBindingObserver {
             ],
           ),
         ] else ...[
-          _section('Offene Anfragen · ${c.requests.length}'),
-          for (final r in c.requests) _RequestCard(r, c),
-          _section('Geliehen · ${borrowed.length}'),
-          for (final d in borrowed) _DeviceRow(d, c, () => _open(d['id'])),
-          _section('Verliehen · ${lent.length}'),
-          for (final d in lent)
-            _DeviceRow(
-              d,
-              c,
-              () => _open(d['id']),
-              action: rows(d['conflict']).isNotEmpty
-                  ? _conflict(context, c, d)
-                  : FilledButton.tonalIcon(
-                      onPressed: c.busy || c.pending(d['id'])
-                          ? null
-                          : () => _act(context, c, 'return', d),
-                      icon: const Icon(Icons.check),
-                      label: const Text('Wieder da'),
-                    ),
-            ),
+          if (loanFilter == 'Alle' || loanFilter == 'Anfragen') ...[
+            _section('Offene Anfragen · ${c.requests.length}'),
+            for (final r in c.requests)
+              _RequestCard(r, c, open: () => _open(r['deviceId'])),
+          ],
+          if (loanFilter == 'Alle' || loanFilter == 'Geliehen') ...[
+            _section('Geliehen · ${borrowed.length}'),
+            for (final d in borrowed) _DeviceRow(d, c, () => _open(d['id'])),
+          ],
+          if (loanFilter == 'Alle' || loanFilter == 'Verliehen') ...[
+            _section('Verliehen · ${lent.length}'),
+            for (final d in lent)
+              _DeviceRow(
+                d,
+                c,
+                () => _open(d['id']),
+                action: rows(d['conflict']).isNotEmpty
+                    ? _conflict(context, c, d)
+                    : FilledButton.tonalIcon(
+                        onPressed: c.busy || c.pending(d['id'])
+                            ? null
+                            : () => _act(context, c, 'return', d),
+                        icon: const Icon(Icons.check),
+                        label: const Text('Wieder da'),
+                      ),
+              ),
+          ],
         ],
       ],
     );
@@ -532,149 +661,161 @@ class _LendingHomeState extends State<LendingHome> with WidgetsBindingObserver {
                   (v['reported'] == true || rows(v['conflict']).isNotEmpty),
             )
             .length;
-    return Scaffold(
-      backgroundColor: _cream,
-      body: SafeArea(
-        bottom: false,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: Column(
-              children: [
-                _header(),
-                if (c.demo)
-                  Material(
-                    color: _softOrange,
-                    child: InkWell(
-                      onTap: _switch,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 19,
-                          vertical: 10,
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.swap_horiz_rounded,
-                              size: 20,
-                              color: _burnt,
-                            ),
-                            const SizedBox(width: 9),
-                            Expanded(
-                              child: Text(
-                                'Lokale Demo · ${c.displayName}',
+    return PopScope(
+      canPop: !widget.active || tab == 0 && _text.text.isEmpty,
+      onPopInvokedWithResult: (popped, _) {
+        if (popped || !widget.active) return;
+        if (tab != 0) {
+          _select(0);
+        } else if (_text.text.isNotEmpty) {
+          _typing?.cancel();
+          setState(_text.clear);
+          c.refresh(search: '');
+        }
+      },
+      child: Scaffold(
+        backgroundColor: _cream,
+        body: SafeArea(
+          bottom: false,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 720),
+              child: Column(
+                children: [
+                  _header(),
+                  if (c.demo)
+                    Material(
+                      color: _softOrange,
+                      child: InkWell(
+                        onTap: _switch,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 19,
+                            vertical: 10,
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.swap_horiz_rounded,
+                                size: 20,
+                                color: _burnt,
+                              ),
+                              const SizedBox(width: 9),
+                              Expanded(
+                                child: Text(
+                                  'Lokale Demo · ${c.displayName}',
+                                  style: _small.copyWith(
+                                    color: _burnt,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                'Wechseln',
                                 style: _small.copyWith(
                                   color: _burnt,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
-                            ),
-                            Text(
-                              'Wechseln',
-                              style: _small.copyWith(
+                              const Icon(
+                                Icons.expand_more,
+                                size: 17,
                                 color: _burnt,
-                                fontWeight: FontWeight.w700,
                               ),
-                            ),
-                            const Icon(
-                              Icons.expand_more,
-                              size: 17,
-                              color: _burnt,
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                if (c.busy && !c.ready)
-                  const LinearProgressIndicator(minHeight: 2),
-                Expanded(
-                  child: RefreshIndicator(
-                    onRefresh: () => c.ready ? c.refresh() : c.start(),
-                    child: ListView(
-                      key: PageStorageKey('lending/${c.uid}/$tab'),
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(19, 19, 19, 42),
-                      children: [
-                        if (tab == 0 && _text.text.isEmpty) ...[
-                          PreparednessLinks(widget.userId),
-                          const FamilyLink(),
-                          const SizedBox(height: 16),
-                        ],
-                        if (c.offline || c.problem != null || c.waiting > 0)
-                          _SyncNotice(c),
-                        for (final issue in c.issues)
-                          _Plate(
-                            color: _softOrange,
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  '${issue['name'] ?? 'Ausleihe'} · Abgleich offen',
-                                  style: _strong,
-                                ),
-                                Text(
-                                  '${issue['why']} Prüfe den tatsächlichen Stand${issue['peer'] == null ? '' : ' mit ${issue['peer']}'} und kläre die Übergabe.',
-                                  style: _body,
-                                ),
-                                TextButton(
-                                  onPressed: () => c.clearIssue(issue),
-                                  child: const Text('Geklärt'),
-                                ),
-                              ],
+                  if (c.busy && !c.ready)
+                    const LinearProgressIndicator(minHeight: 2),
+                  Expanded(
+                    child: RefreshIndicator(
+                      onRefresh: () => c.ready ? c.refresh() : c.start(),
+                      child: ListView(
+                        key: PageStorageKey(
+                          'lending/${c.uid}/$tab/$loanFilter',
+                        ),
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.fromLTRB(19, 19, 19, 42),
+                        children: [
+                          if (tab == 0 && _text.text.isEmpty) ...[
+                            PreparednessLinks(widget.userId),
+                            const FamilyLink(),
+                            if (c.ready) _shortcuts(),
+                            const SizedBox(height: 16),
+                          ],
+                          if (c.offline || c.problem != null || c.waiting > 0)
+                            _SyncNotice(c),
+                          for (final issue in c.issues)
+                            _Plate(
+                              color: _softOrange,
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '${issue['name'] ?? 'Ausleihe'} · Abgleich offen',
+                                    style: _strong,
+                                  ),
+                                  Text(
+                                    '${issue['why']} Prüfe den tatsächlichen Stand${issue['peer'] == null ? '' : ' mit ${issue['peer']}'} und kläre die Übergabe.',
+                                    style: _body,
+                                  ),
+                                  TextButton(
+                                    onPressed: () => c.clearIssue(issue),
+                                    child: const Text('Geklärt'),
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                        if (!c.ready && c.problem == null)
-                          const Center(child: CircularProgressIndicator())
-                        else if (c.ready)
-                          switch (tab) {
-                            0 => _searchPage(),
-                            1 => _loansPage(),
-                            2 => _myPage(),
-                            _ => _Friends(c, _scan, widget.openVillage),
-                          },
-                      ],
+                          if (!c.ready && c.problem == null)
+                            const Center(child: CircularProgressIndicator())
+                          else if (c.ready)
+                            switch (tab) {
+                              0 => _searchPage(),
+                              1 => _loansPage(),
+                              2 => _myPage(),
+                              _ => _Friends(c, _scan, widget.openVillage),
+                            },
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: tab,
-        onDestinationSelected: (selected) {
-          FocusScope.of(context).unfocus();
-          setState(() => tab = selected);
-          if (selected != 0 && !c.demo) c.refresh();
-        },
-        backgroundColor: Colors.white,
-        indicatorColor: _mist,
-        elevation: 0,
-        destinations: [
-          const NavigationDestination(
-            icon: Icon(Icons.search_rounded),
-            label: 'Suche',
-          ),
-          NavigationDestination(
-            icon: Badge.count(
-              count: incoming,
-              isLabelVisible: incoming > 0,
-              backgroundColor: _orange,
-              child: const Icon(Icons.swap_horiz_rounded),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: tab,
+          onDestinationSelected: _select,
+          backgroundColor: Colors.white,
+          indicatorColor: _mist,
+          elevation: 0,
+          destinations: [
+            const NavigationDestination(
+              icon: Icon(Icons.search_rounded),
+              label: 'Suche',
             ),
-            label: 'Ausleihen',
-          ),
-          const NavigationDestination(
-            icon: Icon(Icons.inventory_2_outlined),
-            label: 'Geräte',
-          ),
-          const NavigationDestination(
-            icon: Icon(Icons.people_alt_outlined),
-            label: 'Freunde',
-          ),
-        ],
+            NavigationDestination(
+              icon: Badge.count(
+                count: incoming,
+                isLabelVisible: incoming > 0,
+                backgroundColor: _orange,
+                child: const Icon(Icons.swap_horiz_rounded),
+              ),
+              label: 'Ausleihen',
+            ),
+            const NavigationDestination(
+              icon: Icon(Icons.inventory_2_outlined),
+              label: 'Geräte',
+            ),
+            const NavigationDestination(
+              icon: Icon(Icons.people_alt_outlined),
+              label: 'Freunde',
+            ),
+          ],
+        ),
       ),
     );
   }

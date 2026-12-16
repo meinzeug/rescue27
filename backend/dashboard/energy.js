@@ -1,4 +1,4 @@
-import { $, actions, session, esc, icon, button, pill, empty, date, view } from './ui.js';
+import { $, actions, session, esc, icon, button, pill, empty, date, view, sheet, rememberView, note } from './ui.js';
 
 const sections = {
   power: ['Stromausfälle','zap-off'],
@@ -62,7 +62,7 @@ function card(kind, code, label) {
 function overview() {
   return card('power','DE','DE') + card('storage','DE','DE') + card('storage','EU','EU');
 }
-function sourceRow(row,source) {
+function sourceRow(row,source,ref) {
   const name = country(row), code = text(row.code), title = text(row.title);
   const report = section === 'news' || section === 'gas' || source.id === 'mowas';
   const head = report ? title || name : name || title;
@@ -70,22 +70,22 @@ function sourceRow(row,source) {
   const measurement = stamped(row.date);
   let value = '';
   if (section === 'storage') {
-    value = hasLevel(row) ? `<div class="energy-level"><b>${esc(percent(row.percent))}</b>
-      <progress value="${Math.min(row.percent,100)}" max="100" aria-label="Füllstand ${esc(name)}"></progress></div>` :
+    value = hasLevel(row) ? `<span class="energy-level"><b>${esc(percent(row.percent))}</b>
+      <progress value="${Math.min(row.percent,100)}" max="100" aria-label="Füllstand ${esc(name)}"></progress></span>` :
       pill('Füllstand unbekannt','neutral');
   }
   if (section === 'power' && (!report || hasCount(row))) {
     value = hasCount(row) ? `<b class="energy-count">${esc(reading(row.count))}</b>` :
       pill('Anzahl unbekannt','neutral');
   }
-  const action = link(row.url,report ? 'Zur Meldung' : 'Details');
-  return `<article class="energy-row">
+  return `<button type="button" class="energy-row" data-action="readingDetails" data-id="${ref}">
     <span class="energy-code">${esc(code || '–')}</span>
-    <div><h3>${esc(head || 'Meldung')}</h3>
-      ${detail.map(t=>`<p>${esc(t)}</p>`).join('')}
-      ${measurement || action ? `<div class="energy-foot">${measurement ?
-        `<small>${section === 'storage' ? 'Messtag' : 'Stand'} ${esc(measurement)}</small>` : ''}${action}</div>` : ''}
-    </div>${value ? `<div class="energy-reading">${value}</div>` : ''}</article>`;
+    <span class="energy-body"><strong>${esc(head || 'Meldung')}</strong>
+      ${detail.map(t=>`<span class="energy-detail">${esc(t)}</span>`).join('')}
+      <span class="energy-foot">${measurement ?
+        `<small>${section === 'storage' ? 'Messtag' : 'Stand'} ${esc(measurement)}</small>` : ''}
+        <span class="energy-open">Details und Quelle ${icon('chevron-right',16)}</span></span>
+    </span>${value ? `<span class="energy-reading">${value}</span>` : ''}</button>`;
 }
 function sectionSources() {
   return (data?.sources || []).filter(s=>s.kind === section);
@@ -104,6 +104,34 @@ function options() {
   if (el.innerHTML !== html) el.innerHTML = html;
   el.value = filter;
 }
+actions.readingDetails = ref => {
+  const [s,r]=ref.split('-').map(Number);
+  const source=data?.sources[s];
+  const row=source?.rows[r];
+  if (!row || source.kind!==section) return;
+  const amount=section==='storage' ? (hasLevel(row)?percent(row.percent):'Füllstand unbekannt') :
+    section==='power' && hasCount(row) ? reading(row.count) : '';
+  const label=country(row);
+  const when=stamped(row.date);
+  const code=codeOf(row);
+  sheet([sections[section][0],label].filter(Boolean).join(' · '),
+    (amount?'<h2>'+esc(amount)+'</h2>':'')+
+    (row.title?'<h3>'+esc(row.title)+'</h3>':'')+(row.detail?'<p class="preserve">'+esc(row.detail)+'</p>':'')+
+    (when?'<p>Stand · '+esc(when)+'</p>':'')+
+    '<div class="section-head"><b>'+esc(source.name)+'</b>'+pill(sourceState(source),!source.lastSuccess || source.stale || outdated()?'warn':'')+'</div>'+
+    (source.lastSuccess?'<small>Quelle abgerufen · '+esc(formatTime(source.lastSuccess))+'</small>':'')+
+    (source.coverage?'<p>'+esc(source.coverage)+'</p>':'')+
+    (link(row.url,'Originalmeldung öffnen') || link(source.url,'Quelle öffnen'))+
+    note(notes[section])+
+    '<div class="actions">'+(code ? button('energyArea','Alle Einträge für '+label,'list-filter','',code) : '')+
+      button('preparedness','BBK-Checkliste','list-checks')+'</div>');
+};
+actions.energyArea = code => {
+  actions.close();
+  choose(section,code);
+  $('#energy-country').focus();
+};
+actions.preparedness = () => actions.navigate('pantry',{tab:'bbk'});
 function sourcePanel(source,rows) {
   const current = source.lastSuccess && !source.stale && !outdated();
   const clock = source.lastSuccess ? `Letzter erfolgreicher Abruf · ${formatTime(source.lastSuccess)}` : 'Noch kein erfolgreicher Abruf';
@@ -114,13 +142,14 @@ function sourcePanel(source,rows) {
       <small>${esc(clock)}</small></div>
       ${pill(sourceState(source),current ? '' : 'warn')}</div>
     <div class="energy-coverage"><p>${esc(source.coverage)}</p>${link(source.url,'Quelle öffnen')}</div>
-    ${rows.length ? rows.map(row=>sourceRow(row,source)).join('') : `<p class="energy-missing">${esc(noRows)}</p>`}
+    ${rows.length ? rows.map(({row,ref})=>sourceRow(row,source,ref)).join('') : `<p class="energy-missing">${esc(noRows)}</p>`}
   </section>`;
 }
 function drawSources() {
   const sources = sectionSources(), term = lower(query);
   const html = sources.map(s => {
-    const rows = s.rows.filter(r=>(!filter || filter===codeOf(r)) &&
+    const sourceIndex=data.sources.indexOf(s);
+    const rows = s.rows.map((row,i)=>({row,ref:sourceIndex+'-'+i})).filter(({row:r})=>(!filter || filter===codeOf(r)) &&
       lower([r.code,r.country,r.title,r.detail].join(' ')).includes(term));
     if (!rows.length && (term || filter)) return '';
     return sourcePanel(s,rows);
@@ -143,6 +172,7 @@ function choose(kind,code='') {
   if (!Object.hasOwn(sections,kind)) return;
   section=kind; filter=code; query='';
   drawSection();
+  rememberView({kind:section,country:filter});
 }
 actions.energyKind = kind=>choose(kind);
 actions.energyReset = ()=>{choose(section);$('#energy-query').focus();};
@@ -224,11 +254,16 @@ export function clearEnergy() {
   request=null; data=null; failed=false;
   section='power'; query=''; filter='';
 }
-export function energyPage() {
+export function energyPage(route) {
+  if (route) {
+    section=Object.hasOwn(sections,route.kind)?route.kind:'power';
+    filter=route.country || ''; query='';
+    if (data && $('#energy-page')) drawSection();
+  }
   if (!$('#energy-page')) {
     view(`<div id="energy-page">
       <header class="energy-title"><h1>Energielage</h1>
-        <p>Deutschland und Europa</p></header>
+        <div class="actions"><p>Deutschland und Europa</p>${button('preparedness','BBK-Checkliste','list-checks','link')}</div></header>
       <div id="energy-time" class="energy-time" role="status">${icon('clock',16)} Energiedaten werden geladen …</div>
       <div id="energy-alert" role="status"></div>
       <div id="energy-content" hidden>
@@ -247,7 +282,7 @@ export function energyPage() {
       </div>
     </div>`);
     $('#energy-query').addEventListener('input',e=>{query=e.target.value;drawSources();});
-    $('#energy-country').addEventListener('change',e=>{filter=e.target.value;drawSources();});
+    $('#energy-country').addEventListener('change',e=>{filter=e.target.value;rememberView({kind:section,country:filter});drawSources();});
     document.addEventListener('visibilitychange',resume);
   }
   resume();

@@ -171,9 +171,12 @@ class _Plan {
       : 'Ohne Vorräte';
 }
 
-Widget _panel(List<Widget> children, {Color color = Colors.white}) => Container(
+Widget _panel(
+  List<Widget> children, {
+  Color color = Colors.white,
+  VoidCallback? onTap,
+}) => Container(
   margin: const EdgeInsets.only(bottom: 12),
-  padding: const EdgeInsets.all(16),
   decoration: BoxDecoration(
     color: color,
     borderRadius: BorderRadius.circular(20),
@@ -181,9 +184,16 @@ Widget _panel(List<Widget> children, {Color color = Colors.white}) => Container(
   ),
   child: Material(
     type: MaterialType.transparency,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: children,
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
+        ),
+      ),
     ),
   ),
 );
@@ -669,7 +679,7 @@ class _FamilyPageState extends State<FamilyPage> {
           Icons.tune,
           busy ? null : () => _editPlan(p),
         ),
-      ]),
+      ], onTap: busy ? null : () => _editPlan(p)),
       if (p.unknown > 0)
         _note(
           'Bei ${_dative(p.unknown)} fehlt die Personenzahl. Wähle eine Schätzung unter „Auswahl & Szenarien“. Der Bedarf gilt bisher nur für bekannte Personen.',
@@ -743,6 +753,105 @@ class _FamilyPageState extends State<FamilyPage> {
       ? 'Stand fehlt'
       : 'Nicht geteilt';
 
+  Future<void> _breakdown(_Plan p, String category, {String? product}) async {
+    final water = category == 'Wasser';
+    final label = product == null
+        ? (water ? 'Trinkwasser' : 'Lebensmittel')
+        : familyProducts[product]!;
+    final unit = product == null
+        ? (water ? 'l' : 'kcal')
+        : familyUnits[product] ?? '';
+    String contribution(_House h) {
+      if (!p.sources.contains(h)) return p.role(h);
+      if (!h.has(category)) return _hidden(h, category);
+      final value = product == null
+          ? (water ? h.water : h.kcal)
+          : h.amount(product);
+      if (value == null) return _hidden(h, category);
+      final planned = product == null
+          ? (water ? h.amount('water', pending: true) * 1.5 : 0)
+          : h.amount(product, pending: true);
+      return '${_fmt(value)} $unit vorhanden${planned > 0 ? ' · ${_fmt(planned)} $unit geplant' : ''}';
+    }
+
+    final result = await _sheet<String>(
+      '$label nach Haushalt',
+      (ctx, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (product == null)
+            Text(
+              '${_people(p.people)} × ${_days(p.days)} × ${water ? '2 l' : '2.200 kcal'} = ${_fmt(water ? p.waterTarget : p.kcalTarget)} $unit',
+              style: _strong,
+            ),
+          if (p.unknown > 0)
+            const Text(
+              'Der Bedarf gilt nur für Personen mit bekannter Anzahl.',
+              style: _small,
+            ),
+          const SizedBox(height: 8),
+          const Text(
+            'Geplante Einkäufe zählen erst zum Vorrat, wenn sie im Regal liegen.',
+            style: _small,
+          ),
+          for (final h in p.houses) ...[
+            const Divider(height: 24),
+            Text(h.display, style: _strong),
+            Text(contribution(h)),
+            Text(
+              h.state,
+              style: _small.copyWith(
+                color: h.old && h.summary != null ? _rust : _muted,
+              ),
+            ),
+          ],
+          const SizedBox(height: 14),
+          _button(
+            'Haushalte ansehen',
+            Icons.home_outlined,
+            () => Navigator.pop(ctx, 'houses'),
+          ),
+          _button(
+            'Einkäufe abstimmen',
+            Icons.shopping_basket_outlined,
+            () => Navigator.pop(ctx, 'cart'),
+            primary: true,
+          ),
+          _button(
+            'Mein Vorrat',
+            Icons.inventory_2_outlined,
+            () => Navigator.pop(ctx, 'stock'),
+          ),
+          _button(
+            'Freigaben prüfen',
+            Icons.lock_outline,
+            () => Navigator.pop(ctx, 'share'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || !_same(p) || result == null) return;
+    if (result == 'stock') {
+      await _pantry('stock');
+      return;
+    }
+    final next = switch (result) {
+      'houses' => 1,
+      'cart' => 2,
+      _ => 3,
+    };
+    if (tab == next) return;
+    final previous = tab;
+    ModalRoute.of(context)?.addLocalHistoryEntry(
+      LocalHistoryEntry(
+        onRemove: () {
+          if (_same(p) && tab == next) setState(() => tab = previous);
+        },
+      ),
+    );
+    setState(() => tab = next);
+  }
+
   Widget _resource(
     _Plan p,
     String category,
@@ -760,103 +869,112 @@ class _FamilyPageState extends State<FamilyPage> {
     final complete = p.unknown == 0 && unknown == 0;
     final hidden = unknown > 0 && unknown == p.sources.length;
     final label = water ? 'Trinkwasser' : 'Lebensmittel';
-    return _panel([
-      Row(
-        children: [
-          FieldArt(water ? 'bottle' : 'food', size: 38),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(label, style: _strong.copyWith(color: color)),
-          ),
-        ],
-      ),
-      const SizedBox(height: 12),
-      Text(
-        hidden ? 'Stand offen' : '${_fmt(value)} $unit',
-        style: TextStyle(
-          fontSize: 30,
-          fontWeight: FontWeight.w800,
-          color: color,
-          letterSpacing: -.8,
-        ),
-      ),
-      if (target > 0) ...[
-        Text(
-          '${hidden ? 'Bedarf' : 'von'} ${_fmt(target)} $unit für ${_days(p.days)}',
-          style: TextStyle(color: sub),
-        ),
-        const SizedBox(height: 13),
-        if (!hidden)
-          LinearProgressIndicator(
-            value: (value / target).clamp(0, 1),
-            minHeight: 9,
-            color: water ? const Color(0xffffbd74) : _green,
-            backgroundColor: water ? Colors.white24 : _mint,
-            borderRadius: BorderRadius.circular(10),
-            semanticsLabel: label,
-          ),
-        const SizedBox(height: 10),
-        if (!hidden)
-          Text(
-            gap > 0
-                ? '${complete ? 'Es fehlen' : 'Rechnerische Lücke'} ${_fmt(gap)} $unit'
-                : complete
-                ? 'Ziel erreicht'
-                : 'Bekannter Bedarf gedeckt',
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              color: gap > 0 ? accent : color,
+    return _panel(
+      [
+        Row(
+          children: [
+            FieldArt(water ? 'bottle' : 'food', size: 38),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(label, style: _strong.copyWith(color: color)),
             ),
-          ),
-      ] else
-        Text('Bedarf offen', style: TextStyle(color: accent)),
-      if (unknown > 0)
-        Text(
-          'Von ${_dative(unknown)} fehlen Angaben. Nur bekannte Mengen sind eingerechnet.',
-          style: _small.copyWith(color: sub),
+            Icon(Icons.chevron_right, color: color),
+          ],
         ),
-      if (detail.isNotEmpty) ...[const SizedBox(height: 6), ...detail],
-    ], color: water ? _green : Colors.white);
+        const SizedBox(height: 12),
+        Text(
+          hidden ? 'Stand offen' : '${_fmt(value)} $unit',
+          style: TextStyle(
+            fontSize: 30,
+            fontWeight: FontWeight.w800,
+            color: color,
+            letterSpacing: -.8,
+          ),
+        ),
+        if (target > 0) ...[
+          Text(
+            '${hidden ? 'Bedarf' : 'von'} ${_fmt(target)} $unit für ${_days(p.days)}',
+            style: TextStyle(color: sub),
+          ),
+          const SizedBox(height: 13),
+          if (!hidden)
+            LinearProgressIndicator(
+              value: (value / target).clamp(0, 1),
+              minHeight: 9,
+              color: water ? const Color(0xffffbd74) : _green,
+              backgroundColor: water ? Colors.white24 : _mint,
+              borderRadius: BorderRadius.circular(10),
+              semanticsLabel: label,
+            ),
+          const SizedBox(height: 10),
+          if (!hidden)
+            Text(
+              gap > 0
+                  ? '${complete ? 'Es fehlen' : 'Rechnerische Lücke'} ${_fmt(gap)} $unit'
+                  : complete
+                  ? 'Ziel erreicht'
+                  : 'Bekannter Bedarf gedeckt',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: gap > 0 ? accent : color,
+              ),
+            ),
+        ] else
+          Text('Bedarf offen', style: TextStyle(color: accent)),
+        if (unknown > 0)
+          Text(
+            'Von ${_dative(unknown)} fehlen Angaben. Nur bekannte Mengen sind eingerechnet.',
+            style: _small.copyWith(color: sub),
+          ),
+        if (detail.isNotEmpty) ...[const SizedBox(height: 6), ...detail],
+      ],
+      color: water ? _green : Colors.white,
+      onTap: () => _breakdown(p, category),
+    );
   }
 
   Widget _equipment(_Plan p, String id) {
     final qty = p.total(id), target = p.target(id);
     final pending = p.total(id, pending: true);
     final missing = math.max<num>(0, target - qty);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 9),
-      child: Row(
-        children: [
-          Icon(
-            target > 0 && missing == 0
-                ? Icons.check_circle_outline
-                : Icons.circle_outlined,
-            color: missing > 0 ? _rust : _green,
-            size: 21,
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  familyProducts[id]!,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-                Text(
-                  '${_fmt(qty)}${target > 0 ? ' von $target' : ''} ${familyUnits[id] ?? ''}${missing > 0 ? ' · ${_fmt(missing)} fehlen' : ''}${pending > 0 ? ' · ${_fmt(pending)} geplant' : ''}',
-                  style: _small,
-                ),
-              ],
+    return InkWell(
+      onTap: () => _breakdown(p, familyCategories[id]!, product: id),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 9),
+        child: Row(
+          children: [
+            Icon(
+              target > 0 && missing == 0
+                  ? Icons.check_circle_outline
+                  : Icons.circle_outlined,
+              color: missing > 0 ? _rust : _green,
+              size: 21,
             ),
-          ),
-          if (missing > pending)
-            IconButton(
-              tooltip: '${familyProducts[id]} einplanen',
-              onPressed: busy ? null : () => _buy(id, missing - pending),
-              icon: const Icon(Icons.add_shopping_cart),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    familyProducts[id]!,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  Text(
+                    '${_fmt(qty)}${target > 0 ? ' von $target' : ''} ${familyUnits[id] ?? ''}${missing > 0 ? ' · ${_fmt(missing)} fehlen' : ''}${pending > 0 ? ' · ${_fmt(pending)} geplant' : ''}',
+                    style: _small,
+                  ),
+                ],
+              ),
             ),
-        ],
+            if (missing > pending)
+              IconButton(
+                tooltip: '${familyProducts[id]} einplanen',
+                onPressed: busy ? null : () => _buy(id, missing - pending),
+                icon: const Icon(Icons.add_shopping_cart),
+              ),
+            const Icon(Icons.chevron_right, color: _green),
+          ],
+        ),
       ),
     );
   }
@@ -1489,7 +1607,12 @@ class _FamilyPageState extends State<FamilyPage> {
               else
                 for (final id in familyProducts.keys)
                   if (familyCategories[id] == category && h.amount(id) > 0)
-                    Text(_pack(id, h.amount(id)), style: _small),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(_pack(id, h.amount(id)), style: _small),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => _breakdown(p, category, product: id),
+                    ),
               const SizedBox(height: 8),
             ],
             if (h.custom.isNotEmpty) ...[

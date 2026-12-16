@@ -328,6 +328,17 @@ void main() {
       }
       await tester.pumpAndSettle();
       expect(find.text('Übung Nachbarschaft'), findsOneWidget);
+      await tester.tap(find.text('In Arbeit').first);
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'In Arbeit'))
+            .selected,
+        isTrue,
+      );
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Übung Nachbarschaft'), findsOneWidget);
       await tester.tap(find.byIcon(Icons.checklist_rounded));
       await tester.pumpAndSettle();
       expect(find.text('Neue Aufgabe'), findsOneWidget);

@@ -11,7 +11,7 @@ files = set(filter(None,subprocess.check_output(
 files.update(['mobile/android/gradlew','mobile/android/gradlew.bat',
               'mobile/android/gradle/wrapper/gradle-wrapper.jar'])
 forbidden = re.compile(r'(^|/)(node_modules|\.firebase[^/]*|\.env[^/]*|\.gradle|\.dart_tool|__pycache__|\.git|build|dist|\.emulator-cache)(/|$)|\.(pem|jks|keystore|apk|aab|p12|p8|log|pyc|sqlite(?:-wal|-shm)?|db)$|/(google-services\.json|GoogleService-Info.plist|main_live.dart|firebase_options.dart|key.properties|local.properties)$',re.I)
-dest = root/'dist'/'RESCUE27-2.5.0-Quellcode.zip'
+dest = root/'dist'/'RESCUE27-2.6.0-Quellcode.zip'
 dest.parent.mkdir(exist_ok=True)
 with zipfile.ZipFile(dest,'w',zipfile.ZIP_DEFLATED,compresslevel=7) as bundle:
     for name in sorted(files):
@@ -26,5 +26,9 @@ with zipfile.ZipFile(dest,'w',zipfile.ZIP_DEFLATED,compresslevel=7) as bundle:
 with zipfile.ZipFile(dest) as bundle:
     assert not bundle.testzip()
     for name in ('README.md','mobile/lib/main.dart','mobile/lib/mesh/network.dart','mobile/lib/team/desk.dart','mobile/pubspec.lock','mobile/android/gradle/wrapper/gradle-wrapper.jar','backend/firebase.json','backend/functions/index.js','backend/test/team.test.js','backend/firestore.rules','mobile/lib/calls/service.dart','mobile/assets/pantry/index.html','mobile/assets/pantry/bbk-data.js','mobile/assets/pantry/bbk.js','mobile/assets/handbook/haus.json','mobile/assets/fieldart/tafel6.webp','backend/standalone/calls.js','backend/standalone/server.js','backend/standalone/google.js','backend/standalone/download.js','backend/dashboard/access.js','mobile/assets/google-signin.png','backend/dashboard/index.html','backend/standalone/energy.js','backend/standalone/energy-gas.js','backend/standalone/energy-sources.js','backend/dashboard/energy.js','backend/dashboard/bbk.js','mobile/lib/energy/feed.dart','backend/standalone/family.js','backend/standalone/products.js','mobile/lib/family/controller.dart','mobile/lib/preparedness/barcode.dart'):
+        assert 'rescue27/'+name in bundle.namelist()
+    for name in ('backend/dashboard/navigation.css', 'backend/dashboard/stock-links.css',
+                 'mobile/assets/pantry/routes.js', 'mobile/lib/lending/contact.dart',
+                 'tests/pantry_navigation.cjs', 'tests/dashboard_navigation.cjs'):
         assert 'rescue27/'+name in bundle.namelist()
     print(len(bundle.namelist()),'Dateien,',dest.stat().st_size,'Bytes, Integrität geprüft')

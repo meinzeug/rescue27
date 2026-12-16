@@ -1,6 +1,6 @@
 import { $, session, actions, rpc, esc, icon, button, tool, avatar, input, field,
   select, note, pill, row, tile, heading, panel, empty, date, fmt, view, sheet,
-  confirmAction, close, toast, guard, ApiError } from './ui.js';
+  confirmAction, close, toast, guard, rememberView, ApiError } from './ui.js';
 import {categories, days, canSee, reported, amount, localHousehold, planFor,
   customKey, customTotals, eligibleCustom} from './family-model.js';
 
@@ -10,7 +10,7 @@ const icons = {Wasser:'droplet', Essen:'utensils', Ausrüstung:'backpack', Hygie
 const modes = {bring:'Kommt mit Vorrat',empty:'Kommt ohne Vorrat',away:'Nicht dabei'};
 const peopleText = n=>fmt(n)+(n===1?' Person':' Personen');
 const times = t=>t ? date(t)+' Uhr' : 'Noch kein gespeicherter Stand';
-const count = (n,unit)=>fmt(n)+' '+unit;
+const count = (n,unit)=>Number(n).toLocaleString('de-DE',{maximumFractionDigits:3})+' '+unit;
 const targetOptions = Object.fromEntries(days.map(n=>[n,n+' Tage']));
 const textInput = (key,value='',length=40)=>input(key,value,'required maxlength="'+length+'" autocomplete="off" pattern=".*\\S.*"');
 const nameField = value=>field('Name deines Haushalts im Verbund',textInput('label',value));
@@ -65,7 +65,7 @@ function calculate() {
   plan=planFor(members,c.rows,c.days,products);
   custom=customTotals(members,plan.bringing,c.goals);
 }
-async function load(review=false) {
+async function load(review=false,options={}) {
   try {
     const [remote, privatePantry] = await Promise.all([rpc('familyGet'),rpc('pantryGet')]);
     if (review && JSON.stringify(groups)===JSON.stringify(remote.groups) && pantry?.version===privatePantry.version) {
@@ -75,7 +75,8 @@ async function load(review=false) {
     }
     const previous=activeId;
     if (review && $('#sheet').open) close();
-    use(remote,privatePantry);
+    use(remote,privatePantry,options.group || activeId);
+    if (['overview','kit','custom','cart'].includes(options.section)) section=options.section;
     render();
     if (review) toast(previous!==activeId?'Mitgliedschaft geändert.':'Aktuelle Familienfreigaben geladen.');
   } catch(e) {
@@ -83,9 +84,9 @@ async function load(review=false) {
     throw e;
   }
 }
-export async function familyPage() {
+export async function familyPage(options = {}) {
   clearInterval(timer);
-  await load();
+  await load(false,options);
   timer=setInterval(()=>{
     if (session.page==='family' && !document.hidden && !document.body.hasAttribute('aria-busy')) guard(()=>load(true));
   },45000);
@@ -120,7 +121,7 @@ function render() {
     view(intro+`<section class="family-intro"><div><span class="overline">Gemeinsam vorsorgen</span>
       <h2>Wer bringt was mit?</h2><p>Prüft, ob Wasser und Essen für alle reichen. Seht, wer noch eine Taschenlampe braucht und wer bereits Batterien eingeplant hat.</p></div>
       <div class="art"><img src="/pantry.webp" alt="" width="840" height="560"></div></section>`+
-      panel('So startet ihr',row(tile('house'),'Ein Haushalt pro Konto','Gebt jedem Haushalt im Verbund einen eigenen Namen. So zählt ihr niemanden doppelt.')+
+      panel('So startet ihr',button('familyStock','Meinen Vorrat prüfen','boxes','soft')+row(tile('house'),'Ein Haushalt pro Konto','Gebt jedem Haushalt im Verbund einen eigenen Namen. So zählt ihr niemanden doppelt.')+
         row(tile('shield-check'),'Einzeln freigeben','Beim Beitritt ist euer Bestand privat. Jeder entscheidet selbst, welche Kategorien und eigenen Artikel sichtbar werden.')+
         row(tile('users-round'),'Für verschiedene Treffen planen','Probiert aus, wer kommt und welcher Vorrat mitkommt. Die Auswahl bleibt in diesem Fenster.')));
     return;
@@ -131,17 +132,18 @@ function render() {
   const selectGroup = groups.length>1 ? `<label class="choose-group"><span>Verbund wechseln</span>${select('groupId',Object.fromEntries(groups.map(g=>[g.id,g.name])),group.id)}</label>` : '';
   view(intro+selectGroup+`
     <section class="family-banner"><div><span class="overline">${members.length===1?'Ein Haushalt':members.length+' Haushalte'}</span>
-    <h2>${esc(group.name)}</h2><p>${esc(who.label)} · ${consent?'Freigaben aktiv':'Vorräte privat'}</p></div>
+    <h2>${esc(group.name)}</h2><button class="stock-privacy" type="button" data-action="familyShare">${esc(who.label)} · ${consent?'Freigaben aktiv':'Vorräte privat'} ${icon('chevron-right',16)}</button></div>
     <div class="actions">${button('familyShare','Meine Freigabe','shield-check','family-accent')}
     ${isOwner()?button('familyInvite','Einladen','plus'):''}${tool('familyManage','Verbund verwalten','settings')}</div></section>
     <div class="family-meta"><span>Online geprüft am <time id="familyTime">${esc(times(lastRead))}</time></span>
        ${button('familyManage','Verbund verwalten','settings-2','link')}</div>
     <div id="familyStats"></div>
     <div class="tabs family-tabs">${Object.entries(tabs).map(([id,label])=>button('familyTab',label,'',section===id?'active':'',id)).join('')}</div>
-    <div id="familyContent"></div>`);
+    <div id="familyContent" tabindex="-1"></div>`);
+  $('.family-tabs .active')?.setAttribute('aria-current','page');
   const picker=$('[name=groupId]');
   if (picker) picker.addEventListener('change',()=>guard(()=>{
-    use({groups},pantry,picker.value); render();
+    use({groups},pantry,picker.value); rememberView({section},true); render();
   }));
   drawPlan();
 }
@@ -155,7 +157,7 @@ function drawPlan() {
   const known = plan.kit.filter(line=>line.gap!=null);
   const reached=known.length-missing.length;
   const noPlan=!plan.present.length || plan.unknown.length;
-  const lines = noPlan ? note(info,'circle-alert') : `
+  const lines = noPlan ? note(info,'circle-alert')+button('familyScenario','Personenzahl prüfen','users-round','link') : `
     <div class="family-metrics">${meter(plan.water,'Trinkwasser','droplet','l','blue')}${meter(plan.food,'Essen','utensils','kcal','orange')}
       <button type="button" class="family-stat" data-action="familyTab" data-id="kit">
       <span class="inline">${tile('backpack')}<b>Ausstattung</b></span>
@@ -185,12 +187,35 @@ function meter(line,title,glyph,unit,tone) {
   const value = line.total==null?'Unbekannt':count(line.total,unit);
   const status = line.gap==null?'Keine Mengen geteilt':line.gap>0?
     (line.incomplete?'Zu klären · ':'Es fehlen ')+count(line.gap,unit):'Ziel erreicht';
-  return `<div class="family-stat"><div class="inline">${tile(glyph,tone)}<b>${title}</b></div>
+  return `<button type="button" class="family-stat" data-action="familyBreakdown" data-id="${line.category}"><span class="inline">${tile(glyph,tone)}<b>${title}</b></span>
     <div><strong>${esc(value)}</strong> <small>von ${esc(count(line.target,unit))}</small></div>
     <progress aria-label="${title}" max="${line.target}" value="${Math.min(line.total || 0,line.target)}"></progress>
-    <span class="shortage ${line.gap || line.total==null?'lacking':''}">${esc(status)}</span></div>`;
+    <span class="shortage ${line.gap || line.total==null?'lacking':''}">${esc(status)} ${icon('chevron-right',16)}</span></button>`;
 }
-actions.familyTab = tab=>{section=tab; render();};
+actions.familyTab = tab=>{
+  if ($('#sheet').open) close();
+  section=tab;rememberView({section});render();
+  $('#familyContent').focus({preventScroll:true});
+  $('.family-tabs').scrollIntoView({block:'start'});
+};
+actions.familyBreakdown = category=>{
+  const water=category==='Wasser', line=water?plan.water:plan.food;
+  const unit=water?'l':'kcal', per=water?2:2200;
+  const rows=plan.present.map(m=>{
+    const contributes=plan.bringing.includes(m);
+    const value=!contributes?'Ohne Vorrat dabei':!reported(m,category)?unshared(m,category):count(water?m.summary.liters:m.summary.kcal,unit);
+    return `<button type="button" class="pick stock-pick" data-action="familyHouse" data-id="${esc(m.id)}" data-category="${esc(category)}">
+      ${avatar(m.label)}<span class="grow"><b>${esc(m.label)}${m.mine?' · Du':''}</b>
+      <small>${esc(value)}${contributes && fresh(m.summary)?' · Stand prüfen':''}</small></span>${icon('chevron-right',17)}</button>`;
+  }).join('');
+  sheet(water?'Gemeinsames Trinkwasser':'Gemeinsamer Essensvorrat',
+    `<div class="box"><h3>${esc(peopleText(plan.people))} × ${plan.days} Tage × ${count(per,unit)}</h3>
+      <p>Ziel · ${esc(count(line.target,unit))} · ${line.total==null?'Bestand unbekannt':esc(count(line.total,unit))+' bekannt'}</p></div>
+    <div>${rows}</div>
+    ${line.incomplete?note('Die Summe enthält nur sichtbare Mengen. Klärt fehlende Angaben direkt mit den Haushalten.','shield-check'):''}
+    ${line.gap>0?button('familyPurchase','Einkauf planen · '+count(line.gap,unit)+' offen','list-plus','primary',water?'water':'Essen'):''}
+    <div class="actions">${button('familyScenario','Teilnahme ändern','users-round')}${button('familyTab','Zusagen prüfen','shopping-basket','link','cart')}</div>`);
+};
 actions.familyOnly = () => {
   for (const m of members) current().rows.set(m.id,{mode:m.mine?'bring':'away'});
   drawPlan();
@@ -225,10 +250,14 @@ actions.familyScenario = () => {
 function personalPlan(m) {
   return planFor([m],new Map([[m.id,{mode:'bring'}]]),m.summary?.days || 14,products);
 }
-function fact(m,line,unit) {
-  if (line.total==null) return `<div><small>${esc(line.category)}</small><b>${esc(unshared(m,line.category))}</b></div>`;
-  return `<div><small>${esc(line.category)}</small><b>${esc(count(line.total,unit))}</b>
-    <small class="${line.gap?'lacking':''}">${line.gap?'Es fehlen '+esc(count(line.gap,unit)):'Ziel erreicht'}</small></div>`;
+function fact(m,line,unit,interactive=true) {
+  const unknown=line.total==null;
+  const val=unknown?unshared(m,line.category):count(line.total,unit);
+  const gap=unknown?'':line.gap==null?'Ziel unbekannt':line.gap?'Es fehlen '+count(line.gap,unit):'Ziel erreicht';
+  const content=`<small>${esc(line.category)} ${interactive?icon('chevron-right',14):''}</small><b>${esc(val)}</b>
+    ${gap?'<small class="'+(line.gap?'lacking':'')+'">'+esc(gap)+'</small>':''}`;
+  if (!interactive) return '<div>'+content+'</div>';
+  return `<button class="stock-figure" type="button" data-action="familyHouse" data-id="${esc(m.id)}" data-category="${line.category}">${content}</button>`;
 }
 function overview() {
   const households=members.map(m=>{
@@ -241,9 +270,9 @@ function overview() {
       <div class="inline">${avatar(m.label)}<div class="grow"><h3>${esc(m.label)}${m.mine?' · Du':''}</h3><small>${esc(sub)}</small></div>
         ${tool('familyHouse','Bestand von '+m.label+' ansehen','chevron-right',m.id)}</div>
       <div class="house-facts">${fact(m,report.water,'l')}${fact(m,report.food,'kcal')}</div>
-      <div class="house-foot">${pill(details,choice.mode==='away'?'neutral':choice.mode==='empty'?'warn':'')}
+      <div class="house-foot"><button type="button" data-action="familyScenario" class="stock-inline">${pill(details,choice.mode==='away'?'neutral':choice.mode==='empty'?'warn':'')}${icon('pencil',14)}</button>
         ${m.summary?'<small>'+esc(times(m.summary.updatedAt))+(fresh(m.summary)?' · Bitte prüfen':'')+'</small>':''}</div>
-      ${m.mine?'<small>Für andere sichtbar · '+esc(visible || 'Nur der Haushaltsname')+'</small>':''}
+      ${m.mine?button('familyShare','Sichtbar · '+(visible || 'Nur der Haushaltsname'),'shield-check','link stock-visibility'):''}
       <div class="actions">${button('familyHouse','Bestand ansehen','boxes','link',m.id)}
       ${m.mine?button('familyStock','Vorrat bearbeiten','pencil','link'):''}</div></article>`;
   }).join('');
@@ -258,47 +287,61 @@ function productLine(m,p) {
   const bought=amount(m,p,'pending');
   if (!qty && !bought) return '';
   return row(tile(icons[p.category]),p.name,[p.pack,bought?fmt(bought)+' geplant':''].filter(Boolean).join(' · '),
-    `<b>${esc(count(qty,p.unit))}</b>`);
+    button('familyProduct',count(qty,p.unit),'chevron-right','link',p.id));
 }
-actions.familyHouse = id=>{
+actions.familyProduct = id=>{
+  const p=M.products[id];
+  const parts=members.map(m=>{
+    const qty=amount(m,p), pending=amount(m,p,'pending');
+    const text=qty==null?unshared(m,p.category):count(qty,p.unit)+(pending?' · '+count(pending,p.unit)+' geplant':'');
+    return `<button type="button" class="stock-pick pick" data-action="familyHouse" data-id="${esc(m.id)}" data-category="${esc(p.category)}">
+      ${avatar(m.label)}<span class="grow"><b>${esc(m.label)}</b><small>${esc(text)} · ${esc(modes[current().rows.get(m.id).mode])}</small></span>${icon('chevron-right',17)}</button>`;
+  }).join('');
+  sheet(p.name,`<small>${esc(p.pack)}</small><div>${parts}</div>${p.hint?note(p.hint):''}
+    ${button('familyPurchase','Auf meine Einkaufsliste','list-plus','primary',p.id)}
+    ${button('familyStock','Eigenen Bestand ansehen','boxes','link',p.category)}`);
+};
+actions.familyHouse = (id,control)=>{
+  const focus=control?.dataset.category;
   const m=byId(id), stats=personalPlan(m);
   const sections=categories.map(category=>{
     if (!reported(m,category)) return `<p>${esc(category)} · ${esc(unshared(m,category))}</p>`;
     const list=products.filter(p=>p.category===category).map(p=>productLine(m,p)).join('');
     const gaps=stats.kit.filter(line=>line.category===category && line.gap>0).map(line=>fmt(line.gap)+' × '+line.p.name);
-    return `<details class="family-help" open><summary>${esc(category)}</summary>${list||'<p>Keine Katalogartikel eingetragen.</p>'}
+    return `<details class="family-help" ${focus===category?'open':''}><summary>${esc(category)} · ${list?'Bestand und Zusagen':'Keine Katalogartikel'}</summary>${list||'<p>Keine Katalogartikel eingetragen.</p>'}
       ${gaps.length ? note('Es fehlen '+gaps.join(', ')) : ''}</details>`;
   }).join('');
   sheet(m.label+(m.mine?' · Du':''),`
     ${m.summary?`<p>${esc(peopleText(m.summary.people))} · Ziel ${m.summary.days} Tage<br>Zuletzt gespeichert am ${esc(times(m.summary.updatedAt))}</p>`:''}
-    <div class="house-facts">${fact(m,stats.water,'l')}${fact(m,stats.food,'kcal')}</div>
+    <div class="house-facts">${fact(m,stats.water,'l',false)}${fact(m,stats.food,'kcal',false)}</div>
     ${sections}
     ${m.summary?.custom?.length?'<div><h3>Eigene Artikel</h3>'+m.summary.custom.map(item=>row(tile('package'),item.name,'','<b>'+esc(count(item.qty,item.unit))+'</b>')).join('')+'</div>':''}
     ${note('Geplante Mengen sind Einkaufszusagen. Sie können sich noch ändern und zählen nicht als Bestand.')}
-    ${m.mine?button('familyShare','Freigabe ändern','shield-check'):''}
+    ${m.mine?button('familyStock','Eigenen Vorrat öffnen','boxes','soft',focus||'')+button('familyShare','Freigabe ändern','shield-check'):''}
+    ${button('familyTab','Einkaufszusagen ansehen','shopping-basket','link','cart')}
     ${isOwner() && !m.mine?button('familyRemove','Haushalt entfernen','','link destructive',m.id):''}`);
 };
 function equipment() {
   const details=plan.kit.map(line=>{
     const {p}=line;
-    const sources=plan.bringing.filter(m=>amount(m,p)>0).map(m=>m.label+' × '+fmt(amount(m,p)));
+    const sources=plan.bringing.filter(m=>amount(m,p)>0).map(m=>button('familyHouse',m.label+' × '+fmt(amount(m,p)),'','link',m.id));
     const desc=line.total==null?'Keine Mengen bekannt':line.target==null?count(line.total,p.unit)+' bekannt':
       fmt(line.total)+' von '+count(line.target,p.unit);
     const gap=line.gap>0?pill((line.incomplete?'Zu klären · ':'Fehlen · ')+fmt(line.gap),'warn'):line.gap===0?pill('Erreicht'):'';
-    return row(tile(icons[p.category]),p.name,desc,gap+(line.gap>0?tool('familyPurchase','Einkauf planen · '+p.name,'list-plus',p.id):''),
-      sources.length?'<small>'+esc(sources.join(' · '))+'</small>':'');
+    return row(tile(icons[p.category]),p.name,'',gap+(line.gap>0?tool('familyPurchase','Einkauf planen · '+p.name,'list-plus',p.id):''),
+      button('familyProduct',desc,'chevron-right','link',p.id)+(sources.length?'<div class="stock-sources">'+sources.join('')+'</div>':''));
   }).join('');
   return panel('Ausrüstung und Hygiene',`<p>Was die ausgewählten Haushalte mit Vorrat beisteuern können. Prüft Batterietypen und Geräte vor Ort.</p>`+details,
     button('familyPurchase','Einkauf planen','plus'));
 }
 function personal() {
   const items = custom.map((item,i)=>{
-    const goal=item.goal?fmt(item.total)+' von '+count(item.goal,item.unit):count(item.total,item.unit)+' dabei';
-    const sources=item.sources.map(s=>s.member.label+' · '+count(s.qty,item.unit)+(s.included?'':' (nicht dabei)')).join(' · ');
+    const goal=item.goal?count(item.total,item.unit)+' von '+count(item.goal,item.unit):count(item.total,item.unit)+' dabei';
+    const sources=item.sources.map(s=>button('familyHouse',s.member.label+' · '+count(s.qty,item.unit)+(s.included?'':' (nicht dabei)'),'chevron-right','link',s.member.id)).join('');
     const gap=item.gap>0?pill('Fehlen · '+count(item.gap,item.unit),'warn'):item.gap===0?pill('Erreicht'):'';
-    return row(tile('package'),item.name,goal,gap+tool('familyTarget','Ziel ändern · '+item.name,'goal',i)+
+    return row(tile('package'),item.name,'',gap+tool('familyTarget','Ziel ändern · '+item.name,'goal',i)+
       tool('familyCustomPurchase','Auf meine Einkaufsliste · '+item.name,'list-plus',i),
-      sources?'<small>'+esc(sources)+'</small>':'');
+      button('familyTarget',goal,'goal','link',i)+(sources?'<div class="stock-sources">'+sources+'</div>':''));
   }).join('');
   return panel('Eigene Artikel',`<p>Mengen mit gleichem Namen und gleicher Einheit werden addiert. Das Ziel gilt für eure aktuelle Gruppe und bleibt in dieser Ansicht.</p>`+
     (items||empty('Noch keine eigenen Artikel','Lege einen Vorrat an oder plane zunächst ein persönliches Ziel.','package-open'))+
@@ -309,7 +352,7 @@ actions.familyTarget = index=>{
   const selected=index!==''?custom[+index]:null;
   sheet('Persönliches Mengenziel',`
     ${field('Artikel',textInput('name',selected?.name,80))}${field('Einheit',textInput('unit',selected?.unit,40))}
-    ${field('Gesamtmenge für die Gruppe',input('qty',selected?.goal,'type="number" min="0.01" step="0.01" max="999999" required'))}
+    ${field('Gesamtmenge für die Gruppe',input('qty',selected?.goal,'type="number" min="0.001" step="0.001" max="999999" required'))}
     ${note('Leerzeichen und Großschreibung werden beim Vergleichen vereinheitlicht. Unterschiedliche Einheiten rechnen wir nicht um.')}
     ${selected?.goal?button('familyDropTarget','Ziel entfernen','','link destructive',index):''}`,data=>{
       if (selected?.goal) current().goals.delete(selected.key);
@@ -318,25 +361,25 @@ actions.familyTarget = index=>{
     },'Ziel übernehmen');
 };
 actions.familyDropTarget = i=>{current().goals.delete(custom[i].key);close();drawPlan();};
-actions.familyStock = async()=>{
+actions.familyStock = async(filter='')=>{
   close();
-  await actions.navigate('pantry');
+  await actions.navigate('pantry',{tab:'stock',filter});
 };
 actions.familyNewCustom = async()=>{
   await actions.familyStock();
   if ($('#tab')) actions.stockCustom();
 };
 actions.familyCart = async()=>{
-  await actions.familyStock();
-  if ($('#tab')) actions.pantryTab('cart');
+  close();
+  await actions.navigate('pantry',{tab:'cart'});
 };
 function purchases() {
   const rows=members.map(m=>{
     const entries=plan.promises.filter(order=>order.member===m);
-    const states=entries.map(({p,qty})=>p.name+' × '+fmt(qty)).join(' · ');
+    const states=entries.map(({p,qty})=>button('familyProduct',p.name+' × '+fmt(qty),'chevron-right','link',p.id)).join('');
     const noInfo=!m.mine && (!m.summary || !m.categories.length);
-    return row(avatar(m.label),m.label+(m.mine?' · Du':''),states || (noInfo?'Keine Einkaufsmengen geteilt':'Keine sichtbaren Zusagen'),
-      plan.bringing.includes(m)?pill('Mit Vorrat'):pill('Nicht eingeplant','neutral'));
+    return row(avatar(m.label),m.label+(m.mine?' · Du':''),states?'':(noInfo?'Keine Einkaufsmengen geteilt':'Keine sichtbaren Zusagen'),
+      plan.bringing.includes(m)?pill('Mit Vorrat'):pill('Nicht eingeplant','neutral'),'<div class="stock-sources">'+(states||button('familyHouse','Haushalt ansehen','chevron-right','link',m.id))+'</div>');
   }).join('');
   const missingWater=plan.water.gap>0?row(tile('droplet','blue'),'Trinkwasser',count(plan.water.gap,'l')+' fehlen im bekannten Bestand',
     button('familyPurchase','Einplanen','plus','','water')):'';
@@ -355,7 +398,9 @@ function shoppingForm(selected,free) {
   const suggested = product=>{
     const n=product.liters ? (plan.water.gap||0)/product.liters :
       plan.kit.find(v=>v.p.id===product.id)?.gap || 1;
-    return Math.max(1,Math.min(99999,Math.ceil(n)));
+    const promised=plan.promises.filter(order=>order.bringing && order.p.id===product.id)
+      .reduce((sum,order)=>sum+order.qty,0);
+    return Math.max(1,Math.min(99999,Math.ceil(n-promised)));
   };
   const existing=product=>plan.promises.filter(r=>r.p.id===product.id)
       .map(r=>r.member.label+' × '+fmt(r.qty)).join(' · ');
@@ -369,7 +414,7 @@ function shoppingForm(selected,free) {
   sheet('Auf meine Einkaufsliste',`
     ${free?'<h3>'+esc(free.name)+' · '+esc(free.unit)+'</h3>':field('Katalogartikel',select('product',names,p.id))}
     ${field(free?'Menge in '+free.unit:'Anzahl Packungen oder Stück',input('qty',free?free.gap || 1:suggested(p),
-      free?'required type="number" min="0.01" step="0.01" max="999999"':'required type="number" min="1" max="99999"'))}
+      free?'required type="number" min="0.001" step="0.001" max="999999"':'required type="number" min="1" max="99999"'))}
     ${field('Markt',select('market',Object.keys(M.markets),pantry.state?.market || 'Netto'))}
     <div class="stack" id="purchaseHint">${free?note('Eigene Einkaufsartikel bleiben privat. Nach dem Einkauf musst du den Artikel selbst im Vorrat erfassen.'):help(p)}</div>
     <small>Der Einkauf ändert die aktuelle Reichweite erst, wenn du ihn im Vorrat erfasst hast.</small>`,

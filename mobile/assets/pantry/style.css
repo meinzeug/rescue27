@@ -1736,3 +1736,57 @@ dialog[open] {
     font-size: 12px;
   }
 }
+
+/* Contextual navigation and quantity controls */
+.quick-links {display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin:7px 0}
+.quick,.water-value,.water-planned {color:var(--dark);font-size:13px;font-weight:750;line-height:1.35;gap:4px;min-height:39px;text-align:left}
+.quick svg,.ingredient-link svg,.detail-line svg,.shopstats>svg {opacity:.72}
+.quick:active,.ingredient-link:active,.detail-line:active,.stock-value:active {background:#dcebd7;border-radius:8px}
+.quick:focus-visible,button:focus-visible,summary:focus-visible {outline:3px solid #d36e32;outline-offset:-3px}
+.banner .quick-links {margin:8px 0 0}
+.banner .quick {border-radius:11px;padding:8px 10px;background:#ffffffad;min-height:38px}
+.recipe-intro .meta .quick {font-size:inherit;min-height:30px}
+.count-link {align-items:baseline;color:inherit;line-height:inherit;letter-spacing:inherit}
+.stat>span {gap:3px}
+.stat>span>.icon:last-child {color:var(--muted);fill:none}
+.stat {min-height:50px}
+.focus-box {border:1px solid var(--line);border-radius:18px;background:white;padding:13px 17px 4px;margin-bottom:15px}
+.detail-line,.ingredient-link,.calendar-total,.shopstats {width:100%;text-align:left}
+.detail-line,.calendar-total {justify-content:space-between}
+.focus-box .meter {margin-top:11px}
+.detail-line small {margin-top:4px}
+.stock-value {display:block;text-align:left;min-height:48px}
+.stock-value+.stock-value {border-left:1px solid #c9dbc6;padding-left:4%}
+.stock-value small {display:flex;align-items:center;gap:3px}
+.stock-value small svg {flex-shrink:0}
+.scope-note {display:flex;align-items:center;gap:9px;color:var(--dark);background:var(--pale);border-radius:14px;margin:12px 0;padding:5px 13px;font-size:13px}
+.scope-note strong {overflow-wrap:anywhere}
+.scope-note .link {flex-shrink:0}
+.shopstats .grow {display:grid;gap:3px}
+.shopstats small {font-weight:550}
+.shopstats b {overflow-wrap:anywhere;max-width:45%}
+.ingredient-link {min-height:46px;font-weight:560}
+.ingredient-link .grow {overflow-wrap:anywhere}
+.ingredient-link b {font-weight:760}
+.stepper .portion-number {width:auto;min-width:32px;color:var(--dark);text-decoration:underline;text-underline-offset:4px}
+.sheet-top h2 {flex:1}
+.sheet-top {gap:8px}
+.sheet-body .steps [aria-current=step] {background:var(--pale);border-radius:13px}
+.prose details,#weekly-goals {scroll-margin-top:12px}
+.bbk-counts .bbk-summary {display:flex;gap:5px;align-items:center;min-height:40px;padding:6px 8px;border-radius:12px;font-size:13px;color:var(--dark);background:var(--pale)}
+.bbk-counts .bbk-summary+.bbk-summary {background:#fff0df;color:#874017}
+.bbk-group .bbk-item {display:block;cursor:default}
+.bbk-choice {display:flex;align-items:flex-start;gap:14px;cursor:pointer}
+.bbk-group .bbk-have,.bbk-group .bbk-planned {margin-left:31px;min-height:35px;justify-content:flex-start;border-radius:9px;padding:5px 7px;background:#eef5e9;max-width:calc(100% - 31px)}
+.bbk-group .bbk-planned {background:#fff1df}
+.water-value {margin-top:8px;flex-wrap:wrap}
+.bbk-water .water-planned {color:#82431b}
+@media (max-width:365px) {
+  .stat>span>.icon:last-child {display:none}
+  .stockbanner {gap:5px;padding:12px}
+  .stock-value strong {font-size:16px}
+  .bbk .bbk-counts {gap:7px}
+  .bbk-counts .bbk-summary {font-size:12px;padding:6px;gap:3px}
+  .stepper button {width:33px}
+  .stepper .portion-number {min-width:28px}
+}

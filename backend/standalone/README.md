@@ -1,4 +1,4 @@
-# RESCUE27 2.5.0 selbst betreiben
+# RESCUE27 2.6.0 selbst betreiben
 
 Der Standarddienst verbindet das Web-Dashboard und die Android-Variante `dorf`. Ein einzelner Node-Prozess bedient HTTP und WebSockets auf dem lokalen IPv4-Loopback-Port `18427`. Caddy übernimmt HTTPS und WSS. Beide SQLite-Datenbanken liegen auf dem lokalen Datenträger. Die [optionale Firebase-Variante](../README.md) hat eigene Konten und einen getrennten Datenbestand.
 
@@ -30,15 +30,15 @@ Die folgenden Bash-Befehle beginnen im Projektstamm. Die Verzeichnisstruktur ist
 
 ```bash
 set -euo pipefail
-tar -czf rescue27-2.5.0.tar.gz \
+tar -czf rescue27-2.6.0.tar.gz \
   backend/standalone/{server.js,google.js,download.js,stock.js,calls.js,family.js,products.js,energy.js,energy-sources.js,energy-gas.js,package.json,package-lock.json} \
   backend/standalone/deploy/{rescue27.service,rescue27.caddy} \
   backend/functions/{account,bridge,catalog,lending,mail,runtime,selfhost,service,shared,social,sqlite-store,team,transport}.js \
-  backend/dashboard/{index.html,datenschutz.html,dashboard.css,access.css,datenschutz.css,energy.css,icon.svg,manrope.woff2,pantry.webp} \
+  backend/dashboard/{index.html,datenschutz.html,dashboard.css,navigation.css,stock-links.css,access.css,datenschutz.css,energy.css,icon.svg,manrope.woff2,pantry.webp} \
   backend/dashboard/{app,access,bbk,energy,family,family-model,icons,lending,pantry,team,ui}.js \
   backend/dashboard/{LICENSE-Lucide,LICENSE-Manrope}.txt \
   mobile/assets/pantry/{model,recipes,supplies,bbk-data}.js
-sha256sum rescue27-2.5.0.tar.gz
+sha256sum rescue27-2.6.0.tar.gz
 ```
 
 Das Paket enthält weder Laufzeitdaten noch Zugangsdaten, Tests, lokale `node_modules` oder die Firebase-Einstiegsdatei. Die Prüfsumme über einen vertrauenswürdigen Weg mit der Datei am Ziel vergleichen. Bei Änderungen am Dashboard oder an Modulimporten die Dateiliste erneut prüfen.
@@ -55,7 +55,7 @@ Vor dem Aktivieren der Version die geprüfte APK und die Prüfsumme im echten Un
 
 ```bash
 sudo install -d -m 0755 "$release/download"
-sudo install -m 0644 dist/RESCUE27-2.5.0-dorf.apk "$release/download/rescue27.apk"
+sudo install -m 0644 dist/RESCUE27-2.6.0-dorf.apk "$release/download/rescue27.apk"
 (cd "$release/download" && sha256sum rescue27.apk | sudo tee rescue27.apk.sha256 && sha256sum -c rescue27.apk.sha256)
 ```
 
@@ -66,14 +66,14 @@ Auf dem Zielsystem im Verzeichnis des geprüften Archivs als regulärer Installa
 ```bash
 set -euo pipefail
 work=$(mktemp -d)
-tar -xzf rescue27-2.5.0.tar.gz -C "$work"
+tar -xzf rescue27-2.6.0.tar.gz -C "$work"
 (
   cd "$work/backend/standalone"
   npm ci --include=optional --ignore-scripts --no-audit --no-fund
   node -e "require('node:sqlite'); require('sharp'); require('ws'); require('./server')"
 )
 sudo install -d -m 0755 /opt/rescue27/releases
-release=$(sudo mktemp -d /opt/rescue27/releases/2.5.0.XXXXXXXX)
+release=$(sudo mktemp -d /opt/rescue27/releases/2.6.0.XXXXXXXX)
 sudo cp -a "$work/." "$release/"
 sudo chown -R root:root "$release"
 sudo chmod -R a+rX,go-w "$release"

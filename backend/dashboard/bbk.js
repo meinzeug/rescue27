@@ -25,16 +25,22 @@ export function createChecklist(getState, change, amount) {
       `<a class="bbk-source" href="${esc(source.url)}" rel="noopener noreferrer" target="_blank">
         ${icon('book-open',16)}<span>${esc(source.title)}</span>${icon('external-link',15)}</a>` : '';
   }
-  function status(item, {have,pending}) {
+  function status(item,{have,pending},interactive=true) {
+    const link=(name,value,action,target,tone)=>{
+      const content=esc(name)+' <b>'+esc(amount(value,item.unit))+'</b>';
+      if (!interactive) return '<span>'+content+'</span>';
+      return `<button type="button" class="stock-inline ${tone}" data-action="${action}" data-id="${esc(target)}">
+        ${content}${icon(value?'chevron-right':'plus',14)}</button>`;
+    };
     return `<div class="bbk-levels">
-      <span class="${have ? 'present' : ''}">Vorrat <b>${esc(amount(have,item.unit))}</b></span>
-      <span class="${pending ? 'planned' : ''}">Geplant <b>${esc(amount(pending,item.unit))}</b></span>
-    </div>`;
+      ${link('Vorrat',have,have?'stockMatch':'bbkStock',have?item.name:item.id,'present')}
+      ${link('Geplant',pending,pending?'cartMatch':'bbkCart',pending?item.name:item.id,'planned')}</div>`;
   }
   function waterGuide() {
     const state = getState(), {goal,have,pending,missing,buy} = M.bbkWater(state,range);
     const target = state.people === 1 ? 'eine Person' : state.people + ' Personen';
-    const number = (label,l) => `<div><small>${label}</small><b>${esc(amount(l,'l'))}</b></div>`;
+    const number=(label,l,action,id='')=>`<button class="stock-figure" type="button" data-action="${action}" data-id="${esc(id)}">
+      <small>${label} ${icon('chevron-right',14)}</small><b>${esc(amount(l,'l'))}</b></button>`;
     const suggestion = buy ? 'Noch ' + amount(buy,water.unit) + ' à 1,5 l einplanen' :
       missing ? 'Die geplanten Flaschen decken den Rest, sobald du sie eingelagert hast.' :
         'Dein Trinkwasservorrat deckt diese Etappe ab.';
@@ -46,8 +52,8 @@ export function createChecklist(getState, change, amount) {
             aria-pressed="${range === n}">${n} Tage</button>`).join('')}
         </div>
       </div>
-      <div class="bbk-numbers">${number('Ziel',goal)}${number('Vorrat',have)}${number('Geplant',pending)}
-        ${number('Noch zu planen', Math.max(0, missing - pending))}</div>
+      <div class="bbk-numbers">${number('Ziel',goal,'bbkGoal')}${number('Vorrat',have,'stockFocus','Wasser')}${number('Geplant',pending,pending?'cartMatch':'bbkCart',pending?water.name:water.id)}
+        ${number('Noch zu planen',Math.max(0,missing-pending),buy?'bbkWater':pending?'cartMatch':'stockFocus',buy?water.id:pending?water.name:'Wasser')}</div>
       <div class="bbk-suggestion">${buy ? button('bbkWater',suggestion,'list-plus','primary',water.id) :
         `${icon('circle-check',18)}<span>${esc(suggestion)}</span>`}</div>`;
   }
@@ -79,8 +85,8 @@ export function createChecklist(getState, change, amount) {
       return `<details class="bbk-group panel" data-group="${esc(group.id)}" ${filtering || expanded.has(group.id) ? 'open' : ''}>
         <summary>${tile(symbol)}<span class="grow"><b>${esc(group.title)}</b><small>${esc(overview)}</small></span>
           ${icon('chevron-down')}</summary>
-        <div class="bbk-advice">${group.tips.length ?
-          `<ul>${group.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>` : ''}${sourceLink(group.source)}</div>
+        <details class="bbk-advice stock-tips"><summary>Tipps und Quelle ${icon('chevron-down',16)}</summary>${group.tips.length ?
+          `<ul>${group.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>` : ''}${sourceLink(group.source)}</details>
         ${visible.map(entry).join('')}</details>`;
     }).join('');
     $('#bbk-results').textContent = count + ' Artikel angezeigt';
@@ -116,7 +122,7 @@ export function createChecklist(getState, change, amount) {
     const title = isCart ? 'Einkauf planen' : 'Vorrat ergänzen';
     const hint = isCart ? 'Beim Abschluss des Einkaufs wandert der abgehakte Artikel in deinen Bestand.' :
       'Diese Menge kommt als eigener Eintrag zum Bestand hinzu. Die Einkaufsliste bleibt unverändert.';
-    sheet(title,`<div class="box"><h3>${esc(item.name)}</h3><small>${esc(detail)}</small>${status(item,level)}</div>
+    sheet(title,`<div class="box"><h3>${esc(item.name)}</h3><small>${esc(detail)}</small>${status(item,level,false)}</div>
       <div class="pair">${field('Zusätzliche Menge',input('qty',initial,
         `type="number" min="${product ? 1 : 0.001}" step="${product ? 1 : 0.001}" max="99999" required`))}
         ${field('Einheit',input('unit',item.unit,'readonly'))}</div>
@@ -130,6 +136,12 @@ export function createChecklist(getState, change, amount) {
       },item.name + (isCart ? ' zur Einkaufsliste hinzugefügt.' : ' eingelagert.')),
       isCart ? 'Zur Einkaufsliste' : 'Einlagern');
   }
+  actions.bbkGoal=()=>{
+    const s=getState();
+    sheet('Trinkwasser für '+range+' Tage',`<h3>${s.people} × ${range} Tage × 2 l = ${esc(amount(2*s.people*range,'l'))}</h3>
+      <p>Diese Etappe gilt nur in der Checkliste. Dein persönliches Ziel für den Vorrat bleibt bei ${s.days} Tagen.</p>
+      ${button('goals','Haushalt und Ziel ändern','users-round')}${button('stockFocus','Trinkwasser prüfen','droplet','soft','Wasser')}`);
+  };
   actions.bbkRange = value => {
     range = value === '10' ? 10 : 3;
     $('#bbk-water').innerHTML = waterGuide();
@@ -139,5 +151,5 @@ export function createChecklist(getState, change, amount) {
   actions.bbkCart = id => add(id,'cart');
   actions.bbkStock = id => add(id,'stock');
   actions.bbkReset = () => {query='';filter='all';render();$('#tab [name=bbkQuery]').focus();};
-  return {render,reset,isFood:id=>items.get(id)?.category === 'Essen'};
+  return {render,reset,search:name=>{query=name;filter='all';},hasProduct:id=>[...items.values()].some(i=>i.product===id),isFood:id=>items.get(id)?.category === 'Essen'};
 }

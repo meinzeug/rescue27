@@ -68,7 +68,9 @@ class EnergyRow {
     final needle = query.trim().toLowerCase();
     return needle.isEmpty ||
         code.toLowerCase() == needle ||
-        country.toLowerCase().contains(needle);
+        country.toLowerCase().contains(needle) ||
+        title.toLowerCase().contains(needle) ||
+        detail.toLowerCase().contains(needle);
   }
 }
 
