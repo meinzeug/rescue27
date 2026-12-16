@@ -1,0 +1,21 @@
+RESCUE27 – Übersichtskarte für Deutschland und Umgebung
+Daten abgerufen und für die App verarbeitet am 15. Dezember 2026.
+
+Landesgrenzen, Flüsse und Seen
+Made with Natural Earth. Public domain (gemeinfrei).
+https://www.naturalearthdata.com/about/terms-of-use/
+https://naturalearth.s3.amazonaws.com/50m_cultural/ne_50m_admin_0_countries.zip
+https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_rivers_lake_centerlines.zip
+https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_lakes.zip
+Auf den Kartenausschnitt zugeschnitten und für die mobile Darstellung gerundet.
+
+Ortsnamen und Mittelpunkte
+© GeoNames, Datenstand 15.12.2026. Creative Commons Namensnennung 4.0.
+https://www.geonames.org/
+https://download.geonames.org/export/dump/cities500.zip
+https://creativecommons.org/licenses/by/4.0/
+Ausgewählte 13.340 Ortsnamen und gerundete Ortsmittelpunkte. Einige Namen wurden
+auf Deutsch übertragen. Die Ortsauswahl außerhalb Deutschlands ist eingeschränkt.
+
+Die Übersicht enthält keine Straßen, Rettungswege, Gefahrenlagen oder Öffnungszeiten.
+Sie ist keine Navigationskarte. Der Datensatz bleibt auch ohne Netz auf dem Gerät.

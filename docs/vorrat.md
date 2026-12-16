@@ -1,0 +1,55 @@
+# rescue27
+
+Mit rescue27 plant ein Haushalt vier Wochen lang den Einkauf und kocht beim Abendessen zusätzliche Portionen. Die Android-App funktioniert ohne Konto und ohne Internetverbindung.
+
+## Erste Schritte
+
+1. Oben auf die Personenzahl tippen und Haushalt, Vorratsziel, Startdatum und bevorzugten Markt einstellen. Voreingestellt sind zwei Personen und 14 Tage. Die App startet ohne Musterbestände.
+2. Unter **Heute → Einlagern** eintragen, was schon im Haus ist. Mit passenden Katalogpackungen rechnet die Einkaufsliste automatisch. Eigene Trinkwasserbehälter werden nach Volumen angerechnet. Eigene verzehrfertige Lebensmittel zählen nach ihrem Energiegehalt zur Reichweite, ersetzen aber keine bestimmte Position im Beispielwarenkorb.
+3. Unter **Plan** die Wochenziele durchgehen und die fehlenden Artikel je Markt auswählen. Die Vorschläge bis zur jeweiligen Woche sind kumulativ. Bereits vorgemerkte Einkäufe bei anderen Händlern werden abgezogen.
+4. Im **Kochkalender** die 28 Vorschläge anpassen. Mit dem Stift lassen sich Gerichte tauschen und freie Abende eintragen. Zwei zusätzliche Portionen an 28 Abenden ergeben 56 Extraportionen. Das entspricht für zwei Personen 28 weiteren Abendessen, sofern ausreichend Gefrierplatz vorhanden ist.
+5. Über **Rezepte** Zutaten skalieren, die Auswahl auf die Liste setzen und die Schritte im Kochmodus durchgehen. Der Timer gilt für einen Schritt und hat keinen Hintergrundalarm. Am Schluss nur die tatsächlich aufbewahrten Portionen eintragen.
+6. Unter **Einkauf** die Liste nach Netto Marken-Discount, NP oder Kaufland filtern. Preise und genaue Mengen selbst eingeben. Ein abgeschlossener Einkauf überträgt abgehakte Katalogartikel ins Regal. Zutaten für frische Gerichte und eigene Einkaufsnotizen werden abgehakt und entfernt. So zählen sie nicht doppelt.
+7. Unter **Vorrat** nach Datum sortierte Bestände prüfen, verbrauchte Einheiten ausbuchen und ältere Packungen zuerst nutzen. Erinnerungen erscheinen beim Öffnen der App, ohne Push-Nachrichten.
+
+## Annahmen und Sicherheit
+
+Der Einkaufsplan enthält 21 Katalogartikel und 11 Aufgaben. Bei 1 bis 12 Personen stehen 7, 10, 14, 30, 60 und 90 Tage zur Wahl. Die Reichweite ist der kleinere Wert aus den vollen Haushaltstagen für Trinkwasser und direkt essbares, ungekühlt haltbares Essen. Die App nutzt 2 Liter Wasser einschließlich Kochwasser und beispielhaft 2.200 kcal pro erwachsener Person und Tag. Der Vierwochenrhythmus, der Warenkorb, die Packungsgrößen und die Kalorienwerte sind Planungshilfen. Alter, besondere Ernährung, Allergien, ausreichende Vielfalt, Brauchwasser und Haustiere separat berücksichtigen. Ausrüstung und individuelle Medikamente werden getrennt geprüft.
+
+Die Kochrezepte sind für frisches Essen und gekühlte oder tiefgekühlte Portionen ausgelegt. **90 Minuten im üblichen Wasserbad machen gefüllte Paprika, Fleisch und Eintöpfe nicht zuverlässig bei Zimmertemperatur haltbar.** Der Offline-Ratgeber behandelt Botulismus, die Grenzen des Einkochautomaten und den Umgang mit verdächtigen Gläsern. Angaben zur Lagerung setzen eine sichere Zubereitung und eine durchgängige Kühlkette voraus. Prüftermine sind keine Zusage über Genießbarkeit. Das Gefrierfach bekommt nach 30 Tagen einen Termin zur Bestandsprüfung. Bei abgelaufenen Prüfterminen nimmt die App die betroffenen Chargen vorsorglich aus der Berechnung.
+
+- Das [BBK](https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/So-koennen-Sie-sich-vorbereiten/Bevorraten/bevorraten_node.html) bietet Empfehlungen für Wasser und Lebensmittel sowie eine [Checkliste für Notfälle](https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Ratgeber-Checkliste/ratgeber-checkliste_node.html).
+- Die [BLE-Vorratstabelle](https://www.ernaehrungsvorsorge.de/private-vorsorge/notvorrat/vorratstabelle/) dient als Orientierung für den Energiebedarf.
+- Das BfR erklärt [Vorkochen und Kühlen](https://www.bfr.bund.de/fragen-und-antworten/thema/vorkochen-fuer-mehrere-tage/) und [Botulismus beim Einkochen](https://www.bfr.bund.de/fragen-und-antworten/thema/selten-aber-vermeidbar-fragen-und-antworten-zum-botulismus/).
+- Die Händlerlinks öffnen sich extern. Die App ruft weder Live-Preise noch Filialbestände ab. Wegen der [Umstellung von NP](https://verbund.edeka/minden-hannover/ueber-uns/unser-einzelhandel/np/) führt die NP-Suche zu EDEKA.
+
+## Android-Build
+
+Benötigt werden JDK 17, Android SDK 36 und eine aktuelle Android System WebView auf dem Zielgerät. Die App unterstützt Android ab 8.0 (API 26). Das Projekt enthält den Gradle-Wrapper. Der erste Build benötigt bei leerem Cache Zugriff auf die Gradle- und Android-Repositories.
+
+```sh
+./build-apk.sh
+# Mit vollständigem lokalen Cache und zusätzlicher Android-Prüfung
+./build-apk.sh --offline :app:lintDebug
+```
+
+Der Build erzeugt `dist/rescue27.apk` mit der lokalen Android-Debugsignatur. Die APK ist direkt installierbar und für Tests bestimmt. Für die Verteilung über einen Store wird eine eigene dauerhafte Release-Signatur benötigt. Paketname ist `de.rescue27.app`.
+
+Die Android-Activity lädt ausschließlich gebündelte Dateien von einer lokalen HTTPS-Adresse im WebView. Die App fordert keine Internetberechtigung an. JavaScript speichert alle Eingaben im privaten App-Speicher über localStorage. Deinstallation oder Löschen der App-Daten entfernt alle Einträge. Es gibt keine Cloud-Sicherung und keine geräteübergreifende Synchronisation.
+
+## Tests
+
+```sh
+node tests/supplies.test.js
+node tests/model.test.js
+# Optionaler Browser-Test mit isoliertem Profil
+npm install --no-save --package-lock=false playwright-core@1.63.0
+npx playwright-core install chromium
+node tests/ui.cjs
+```
+
+Die Modelltests benötigen nur Node.js. Die UI-Tests verwenden ein mobiles Chromium-Profil im Offline-Modus und prüfen unter anderem die Übernahme eines Teilkaufs, die Skalierung der Paprika, die Wiederaufnahme des Kochmodus und den Kochkalender.
+
+## Ressourcen
+
+Die App enthält [Manrope](app/src/main/assets/fonts/LICENSE-Manrope.txt) und [Lucide](app/src/main/assets/img/LICENSE-Lucide.txt). Die Illustration und die Rezeptbilder stammen aus dem integrierten Bildgenerator. Die [Bildbeschreibungen](docs/asset-prompts.txt) und alle Laufzeitdateien liegen im Projekt.

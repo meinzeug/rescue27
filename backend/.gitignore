@@ -1,0 +1,8 @@
+node_modules/
+.firebase/
+*.log
+*.log.*
+.env*
+.firebase-tools/
+*.local
+.emulator-cache/

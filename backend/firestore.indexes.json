@@ -1,0 +1,38 @@
+{
+  "indexes": [
+    {"collectionGroup":"mail","queryScope":"COLLECTION","fields":[
+      {"fieldPath":"inbox","order":"ASCENDING"},
+      {"fieldPath":"pending","order":"ASCENDING"},
+      {"fieldPath":"expires","order":"ASCENDING"}
+    ]},
+    {"collectionGroup":"bridgeMessages","queryScope":"COLLECTION","fields":[
+      {"fieldPath":"channel","order":"ASCENDING"},
+      {"fieldPath":"created","order":"DESCENDING"},
+      {"fieldPath":"expires","order":"DESCENDING"}
+    ]},
+    {"collectionGroup":"teamOffers","queryScope":"COLLECTION","fields":[
+      {"fieldPath":"teamId","order":"ASCENDING"},
+      {"fieldPath":"expires","order":"ASCENDING"}
+    ]},
+    {"collectionGroup":"teamOffers","queryScope":"COLLECTION","fields":[
+      {"fieldPath":"recipient","order":"ASCENDING"},
+      {"fieldPath":"expires","order":"ASCENDING"}
+    ]}
+  ],
+  "fieldOverrides": [
+    {"collectionGroup":"bridgeUsage","fieldPath":"expires","ttl":true,"indexes":[]},
+    {"collectionGroup":"bridgeMessages","fieldPath":"expires","ttl":true,"indexes":[]},
+    {"collectionGroup":"bridgeMessages","fieldPath":"body","indexes":[]},
+    {"collectionGroup":"teams","fieldPath":"notes","indexes":[]},
+    {"collectionGroup":"teams","fieldPath":"tasks","indexes":[]},
+    {"collectionGroup":"teams","fieldPath":"members","indexes":[]},
+    {"collectionGroup":"teamOffers","fieldPath":"expires","ttl":true,"indexes":[]},
+    {"collectionGroup":"invites","fieldPath":"expires","ttl":true,"indexes":[]},
+    {"collectionGroup":"operations","fieldPath":"expires","ttl":true,"indexes":[]},
+    {"collectionGroup":"mail","fieldPath":"expires","ttl":true,"indexes":[]},
+    {"collectionGroup":"mail","fieldPath":"envelope","indexes":[]},
+    {"collectionGroup":"profiles","fieldPath":"keys","indexes":[]},
+    {"collectionGroup":"devices","fieldPath":"pending","indexes":[]},
+    {"collectionGroup":"devices","fieldPath":"photo","indexes":[]}
+  ]
+}

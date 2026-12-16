@@ -1,0 +1,58 @@
+# RESCUE27 · Anleitung zur Demo 2.0
+
+**Version 2.0.0 (20) · lokale Android-Demo.** Die Flutter-App verbindet einen privaten Geräteverleih mit einem Dorfmodus für gegenseitige Hilfe. Der Verleih in der Demo nutzt Beispieldaten auf jedem einzelnen Handy. Für örtlichen Funk hat jede Installation eigene Schlüssel. Das Online-Backend ist für die lokale Firebase Emulator Suite eingerichtet. Es gibt keine öffentliche Installation, keine Abrechnung und keine verifizierte Einladungsdomain.
+
+## Erster Durchlauf
+
+1. Installiere auf beiden Android-Handys die gleiche signierte Demo. Beim ersten Start ist kein Konto nötig. Die App hat die Kennung `org.rescue27.app.demo`. Vorhandene Installationen der älteren Vorrats-App bleiben getrennt.
+2. Suche als Alex nach „Flex“, öffne den Winkelschleifer und tippe auf „Ausleihen?“. Gehe zurück und wechsle über „Wechseln“ zu Ben. „Klar“ verbucht die Zusage. Unter „Ausleihen“ schließt „Wieder da“ den Vorgang ab.
+3. Öffne „Geräte“ und „Etiketten drucken“. Wähle die Geräte und dann „Vorschau“, „Drucken“ oder „PDF exportieren“. Zwei gleiche Modelle erhalten eigene Aufkleber. „Code ersetzen“ macht den vorigen Code ungültig. Ein Scan allein bucht keinen Vorgang.
+4. Über das Profilsymbol und „Mein Dorf“ legst du einen Rufnamen fest. Wähle auf beiden Geräten „Nur WLAN“ oder „WLAN + Bluetooth“. Das System fragt erforderliche Berechtigungen ab. Für WLAN reicht ein gemeinsamer Router oder Hotspot, der die Verbindung unter Teilnehmern zulässt. Ein Internetzugang ist dafür nicht erforderlich.
+5. Öffne „Handys verbinden“. A zeigt den persönlichen QR. B scannt, prüft den Kontakt und zeigt seine Antwort. A scannt diese Antwort. Vergleicht dabei den Prüfcode persönlich. A bestätigt und B scannt den Abschlusscode und bestätigt. Die Bestätigung gilt nur für den Dorfkontakt.
+6. Unter „Dorfmodus“ gibt es vier Bereiche. „Übersicht“ startet mit der Frage nach der eigenen Sicherheit. „Freunde“ zeigt Kontakte, Karte und Funkprobe. „Aufgaben“ enthält Bitten und ausdrückliche Zusagen. „Nachrichten“ enthält private Texte. Das Umschalten allein sendet nichts und schaltet keine Ortung ein.
+
+## Netz ohne Mobilfunk
+
+Für einen **direkten Test am Fenster** mobile Daten ausschalten. Öffne die App auf beiden Handys. Unter „Mein Dorf“ die Weiterleitung für den direkten Test ausschalten. Starte im selben Raum. Wähle in „Funkprobe“ den Empfänger und sende die gekennzeichnete Testnachricht. Wiederhole die Probe an beiden Fenstern in beide Richtungen. Bei der reinen Bluetooth-Probe WLAN zusätzlich am Betriebssystem ausschalten. Teste danach nur WLAN. Die Anzeige misst die Zeit bis zur echten Empfangsbestätigung einschließlich Wartezeit und Rückweg. Der Abstand allein belegt keine Erreichbarkeit. Auch Sichtkontakt garantiert keine 200 Meter.
+
+Für den **Test mit einem fremden Zwischenhandy** bleiben nur A und C miteinander gekoppelt. Auf B das Netz aktivieren und „Nachrichten weitertragen“ einschalten. Ein eigener Freundeskreis auf B ist dafür unnötig. Zuerst bleibt C außer Reichweite oder mit abgeschaltetem Funk. A sendet eine Testnachricht an C und trifft B. Nach der Übergabe zeigt A höchstens „Unterwegs“. A trennt nun den Funk. B darf neu gestartet werden. Anschließend treffen sich B und C. C liest die Nachricht, B sieht keinen Inhalt. B braucht erneut Kontakt zu A, um die Zielquittung zurückzubringen. Erst dann erscheint „Zugestellt“. Gibt es keine geeignete Begegnung, bleibt die Zustellung offen. Mit einer vierten Person lässt sich die Kette verlängern.
+
+Teilnehmer können eigene Nachrichten senden, ohne fremde zu tragen. Der Hintergrundbetrieb ist freiwillig. Android zeigt dafür eine stille, sichtbare Systemmitteilung. Die Geräte können den Betrieb pausieren oder beenden. Im Zweifel die App geöffnet lassen. Akkureserve und externe Stromversorgung beeinflussen die Suche. „Häufiger weiterleiten“ wirkt nur beim Laden. Eine Solaranlage oder ein Generator versorgt allenfalls das Ladegerät bzw. den Router. Die App steuert keine Stromerzeuger. Verbrennungsgeräte niemals in Innenräumen betreiben.
+
+Für den **Test der Umschaltung** im Demo-Profil „Netzausfall üben“ verwenden. Die Auswahl simuliert allein die Erreichbarkeit des Onlinedienstes. Der Wechsel erfolgt nach einer Minute anhaltenden Ausfalls im Vordergrund. In der Onlinevariante zählt eine echte Dienstprüfung. Ein manuell gestarteter Dorfmodus bleibt aktiv. Bei laufender Koordination gibt es keine automatische Rückkehr. „Geräte ansehen“ bleibt über das Menü möglich.
+
+## Standort und Krisenstab
+
+Unter „Freunde → Karte und Liste“ lassen sich zuerst Orte und eine belegte lokale Anlaufstelle vorbereiten. Die Offlinekarte enthält 13.340 Ortsnamen von [© GeoNames](https://www.geonames.org/) unter [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) sowie Grenzen und Gewässer von [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/). Sie hat keine Straßennavigation und gibt keine sicheren Wege vor. [Kartenausschnitt und Änderungen](../mobile/assets/maps/QUELLEN.txt).
+
+**So können dich ausgewählte Menschen finden**
+
+1. Öffne „Treffpunkt oder Position teilen“. Für einen Treffpunkt genügt Text. Er gilt wahlweise 15, 30 oder 60 Minuten. Ein Kartenpunkt ist freiwillig.
+2. Für den eigenen Standort wähle den groben Bereich oder die genaue Position. Tippe auf „Einmal orten“ und prüfe die Vorschau. Erst das Teilen sendet eine Nachricht an die angekreuzten Personen.
+3. Wähle eine einzelne Messung oder „Bis auf Widerruf“ in der aktuellen Dorfsitzung. Die laufende Freigabe ersetzt die letzte Messung ungefähr alle fünf Minuten, im Sparbetrieb alle acht Minuten. Nach zehn Minuten gilt ein Messwert als veraltet, nach höchstens 15 Minuten läuft er ab.
+4. Für den Betrieb bei gesperrtem Android-Handy aktiviere den Hintergrundbetrieb für Funk und für die Standortmessung getrennt. Es erscheinen sichtbare Mitteilungen. Unter iOS pausieren die Messungen im Hintergrund. Ohne frische Messung oder Übertragungsweg ist eine Ortung nicht gewährleistet.
+5. In „Standortfreigabe aktiv“ kannst du einzelne Personen entfernen oder alle Messungen stoppen. Auch Modusende, Abmeldung, App-Neustart und Erreichen der Akkureserve ohne Ladegerät beenden die laufende Freigabe. Ein Widerruf erreicht ein getrenntes Gerät erst beim nächsten Kontakt. Die bisherige Position läuft auch ohne Netz ab.
+
+Über „Krisenstab“ im Menü des Dorfmodus öffnet sich die Verwaltung. In der Demo wird jede Übungsrolle auf diesem Handy separat eingerichtet. Wähle einen persönlichen Code aus 8 bis 16 Ziffern und bestätige ihn. Ein gemeinsamer Standardcode ist nicht hinterlegt. In der Onlinevariante muss der Server zuerst Konto, Mitgliedschaft und Rolle prüfen.
+
+| Rolle | Aufgabe |
+| --- | --- |
+| Leitung | Team und Zugänge verwalten, Aufgaben verteilen und Übergaben führen |
+| Koordination | Freigegebene Lage einsehen, Aufgaben und Übergaben bearbeiten |
+| Lage | Autorisierte Informationen lesen |
+
+Für die Lageansicht muss der Sender zusätzlich „Auch für die Lageansicht der ausgewählten Teammitglieder“ einschalten. Die Freigabe erreicht ausschließlich die gewählten Handys. Es gibt keine zentrale Ortung aller Nutzer. Die Offlineberechtigung eines zuvor bestätigten Live-Zugangs ist auf 24 Stunden begrenzt. Ohne Dienst bleibt der gespeicherte Teamstand schreibgeschützt. Lokale Nachrichten und freiwillige Hilfe funktionieren getrennt davon. Eine Rollenänderung wird einem offline befindlichen Gerät erst bei erneutem Abgleich bekannt.
+
+Die Netzpost an Dorfkontakte ist Ende-zu-Ende verschlüsselt. Aufgaben und Journal des Onlineteams kann der Server lesen. Übernimm dort keine persönlichen Standortdaten oder vertraulichen Nachrichten. Ein bereits informierter Empfänger kann Informationen behalten.
+
+**Bei akuter Gefahr zuerst Eigenschutz beachten. Bei Brand oder medizinischem Notfall in Deutschland sofort 112 versuchen.** Keine Gruppe garantiert Empfang oder Rettung. Die App ist ein Hilfsmittel für private, freiwillige Hilfe. Weder eine Warnung noch eine Entwarnung wird aus der Netzlage abgeleitet. Die Offline-Hinweise beruhen auf [BBK · Stromausfall](https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Stromausfall/stromausfall_node.html) und [BBK · In der Krise informiert sein](https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/In-der-Krise-informiert-sein/in-der-krise-informiert-sein_node.html).
+
+## Projekt und Nachweise
+
+- [Aktueller Prüfstand](UMSETZUNG.md) und [Geräteprotokoll](funkpruefung.md)
+- [Autonomes Netz und Datenschutz](netz.md)
+- [Flutter-Projekt](../mobile/) mit [Android-, iOS- und Konfigurationsskripten](../mobile/tool/README.md)
+- [Backend](../backend/README.md) mit [Emulatorprotokoll](../backend/TESTS.md)
+- [Frühere Vorrats-App](vorrat.md) in `app/`. Das ursprüngliche Gradle-Projekt bleibt erhalten. Nutze für die Flutter-App ausschließlich das Unterverzeichnis `mobile/`.
+
+Die Demo ist ein Teststand. Installiere sie nur aus vertrauenswürdiger Quelle und mit dem angegebenen Zertifikat. Spätere APK-Updates benötigen dieselbe App-Kennung, einen höheren Versionscode und denselben Signierschlüssel. Der private Schlüssel gehört weder in dieses Repository noch in die Übergabedatei.

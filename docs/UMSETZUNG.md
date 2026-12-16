@@ -1,0 +1,71 @@
+# RESCUE27 · Abnahme vom 15. Dezember 2026
+
+**Nur lokale Demo.** Die Flutter-App hat die Version 2.0.0, Build 20. Die ältere Vorrats-App bleibt als eigenes Android-Projekt erhalten. Im neuen Projekt laufen Geräteverleih und Rollenübung mit lokalen Beispieldaten. Jede Installation erzeugt eigene Schlüssel für den Funk. Konten, Rollen und Verleihdaten der Demo werden nicht zwischen Handys synchronisiert.
+
+## Erledigte Etappen
+
+- [x] Bestand und Entwicklungsumgebung aufgenommen. Flutter 3.47.7, Dart 3.13.5, Android SDK 36, Java 17 unter Linux.
+- [x] Geräte, Freundeskreis, Verleih, Druckvorlagen und QR-Zuordnung.
+- [x] Signierte Nachrichten, zeitversetzte Weitergabe und Rückquittungen im Softwareversuch.
+- [x] Dorfmodus, freiwillige Hilfszusagen, BBK-Hinweise, Offlinekarte und widerrufbare Standorte.
+- [x] Krisenstab mit persönlichen Gerätecodes, Aufgaben, Rollen und Übergaben.
+- [x] Lokales Backend mit getrennten Konten, Zugriffsregeln, Teamrollen und Internetbrücke.
+- [x] Bereinigtes Quellarchiv einschließlich beider Apps, Backend, Regeln, Indizes und Tests vorbereitet.
+- [x] Android-Integration und Abnahme der signierten Testdatei auf einem Emulator.
+
+## Ausgelieferte Android-Demo
+
+| Merkmal | Befund |
+| --- | --- |
+| APK | `RESCUE27-2.0.0-demo.apk` mit 83.932.531 Bytes |
+| App | `org.rescue27.app.demo`, Version `2.0.0-demo`, Versionscode 20 |
+| Systeme | Android ab API 26, Ziel-API 36, ARM64, ARMv7 und x86_64 |
+| SHA-256 der APK | `c114acbba3c881efc5242f53076bb56920d97078f028f1049241440dabd61aef` |
+| Signatur | APK Signature Scheme v2, ein lokales Android-Debugzertifikat mit 2048-Bit-RSA. Die Demo wurde im Release-Modus gebaut. |
+| SHA-256 des Zertifikats | `c502e1d41e96ae235998d8e1d43be5e05caa6be20df3d6a80dd7eddfdace56b9` |
+
+`apksigner verify --verbose --print-certs` meldete eine gültige Signatur. `aapt dump badging` bestätigte Kennung, Version und Architekturen. Für jede Architektur sind App und Flutter-Laufzeit enthalten. Die ZIP-Prüfung bestand, die DEX-Datei enthielt keine Registrierung des Integrationstest-Plugins. Offlinekarte, Quellen und beide Schriftschnitte sind in der APK enthalten. Die Kopie im Übergabeverzeichnis wurde byteweise mit dem Build verglichen.
+
+Genau diese Datei wurde auf dem zuvor bereinigten Android-15-Emulator installiert. Die App öffnete die lokale Suche als Alex. Nach dem Wechsel in den Dorfmodus, Abschalten von WLAN und mobilen Daten sowie vollständigem Stoppen und erneutem Starten der App blieb der Dorfmodus erhalten. Die Anzeige lautete „Netz ausgeschaltet“. Der persönliche Übungscode der Leitung öffnete das Lagezentrum. Ohne aktive Ortsfreigaben zeigte es null Orte. Beim Wechsel in den Hintergrund sperrte es sich. Die Prüfung des Codes dauerte auf dem Emulator mehrere Sekunden.
+
+Für Demo-Updates die Testkennung und denselben geschützten Schlüssel weiterverwenden und den Versionscode erhöhen. Der Schlüssel ist nicht im ZIP enthalten. Ein anderer Schlüssel erfordert eine neue Installation und kann zum Verlust lokaler Daten führen. Für Produktion sind eine eigene Signierung und eine eigene Kennung vorgesehen.
+
+Bei der ersten erneuten Codeeingabe endete der Emulator vor der Bildschirmkontrolle. Nach dem vollständigen Neustart desselben virtuellen Geräts blieb der manuell gewählte Dorfmodus erhalten. Die Leitung war gesperrt. Der zuvor eingerichtete persönliche Code öffnete das Lagezentrum auch offline wieder. Die auf Android installierte `base.apk` hatte dieselbe SHA-256-Prüfsumme wie die übergebene APK.
+
+Ohne erteilte Standortberechtigung zeigte „Freunde → Karte und Liste“ die mitgelieferte Karte. Unter „Treffpunkt oder Position teilen“ war zunächst der Treffpunkt gewählt. Nach Auswahl von „Genaue Position“ und „Bis auf Widerruf“ waren die Optionen für den Sperrbildschirm und für die Lageansicht ausgeschaltet. Ohne bestätigten Empfänger war der Versand gesperrt. Es wurde kein echter Standort versendet. Die Wirkung einer erteilten Freigabe wurde zwischen simulierten Teilnehmern geprüft.
+
+## Prüfungen
+
+| Bereich | Ergebnis | Umfang und Grenze |
+| --- | --- | --- |
+| Entwicklungsumgebung | `flutter doctor -v` ausgeführt | Lokaler Flutter-Pfad und getrennte Android-SDKs. Warnungen zu Suchpfad, ADB und teilweise unbestätigten Lizenzen. Xcode steht unter Linux nicht zur Verfügung. |
+| Flutter-Analyse | Keine Beanstandung | `flutter analyze --no-pub` |
+| Flutter-Suite | 60 bestanden | 16 Verleih, 14 Funkprotokoll, 5 autonomes Netz, 10 Standorte und Karte, 6 Team, 8 Dorf und Oberfläche, 1 Gastzugang. Die acht Oberflächen- und Dorfprüfungen liefen nach der letzten Anpassung erneut erfolgreich. |
+| Backend | 26 bestanden | [Einzelprotokoll](../backend/TESTS.md) mit Auth, Firestore, Functions, Storage und Hosting in der Firebase Emulator Suite. Kein Produktivzugriff. |
+| Build-Werkzeuge | 6 bestanden | Varianten, Konfiguration, Projektzuordnung und Schutz vor unverifizierten Einladungslinks mit Testdaten. |
+| Android-Integration | 1 bestanden | Isolierter Android-15-Emulator, API 35, x86_64. Alex sucht die Flex und fragt Ben. Ben bestätigt. Nach erneutem Laden aus dem geschützten Android-Speicher verbucht Ben die Rückgabe. Beide Ansichten sind wieder frei. |
+| QR und PDF | Bestanden | Drei A4-Bögen mit je zwei gleichen Modellen, mit Poppler bei 180 dpi gerendert. ZXing-C++ las alle sechs QR-Codes und ordnete sie den erwarteten Geräten zu. Nachdruck stabil, beim Ersetzen änderte sich nur der erste Code. Auch ein gerenderter persönlicher Dorfcode war lesbar. Keine Messung per Kamera oder Papier. |
+| Softwareübung | Bestanden | Sechs fiktive Instanzen mit eigenen Schlüsseln. Getrennte Gruppen, Wiederkontakt, selektive Freigabe und Rücknahme. Lokale TCP-Verbindungen und simulierte Bluetooth-Segmente. Die IP-Brücke lief mit einem simulierten Transport. |
+| Akku und Hintergrund | Teilprüfung | Sparintervalle, Reserve, sichtbare Freigabe und Stoppen per Mitteilung sind in der Logik geprüft. Physische Laufzeit, Zustellquoten, Verzögerungen und Verhalten bei gesperrtem Display fehlen. |
+
+Die Ausführungen sind getrennt zu bewerten. Eine im Emulator bestätigte Berechtigung belegt keine Funkreichweite. Eine geprüfte Empfangsquittung belegt keine Übernahme eines Hilfeauftrags.
+
+Der abgeschlossene Gerätetest meldete beim Aufräumen die fehlende Basispaketkennung. Installiert war nur die Testkennung mit dem Zusatz `.demo`. Diese wurde auf dem isolierten Testgerät erfolgreich entfernt. Ein Release-Versuch mit `--no-pub` übernahm die Testregistrierung und brach beim Java-Compiler ab. Der reguläre Flutter-Build regeneriert die Pluginliste ohne das Testmodul.
+
+## Noch ausstehende Praxisprüfungen
+
+| Thema | Grund | Kleinster nächster Schritt |
+| --- | --- | --- |
+| Bluetooth LE, lokales WLAN, Wi-Fi Aware, Hotspot und Neustart | Keine zwei physischen Android-Handys verfügbar | Dieselbe APK auf zwei kompatiblen Handys installieren, offline koppeln und jeden Funkweg einzeln in beide Richtungen prüfen. Erst nahe beieinander, danach an den Fenstern. |
+| Weiterleitung ohne direkten Kontakt | Kein drittes physisches Handy verfügbar | Ein ungekoppeltes Handy freiwillig als Kurier aktivieren. A und C zeitlich getrennt mit B verbinden, B neu starten und das Ergebnis bis zur Zielquittung prüfen. |
+| Standort und Akkubetrieb | Android-Emulation liefert keine reale Langzeitmessung | Testfreigabe für eine Person bei gesperrtem Display erneuern, aus der Mitteilung stoppen und Ablauf auf dem getrennten Empfänger prüfen. [Messplan](funkpruefung.md) ausfüllen. |
+| Papier und Kamera | Kein Drucker und kein Testhandy mit Kamera | Einen A4-Bogen ohne Skalierung drucken und beide Etiketten mit einem berechtigten und einem unberechtigten Konto prüfen. Dorf-QR an einem zweiten Bildschirm testen. |
+| Firebase und Internetbrücke | CLI-Anmeldung angestoßen, kein bestätigtes Konto. Für das gewählte Functions- und Storage-Backend ist eine Abrechnung erforderlich. Keine Abrechnung aktiviert. | Für den Test ohne Abrechnung die Emulatoren nutzen. Für Livebetrieb wäre ein separat freigegebenes geeignetes Backend nötig. Danach mit zwei registrierten Clients ausleihen und mit getrennten Brücken die Endquittung prüfen. |
+| Starlink und Reichweite | Kein Satellitenzugang oder Feldversuch | Nach Bereitstellung der Brücke zwei getrennte lokale Gruppen über verschiedene Internetzugänge verbinden, davon einen per Starlink. Ein vorhandener Internetzugang belegt keine Ende-zu-Ende-Zustellung. |
+| Einladungsdomain und Live-Signatur | Keine verifizierte Domainzuordnung oder Produktionsschlüssel | Domaininhaberschaft und Plattformzuordnung für die tatsächlichen App-Kennungen nachweisen. Erst dann App-Links aktivieren. Den Live-Schlüssel geschützt bereitstellen. |
+| iOS | Weder macOS noch autorisierte Apple-Signierung verfügbar | [Buildskript](../mobile/tool/README.md) auf einem Mac zuerst für den Simulator ausführen. Für Installation und Funkprüfung anschließend mit Apple-Team und registriertem iPhone signieren. |
+| Einsatzreife | Keine unabhängige Sicherheitsprüfung und kein belastbarer Felddatensatz | Protokoll und Schlüsselverwaltung unabhängig prüfen. Übungen mit mehreren Gerätemodellen und längeren Unterbrechungen durchführen. Für Notfälle weiterhin amtliche Nachrichten und reguläre Notrufwege nutzen. |
+
+## Nachvollziehen
+
+Die [Startanleitung](../README.md) beschreibt den ersten Verleih, das persönliche Koppeln, die Lageansicht sowie den Versuch mit zwei und drei Handys. Unter [Netz](netz.md) stehen Vertraulichkeit, Speichergrenzen und Restrisiken. Die [Entwickleranleitung](../mobile/README.md) enthält die Befehle für die Tests und den Bau der Varianten.

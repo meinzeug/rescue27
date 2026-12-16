@@ -1,0 +1,12 @@
+{
+  "name": "rescue27-emulators",
+  "private": true,
+  "engines": { "node": "22" },
+  "scripts": {
+    "setup": "npm ci && npm --prefix functions ci",
+    "test": "bash scripts/test.sh",
+    "emulators": "bash scripts/test.sh --start",
+    "links": "node scripts/links.js"
+  },
+  "devDependencies": { "firebase-tools": "15.40.0" }
+}
