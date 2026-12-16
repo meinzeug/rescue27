@@ -4,6 +4,7 @@ plugins {
 
 android {
     namespace = 'de.rescue27.app'
+    sourceSets.main.assets.srcDirs = ['../mobile/assets/pantry']
     compileSdk = 36
 
     defaultConfig {

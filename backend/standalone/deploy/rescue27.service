@@ -1,0 +1,38 @@
+[Unit]
+Description=RESCUE27 household, lending and encrypted mailbox
+After=network.target
+
+[Service]
+Type=simple
+User=rescue27
+Group=rescue27
+WorkingDirectory=/opt/rescue27/current/backend/standalone
+ExecStart=/usr/local/bin/node server.js
+Environment=NODE_ENV=production
+Environment=RESCUE27_SELFHOST=1
+Environment=RESCUE27_DATA_DIR=/var/lib/rescue27
+StateDirectory=rescue27
+StateDirectoryMode=0700
+UMask=0077
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=45s
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryMax=768M
+TasksMax=128
+
+[Install]
+WantedBy=multi-user.target

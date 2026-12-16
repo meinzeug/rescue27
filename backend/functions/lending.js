@@ -1,6 +1,6 @@
 'use strict';
 
-const {Timestamp} = require('firebase-admin/firestore');
+const {Timestamp} = require('./runtime');
 const {randomId, hash, check, allowed, text, id, ref, connected, add} = require('./shared');
 const {present} = require('./catalog');
 

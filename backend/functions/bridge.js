@@ -1,7 +1,7 @@
 'use strict';
 
 const {createHash} = require('node:crypto');
-const {Timestamp} = require('firebase-admin/firestore');
+const {Timestamp} = require('./runtime');
 const {db, FieldPath, ref, hash, check} = require('./shared');
 
 const DAY = 86400000;

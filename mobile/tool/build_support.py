@@ -161,6 +161,8 @@ def configure(project):
 
 
 def flags(variant, project, emulator_host):
+    if variant == "dorf":
+        return ["--target=lib/main.dart", "--dart-define=DORF=true"]
     if variant == "demo":
         return ["--target=lib/main.dart", "--dart-define=DEMO=true"]
     if variant == "emulator":
@@ -331,7 +333,7 @@ def main():
     setup.add_argument("project", help="Eindeutige Firebase-Projekt-ID")
     for platform_name in ("android", "ios"):
         build = actions.add_parser(platform_name)
-        build.add_argument("variant", choices=VARIANTS)
+        build.add_argument("variant", choices=VARIANTS + (("dorf",) if platform_name == "android" else ()))
         if platform_name == "ios":
             build.add_argument("kind", choices=("simulator", "device", "ipa"))
         build.add_argument("project", nargs="?", help="Nur für live, explizite Firebase-Projekt-ID")

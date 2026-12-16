@@ -19,6 +19,7 @@ import 'package:pinenacl/x25519.dart' as nacl;
 part 'keys.dart';
 part 'radio.dart';
 part 'network.dart';
+part 'live.dart';
 
 typedef MeshMap = Map<String, dynamic>;
 String _b(List<int> bytes) => base64UrlEncode(bytes).replaceAll('=', '');
@@ -375,6 +376,20 @@ class MeshService extends ChangeNotifier {
       )
       .length;
   late final _Radio _radio = _Radio(this);
+  final _liveFrames = StreamController<MeshLiveFrame>.broadcast();
+
+  /// Ephemeral only. Subscribe while taking calls, cancel instead of pausing.
+  Stream<MeshLiveFrame> get liveFrames => _liveFrames.stream;
+
+  /// Listen to this ChangeNotifier for transport availability changes.
+  String? liveTransport(String peerId) => _radio.liveLink(peerId)?.transport;
+  bool canSendLive(String peerId) => liveTransport(peerId) != null;
+
+  /// Accepts a copy for best-effort delivery, without a delivery guarantee.
+  /// Controls are at most 1024 bytes. Audio is at most 210 bytes. Larger
+  /// media frames (up to 34 KiB) require WLAN or Wi-Fi Aware.
+  bool sendLive(String peerId, Uint8List bytes, {bool signal = false}) =>
+      _radio.liveLink(peerId)?.enqueue(bytes, signal) ?? false;
   Future<void> start({bool bluetooth = true}) => _radio.start(bluetooth);
   Future<void> stop() => _radio.stop();
   bool get backgroundActive => _radio.backgroundActive;
@@ -461,6 +476,7 @@ class MeshService extends ChangeNotifier {
   Future<void> erase() async {
     await stop();
     _closed = true;
+    if (!_liveFrames.isClosed) unawaited(_liveFrames.close());
     _deadline?.cancel();
     await _writes;
     await _store.erase();
@@ -471,6 +487,7 @@ class MeshService extends ChangeNotifier {
   @override
   void dispose() {
     _closed = true;
+    if (!_liveFrames.isClosed) unawaited(_liveFrames.close());
     _deadline?.cancel();
     unawaited(_radio.stop());
     super.dispose();

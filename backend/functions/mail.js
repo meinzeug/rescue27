@@ -1,6 +1,6 @@
 'use strict';
 const {readCard,readEnvelope} = require('./transport');
-const {Timestamp} = require('firebase-admin/firestore');
+const {Timestamp} = require('./runtime');
 const {db, hash, check, allowed, text, id, ref, profile, mutual} = require('./shared');
 
 function mailRef(from,to,key) {

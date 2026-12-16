@@ -1,6 +1,6 @@
 'use strict';
 const {randomInt} = require('node:crypto');
-const {Timestamp} = require('firebase-admin/firestore');
+const {Timestamp} = require('./runtime');
 const {disconnectTeam} = require('./team');
 const {check, allowed, text, id, ref, profile, blocked, connected, summary, without, add, hash} = require('./shared');
 

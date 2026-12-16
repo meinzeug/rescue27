@@ -2,11 +2,11 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const { products, weeks, targets } = require('../app/src/main/assets/supplies.js');
+const { products, weeks, targets } = require('../mobile/assets/pantry/supplies.js');
 
 test('browser and Node expose the same plan without external dependencies', () => {
   const context = { window: {} };
-  const source = fs.readFileSync(require.resolve('../app/src/main/assets/supplies.js'), 'utf8');
+  const source = fs.readFileSync(require.resolve('../mobile/assets/pantry/supplies.js'), 'utf8');
   vm.runInNewContext(source, context);
   assert.deepEqual({ ...context.window.SUPPLIES.targets(2, 14, 4) }, targets(2, 14, 4));
 });

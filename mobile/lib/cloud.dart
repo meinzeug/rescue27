@@ -7,6 +7,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'mesh/mesh.dart';
 import 'bridge.dart';
+import 'server.dart';
+export 'server.dart' show dorf, dorfServer, DorfUser, ServerFailure;
 
 typedef JsonMap = Map<String, dynamic>;
 typedef Gateway = Future<JsonMap> Function(JsonMap request);
@@ -20,6 +22,13 @@ String get _authHost => const String.fromEnvironment('EMULATOR_HOST').isNotEmpty
     : '127.0.0.1';
 
 Future<void> initializeCloud({FirebaseOptions? options}) async {
+  if (dorf) {
+    if (demo || localBackend) {
+      throw StateError('Getrennte Servervarianten erforderlich');
+    }
+    await dorfServer.restore();
+    return;
+  }
   if (demo) return;
   if (localBackend) {
     await Firebase.initializeApp(
@@ -43,6 +52,7 @@ Future<void> initializeCloud({FirebaseOptions? options}) async {
 FirebaseFunctions get functions =>
     FirebaseFunctions.instanceFor(region: 'europe-west3');
 Future<JsonMap> callCloud(JsonMap request) async {
+  if (dorf) return _serverCall(dorfServer.call, request);
   final res = await functions
       .httpsCallable(
         'rescue',
@@ -52,6 +62,30 @@ Future<JsonMap> callCloud(JsonMap request) async {
       )
       .call(request);
   return jsonDecode(jsonEncode(res.data)) as JsonMap;
+}
+
+Gateway gatewayFor(String profile) {
+  if (!dorf) return callCloud;
+  final bound = dorfServer.bind(profile);
+  return (request) => _serverCall(bound, request);
+}
+
+// Keep the error contract used by lending and team repositories. Constructing
+// the exception is local and does not initialize or contact Firebase.
+Future<JsonMap> _serverCall(Gateway send, JsonMap request) async {
+  try {
+    return await send(request);
+  } on ServerFailure catch (e) {
+    final retry = const {
+      'invalid-response',
+      'resource-exhausted',
+      'too-many-requests',
+    }.contains(e.code);
+    throw FirebaseFunctionsException(
+      code: retry ? 'unavailable' : e.code,
+      message: e.message,
+    );
+  }
 }
 
 Future<bool> probe(Gateway gateway) async {

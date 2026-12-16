@@ -7,17 +7,23 @@ const M = window.Model,
   S = window.SUPPLIES,
   R = window.RECIPES;
 const key = 'rescue27.v1';
+// Embedded in Flutter, the native app owns storage and profile selection.
+const embedded = typeof window.RescueStore?.postMessage === 'function';
 let state = M.fresh(),
   readError = false;
 try {
-  const data = localStorage.getItem(key);
+  const data = embedded ? null : localStorage.getItem(key);
   if (data) Object.assign(state, JSON.parse(data));
 } catch {
   readError = true;
 }
 function save() {
   try {
-    localStorage.setItem(key, JSON.stringify(state));
+    if (embedded) {
+      window.RescueStore.postMessage(JSON.stringify(state));
+    } else {
+      localStorage.setItem(key, JSON.stringify(state));
+    }
   } catch {
     toast('Speicher nicht verfügbar. Änderungen gelten nur bis zum Schließen.');
   }

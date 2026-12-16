@@ -1,6 +1,16 @@
-# RESCUE27 · Anleitung zur Demo 2.0
+# RESCUE27 · Erste Schritte mit Android 2.2
 
-**Version 2.0.0 (20) · lokale Android-Demo.** Die Flutter-App verbindet einen privaten Geräteverleih mit einem Dorfmodus für gegenseitige Hilfe. Der Verleih in der Demo nutzt Beispieldaten auf jedem einzelnen Handy. Für örtlichen Funk hat jede Installation eigene Schlüssel. Das Online-Backend ist für die lokale Firebase Emulator Suite eingerichtet. Es gibt keine öffentliche Installation, keine Abrechnung und keine verifizierte Einladungsdomain.
+1. **Ohne Konto loslegen.** Auf der Startseite kannst du [Vorräte](vorrat.md), das Handbuch und den Dorfmodus öffnen. Das Gastprofil bleibt auf dem Gerät. Wenn du zwischen Handy und Browser wechseln möchtest, lege vor der ersten gemeinsamen Planung ein Konto an.
+2. **Geräte verbinden.** Wähle einen Spitznamen, einen Benutzernamen und ein eigenes langes Passwort. Nutze dieselben Zugangsdaten auf [rescue.dorfspy.de](https://rescue.dorfspy.de). Es gibt keine Wiederherstellung per E-Mail. Das Dashboard ist ein privater Testbetrieb. Nutze Beispieldaten.
+3. **Vorräte abgleichen.** Öffne „Vorräte“, stelle die Personenzahl ein und erfasse etwa eine Packung Trinkwasser. Nach erfolgreichem Abgleich im Dashboard aktualisieren. Ohne Internet bleibt die App lokal nutzbar. Ein neuer Serverstand wird beim nächsten Abgleich angeboten. Bei zwei geänderten Listen prüfe beide Stände, bevor du einen auswählst.
+4. **Freunde einladen.** Verwende für den Online-Verleih die Einladung aus dem Freundesbereich. Für direkten Funk zuerst im Dorfmodus gegenseitig die persönlichen Codes scannen und vergleichen. Standortfreigaben sind freiwillig. Der Webzugang allein liefert keine Geräteposition.
+5. **Telefonieren.** Das Hörersymbol öffnet [Sprach- und Videoanrufe](anrufe.md). Im Dorfmodus braucht es eine aktive Direktverbindung. Beide Apps geöffnet lassen. Mit einer vorher vereinbarten Testnachricht prüfen, wie die Gruppe bei unterbrochenem Live-Kontakt weiterarbeitet.
+
+Für den Wechsel vom eigenständigen Vorratsprogramm oder einer Demo in die Variante `org.rescue27.app.dorf` gibt es keine automatische Datenübernahme. Die frühere Installation behalten, bis die eigenen Daten geprüft sind.
+
+## Übung mit der lokalen Demo
+
+**Version 2.0.0 (20) · lokale Android-Demo.** Die Flutter-App verbindet einen privaten Geräteverleih mit einem Dorfmodus für gegenseitige Hilfe. Der Verleih in der Demo nutzt Beispieldaten auf jedem einzelnen Handy. Für örtlichen Funk hat jede Installation eigene Schlüssel. Die Demo hat keinen Zugriff auf die Daten des Dorfspy-Dienstes.
 
 ## Erster Durchlauf
 

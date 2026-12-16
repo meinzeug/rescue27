@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const { resolve } = require('node:path');
 const { pathToFileURL } = require('node:url');
 
-const startURL = pathToFileURL(resolve(__dirname, '../app/src/main/assets/index.html')).href;
+const startURL = pathToFileURL(resolve(__dirname, '../mobile/assets/pantry/index.html')).href;
 const clean = (text) => text.replace(/\s+/g, ' ').trim();
 
 async function exercise(context) {

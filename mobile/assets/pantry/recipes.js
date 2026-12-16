@@ -7,7 +7,7 @@
   const chill =
     'In flache Behälter verteilen und rasch abkühlen. Bei höchstens 5 °C innerhalb von 2 Tagen essen oder gleich portionsweise einfrieren.';
 
-  window.RECIPES = [
+  const recipes = [
     {
       id: 'paprika',
       title: 'Gefüllte Paprika',
@@ -518,4 +518,6 @@
       storage: 'Die dicke Suppe kühlt im großen Topf langsam aus. ' + chill + ' ' + warm,
     },
   ];
+  if (typeof module !== "undefined") module.exports = recipes;
+  else window.RECIPES = recipes;
 })();

@@ -6,3 +6,7 @@ node_modules/
 .firebase-tools/
 *.local
 .emulator-cache/
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.db

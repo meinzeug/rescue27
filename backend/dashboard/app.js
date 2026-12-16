@@ -1,0 +1,135 @@
+import { $, session, actions, api, rpc, icon, esc, button, tool, avatar, input, field,
+  select, note, sheet, close, toast, warn, guard, view, ApiError } from './ui.js';
+import { pantryPage, clearPantry } from './pantry.js';
+import { devicePage, loansPage, friendsPage, clearLending, levels } from './lending.js';
+import { teamPage, clearTeam } from './team.js';
+
+const pages = {
+  pantry: ['Mein Vorrat', 'boxes', pantryPage],
+  devices: ['Geräte', 'package', devicePage],
+  loans: ['Ausleihen', 'refresh-cw', loansPage],
+  friends: ['Freunde', 'users-round', friendsPage],
+  team: ['Lagezentrum', 'clipboard-list', teamPage],
+};
+const brand = '<div class="brand"><img src="/icon.svg" width="48" height="48" alt="">RESCUE<span>27</span></div>';
+const privacy = '<a href="/datenschutz.html">Datenschutz</a>';
+const username = field('Benutzername',input('username','','required minlength="3" maxlength="40" autocapitalize="none" spellcheck="false" autocomplete="username" pattern="[a-z0-9][a-z0-9._\\-]{2,39}" title="3 bis 40 Kleinbuchstaben, Zahlen, Punkte, Binde- oder Unterstriche. Beginne mit einem Buchstaben oder einer Zahl."'));
+const fullname = value => field('Vorname oder Spitzname',input('name',value,'required maxlength="50" autocomplete="nickname" pattern=".*\\S.*"'));
+const password = create => field('Passwort',input('password','','type="password" required minlength="12" maxlength="128" autocomplete="' + (create ? 'new' : 'current') + '-password"'));
+
+function clearData() {
+  clearPantry(); clearLending(); clearTeam(); close(); toast('');
+  session.revision++;
+}
+function auth(create = false, message = '') {
+  clearData();
+  session.user = null;
+  session.page = '';
+  document.title = 'RESCUE27 · ' + (create ? 'Konto erstellen' : 'Anmelden');
+  $('#app').innerHTML = `<main class="auth">
+    <section class="story">
+      ${brand}
+      <div class="intro">
+        <h1>Gut vorbereitet.<br><em>Gemeinsam.</em></h1>
+        <p>Behalte deine Vorräte im Blick, verleihe Geräte und organisiere Hilfe im Freundeskreis.</p>
+      </div>
+      <div class="art"><img src="/pantry.webp" alt="" width="840" height="560"></div>
+    </section>
+    <section class="welcome">
+      <div class="auth-box">
+        <span class="overline">${icon('shield-check',17)} Persönlicher Bereich</span>
+        <h2>${create ? 'Konto erstellen' : 'Willkommen zurück'}</h2>
+        <p>${create ? 'Du brauchst dafür keine E-Mail-Adresse.' : 'Melde dich bei RESCUE27 an.'}</p>
+        <form data-form="${create ? 'register' : 'login'}" method="post">
+          ${create ? fullname('') : ''}${username}
+          ${create ? '<small>3–40 Zeichen. Kleinbuchstaben, Ziffern, Punkt, Binde- und Unterstrich. Mit Buchstabe oder Ziffer beginnen.</small>' : ''}
+          ${password(create)}
+          ${create ? '<small>12–128 Zeichen. Bewahre deine Zugangsdaten sicher auf.</small>' : ''}
+          <p class="error" id="pageError" role="alert">${esc(message)}</p>
+          <button type="submit" class="btn primary big">${create ? 'Konto erstellen' : 'Anmelden'} ${icon('arrow-right')}</button>
+        </form>
+        <div class="switch">${create ? 'Bereits registriert?' : 'Noch kein Konto?'}
+          ${button(create ? 'loginMode' : 'registerMode',create ? 'Anmelden' : 'Konto erstellen','','link')}</div>
+        <div class="legal">${privacy}</div>
+      </div>
+    </section></main>`;
+}
+actions.loginMode = () => auth();
+actions.registerMode = () => auth(true);
+actions.expired = () => auth(false,'Die Sitzung ist abgelaufen. Bitte melde dich erneut an.');
+actions.login = async values => enter((await api('login',values)).user);
+actions.register = async values => enter((await api('register',values)).user);
+actions.logout = async () => { await api('logout',{}); auth(); };
+async function enter(user, first = 'pantry') {
+  if (!user?.uid) return auth();
+  clearData();
+  session.user = user;
+  $('#app').innerHTML = `<div class="layout">
+    <aside>${brand}<nav aria-label="Bereiche">${Object.entries(pages).map(([k,[name,glyph]]) =>
+      button('navigate',name,glyph,'nav-item',k)).join('')}</nav>
+      <div class="account">
+        <button class="identity" type="button" data-action="profile">${avatar(user.name)}
+          <span class="grow"><b>${esc(user.name)}</b><small>Mein Konto</small></span>${icon('settings',18)}</button>
+        <div class="bottom">${privacy}${button('logout','Abmelden','','link')}</div>
+      </div>
+    </aside>
+    <main class="desk">
+      <div class="topline"><span>${icon('shield-check',17)} Persönlicher Bereich</span>
+        <div class="actions">${button('refresh','Aktualisieren','refresh-cw','link')}${tool('profile','Mein Konto','settings')}</div></div>
+      <p class="error" id="pageError" role="alert"></p><div id="view"></div>
+    </main></div>`;
+  await actions.navigate(first);
+}
+actions.refresh = () => actions.navigate(session.page);
+actions.navigate = async page => {
+  if (!Object.hasOwn(pages,page) || !session.user) return;
+  if (page !== session.page) {
+    clearData();
+    window.scrollTo(0,0);
+  }
+  session.page = page;
+  document.title = pages[page][0] + ' · RESCUE27';
+  for (const n of document.querySelectorAll('nav button')) {
+    if (n.dataset.id === page) n.setAttribute('aria-current','page');
+    else n.removeAttribute('aria-current');
+  }
+  view('<div class="loading" role="status">Aktueller Stand wird geladen …</div>');
+  try { await pages[page][2](); }
+  catch (error) {
+    if (error.code === 'outdated') return;
+    if (session.user) view(button('refresh','Erneut laden','refresh-cw'));
+    warn(error);
+  }
+};
+actions.profile = async () => {
+  const profile = await rpc('profile');
+  if (profile.id !== session.user.uid) return actions.expired();
+  sheet('Mein Konto', `<div class="inline">${avatar(profile.name)}<b>${esc(session.user.username)}</b></div>
+    ${fullname(profile.name)}${field('Gerätesuche im Freundeskreis',select('depth',Object.fromEntries(Object.entries(levels).filter(([id]) => id !== '0')),profile.depth))}
+    ${field('Voreinstellung für neue Geräte',select('share',levels,profile.share))}
+    ${note('Ein weiterer Kontaktgrad erweitert den Kreis jeweils um die Freunde der bisherigen Kontakte. Bestehende Geräte behalten ihre eigene Freigabe.')}
+    <div class="actions">${button('logout','Abmelden')}${button('deleteAccount','Konto löschen','trash-2','link destructive')}</div>
+    <div class="legal">${privacy}</div>`, async data => {
+      const updated = await rpc('profile',{name:data.name,depth:+data.depth,share:+data.share});
+      session.user.name = updated.name;
+      const previous = session.page;
+      await enter(session.user,previous);
+      toast('Profil gespeichert.');
+    });
+};
+actions.deleteAccount = () => sheet('Konto endgültig löschen?',
+  `<p>Deine Vorräte, Kontakte und Geräte werden gelöscht. Leitest du ein Team, wird es für alle aufgelöst. Die Löschung kann nicht rückgängig gemacht werden.</p>
+  ${password(false)}<label class="check"><input type="checkbox" required>Ich möchte mein Konto endgültig löschen.</label>`,
+  async ({password}) => { await api('delete',{password}); auth(); toast('Konto gelöscht.'); },'Endgültig löschen',true);
+
+async function start() {
+  try { await enter((await api('session')).user); }
+  catch (error) {
+    if (error.code === 'outdated') return;
+    const loggedOut = ['unauthenticated','401'].includes(error.code);
+    auth(false,loggedOut ? '' : error instanceof ApiError ? error.message : 'Bitte lade die Seite erneut.');
+  }
+}
+window.addEventListener('pageshow', event => { if (event.persisted) window.location.reload(); });
+window.addEventListener('pagehide', () => { clearData(); $('#app').replaceChildren(); });
+guard(start);

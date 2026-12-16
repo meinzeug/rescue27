@@ -1,0 +1,2283 @@
+{
+  "area": "haus",
+  "sources": {
+    "haus": {
+      "name": "BBK · Mehr Sicherheit am Haus",
+      "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/So-koennen-Sie-sich-vorbereiten/Sicherheit-am-Haus/sicherheit-am-haus_node.html"
+    },
+    "regen": {
+      "name": "BBK · Baulicher Schutz vor Starkregen",
+      "url": "https://www.bbk.bund.de/DE/Themen/Risikomanagement/Baulicher-Bevoelkerungsschutz/Schutz-vor-Naturgefahren/Starkregen/starkregen_node.html"
+    },
+    "wind": {
+      "name": "BBK · Vor Sturm, Gewitter und Hagel",
+      "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Mit-Naturgefahren-umgehen/Unwetter/_documents/unwetter-vorsorgen_dossier1.html?nn=20592"
+    },
+    "sturm": {
+      "name": "BBK · Bei Sturm, Gewitter und Hagel",
+      "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Mit-Naturgefahren-umgehen/Unwetter/_documents/unwetter-handeln_dossier2.html?nn=20592"
+    },
+    "danach": {
+      "name": "BBK · Nach dem Unwetter",
+      "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Mit-Naturgefahren-umgehen/Unwetter/_documents/unwetter-danach_dossier3.html?nn=20592"
+    },
+    "vorflut": {
+      "name": "BBK · Hochwasser vorbereiten",
+      "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Mit-Naturgefahren-umgehen/Hochwasser/_documents/hochwasser-vorsorge_dossier1.html"
+    },
+    "flut": {
+      "name": "BBK · Bei Hochwasser",
+      "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Mit-Naturgefahren-umgehen/Hochwasser/_documents/hochwasser-handeln_dossier2.html"
+    },
+    "auf": {
+      "name": "BBK · Nach dem Hochwasser",
+      "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Mit-Naturgefahren-umgehen/Hochwasser/_documents/hochwasser-danach_dossier3.html"
+    },
+    "schlamm": {
+      "name": "Umweltbundesamt · Nach dem Hochwasser",
+      "url": "https://www.umweltbundesamt.de/themen/fragen-antworten-thema-hochwasser"
+    },
+    "trocknen": {
+      "name": "Umweltbundesamt · Feuchtigkeit und Schimmel nach der Flut",
+      "url": "https://www.umweltbundesamt.de/themen/wasser-weg-was-nun"
+    },
+    "brand": {
+      "name": "BBK · Bränden vorbeugen",
+      "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Brandschutz/_documents/feuer-vorsorgen_dossier1.html"
+    },
+    "feuer": {
+      "name": "BBK · Wenn es brennt",
+      "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Brandschutz/_documents/feuer-verhalten_dossier2.html"
+    },
+    "wege": {
+      "name": "Berliner Feuerwehr · Vorbeugender Brandschutz",
+      "url": "https://www.berliner-feuerwehr.de/ihre-sicherheit/praevention/brandschutz/"
+    },
+    "rauch": {
+      "name": "Berliner Feuerwehr · Im Brandfall",
+      "url": "https://www.berliner-feuerwehr.de/ihre-sicherheit/im-notfall/verhalten-im-brandfall/"
+    },
+    "co": {
+      "name": "Berliner Feuerwehr · Rauch- und CO-Melder",
+      "url": "https://www.berliner-feuerwehr.de/ihre-sicherheit/praevention/warnmelder/"
+    },
+    "grill": {
+      "name": "Berliner Feuerwehr · Sicher grillen",
+      "url": "https://www.berliner-feuerwehr.de/ihre-sicherheit/saisonale-informationen/grillen/"
+    },
+    "strom": {
+      "name": "BBK · Bei Stromausfall",
+      "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Stromausfall/stromausfall_node.html"
+    },
+    "technik": {
+      "name": "BBK · Stromausfall, Vorsorge und Selbsthilfe",
+      "url": "https://www.bbk.bund.de/SharedDocs/Downloads/DE/Mediathek/Publikationen/Buergerinformationen/stromausfall-vorsorge-selbsthilfe.pdf?__blob=publicationFile"
+    },
+    "kalt": {
+      "name": "BBK · Kälte und Schneefall",
+      "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Mit-Naturgefahren-umgehen/Kaelte-und-Schneefall/kaelte-und-schneefall.html"
+    },
+    "eis": {
+      "name": "Umweltbundesamt · Räumen und Streuen ohne Salz",
+      "url": "https://www.umweltbundesamt.de/service/uba-fragen/wie-beseitige-ich-schnee-glaette-umweltschonend"
+    },
+    "schnee": {
+      "name": "Land Berlin · Winterdienst auf Gehwegen",
+      "url": "https://www.berlin.de/sen/uvk/umwelt/sauberes-berlin/winterdienst/"
+    },
+    "heiss": {
+      "name": "BBK · Schutz bei Hitze",
+      "url": "https://www.bbk.bund.de/SharedDocs/Pressemitteilungen/DE/2025/06/pm-13-hitzeschutz.html"
+    },
+    "akku": {
+      "name": "Umweltbundesamt · Lithium-Batterien und Akkus",
+      "url": "https://www.umweltbundesamt.de/umwelttipps-fuer-den-alltag/sicherer-umgang-lithium-batterien-akkus"
+    },
+    "garage": {
+      "name": "Feuerwehr München · Lagerung in Garagen",
+      "url": "https://stadt.muenchen.de/dam/jcr%3A301a7c08-f0c3-4e61-988d-884c28fb80a2/Lagerungen_in_Garagen_20170518.pdf"
+    },
+    "tier": {
+      "name": "Bezirksamt Berlin-Lichtenberg · Notfallvorsorge für Haustiere",
+      "url": "https://www.berlin.de/ba-lichtenberg/politik-und-verwaltung/beauftragte/katastrophenschutz/nachrichten/artikel.1731064.php"
+    },
+    "evak": {
+      "name": "Bezirksamt Berlin-Spandau · Evakuierung",
+      "url": "https://www.berlin.de/ba-spandau/service/katastrophenschutz/evakuierung-1698727.php"
+    },
+    "raus": {
+      "name": "Stadt Köln · Hinweise zur Evakuierung",
+      "url": "https://www.stadt-koeln.de/leben-in-koeln/sicherheit-ordnung/74501/index.html"
+    },
+    "sack": {
+      "name": "BBK · Das Notgepäck",
+      "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/So-koennen-Sie-sich-vorbereiten/Notgepaeck/notgepaeck_node.html"
+    },
+    "doku": {
+      "name": "BBK · Dokumente sichern",
+      "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/So-koennen-Sie-sich-vorbereiten/Dokumente-sichern/dokumente-sichern_node.html"
+    },
+    "rat": {
+      "name": "BBK · Vorsorgen für Krisen und Katastrophen",
+      "url": "https://www.bbk.bund.de/SharedDocs/Downloads/DE/Mediathek/Publikationen/Buergerinformationen/Ratgeber/BBK-Vorsorgen-fuer-Krisen-und-Katastrophen.pdf?__blob=publicationFile"
+    },
+    "warn": {
+      "name": "BBK · Warnungen erhalten und verstehen",
+      "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/In-der-Krise-informiert-sein/Warnungen-erhalten-verstehen/warnungen-erhalten-und-verstehen_node.html"
+    },
+    "abgas": {
+      "name": "Bundesinstitut für Risikobewertung · Kohlenmonoxid",
+      "url": "https://www.bfr.bund.de/cm/350/gesundheitsrisiken-durch-kohlenmonoxid.pdf"
+    },
+    "sommerbau": {
+      "name": "Umweltbundesamt · Baulicher Hitzeschutz im Sommer",
+      "url": "https://www.umweltbundesamt.de/umwelttipps-fuer-den-alltag/gegen-die-hitze-das-koennen-sie-im-sommer-fuer"
+    }
+  },
+  "cards": [
+    {
+      "id": "h01",
+      "topic": "Haus & Garten",
+      "title": "Risiken beim Hausrundgang festhalten",
+      "tip": "Nimm zum Termin eine Skizze des Hauses mit.",
+      "steps": [
+        "Notiere Schäden, die du vom Boden aus erkennst.",
+        "Gehe mit der Verwaltung Dach, Außenflächen und Kellerzugänge durch.",
+        "Halte fest, wer welche Prüfung beauftragt."
+      ],
+      "source": "haus",
+      "art": [
+        "eye",
+        "home",
+        "document"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h02",
+      "topic": "Haus & Garten",
+      "title": "Dachziegel vor dem nächsten Sturm",
+      "tip": "Schon ein verschobener Ziegel gehört auf die Prüfliste.",
+      "steps": [
+        "Betrachte das Dach aus sicherer Entfernung.",
+        "Fotografiere auffällige Lücken vom Boden aus.",
+        "Bitte einen Dachdecker, Deckung und Windsicherung zu prüfen."
+      ],
+      "source": "haus",
+      "art": [
+        "home",
+        "eye",
+        "tools"
+      ],
+      "urgent": false,
+      "warn": "Steig für die Kontrolle nicht aufs Dach."
+    },
+    {
+      "id": "h03",
+      "topic": "Haus & Garten",
+      "title": "Gefährdete Bäume am Haus",
+      "tip": "Achte besonders auf Äste über Wegen und Spielplätzen.",
+      "steps": [
+        "Schau bei ruhigem Wetter nach Rissen und abgebrochenen Ästen.",
+        "Halte Menschen von verdächtigen Stellen fern.",
+        "Lass die Standfestigkeit vom Baumpflegedienst beurteilen."
+      ],
+      "source": "haus",
+      "art": [
+        "tree",
+        "stop",
+        "phone"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h04",
+      "topic": "Haus & Garten",
+      "title": "Markise rechtzeitig einfahren",
+      "tip": "Eine Markise braucht bei Sturm einen sicheren Ruheplatz.",
+      "steps": [
+        "Prüfe bei Windstille, ob sich die Markise einfahren lässt.",
+        "Fahre sie schon bei einer Sturmwarnung ein.",
+        "Lass lose Befestigungen vor der nächsten Nutzung prüfen."
+      ],
+      "source": "haus",
+      "art": [
+        "check",
+        "wind",
+        "tools"
+      ],
+      "urgent": false,
+      "warn": "Halte eine flatternde Markise niemals von Hand fest."
+    },
+    {
+      "id": "h05",
+      "topic": "Haus & Garten",
+      "title": "Wohin mit dem Terrassenmobiliar?",
+      "tip": "Bestimme den Abstellplatz vor der ersten Sturmwarnung.",
+      "steps": [
+        "Suche einen geschützten Platz abseits der Fluchtwege.",
+        "Räume Schirm und leichte Stühle bei ruhigem Wetter hinein.",
+        "Prüfe vom Fenster aus, ob noch lose Gegenstände liegen."
+      ],
+      "source": "wind",
+      "art": [
+        "home",
+        "leave",
+        "window"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h06",
+      "topic": "Haus & Garten",
+      "title": "Blitzschutz am Haus klären",
+      "tip": "Ein neuer Dachaufbau kann Anlass für eine Prüfung sein.",
+      "steps": [
+        "Suche die Unterlagen zum Blitzschutz heraus.",
+        "Notiere Umbauten und neue Geräte auf dem Dach.",
+        "Lass äußeren Blitzschutz und Überspannungsschutz fachlich prüfen."
+      ],
+      "source": "haus",
+      "art": [
+        "document",
+        "home",
+        "tools"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h07",
+      "topic": "Haus & Garten",
+      "title": "Keller nach einem Wasserschaden umbauen",
+      "tip": "Nutze die Sanierung, um künftige Schäden zu begrenzen.",
+      "steps": [
+        "Zeige dem Fachbetrieb die frühere Wasserlinie.",
+        "Frage nach wasserbeständigen Bodenbelägen und Dämmstoffen.",
+        "Lass dir erklären, wie die Bauteile später trocknen können."
+      ],
+      "source": "haus",
+      "art": [
+        "flood",
+        "tools",
+        "book"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h08",
+      "topic": "Haus & Garten",
+      "title": "Hausrat vorab dokumentieren",
+      "tip": "Ein Übersichtsbild pro Zimmer hilft beim Zuordnen.",
+      "steps": [
+        "Fotografiere Räume und wertvolle Gegenstände bei Tageslicht.",
+        "Ergänze Kaufbelege und gut lesbare Gerätenummern.",
+        "Lege eine geschützte Kopie außerhalb gefährdeter Räume ab."
+      ],
+      "source": "wind",
+      "art": [
+        "eye",
+        "document",
+        "bag"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h09",
+      "topic": "Haus & Garten",
+      "title": "Schattenplatz im Hof planen",
+      "tip": "Beobachte den Schatten zur heißesten Tageszeit.",
+      "steps": [
+        "Prüfe am Nachmittag, wo die Sonne direkt auf Sitzplätze fällt.",
+        "Rücke die Bank unter einen vorhandenen Schattenspender.",
+        "Sorge dort für griffbereites Trinkwasser."
+      ],
+      "source": "heiss",
+      "art": [
+        "sun",
+        "tree",
+        "bottle"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h10",
+      "topic": "Haus & Garten",
+      "title": "Grillplatz im Garten prüfen",
+      "tip": "Glut kann bei Wind weit über den Grill hinausfliegen.",
+      "steps": [
+        "Wähle draußen eine ebene, standsichere Fläche.",
+        "Halte Abstand zu Hecken, Markisen und Gartenmöbeln.",
+        "Verzichte bei starkem Funkenflug auf das Grillen."
+      ],
+      "source": "grill",
+      "art": [
+        "home",
+        "tree",
+        "wind"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h11",
+      "topic": "Garage & Akkus",
+      "title": "Abstellplatz von Brandlasten befreien",
+      "tip": "Auch kleine Ablagen summieren sich in einer Gemeinschaftsgarage.",
+      "steps": [
+        "Sichte Kartons, Altmöbel und Vorräte am Stellplatz.",
+        "Bring Brennbares an einen dafür zulässigen Lagerort.",
+        "Kläre mit der Verwaltung, welches Zubehör dort bleiben darf."
+      ],
+      "source": "garage",
+      "art": [
+        "car",
+        "fire",
+        "phone"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h12",
+      "topic": "Garage & Akkus",
+      "title": "Motor in der Garage abstellen",
+      "tip": "Auch bei offenem Tor können sich Abgase ansammeln.",
+      "steps": [
+        "Stelle den Motor nach dem Einparken sofort ab.",
+        "Warte im Haus, wenn deine Mitfahrer noch nicht bereit sind.",
+        "Erinnere Mitnutzer daran, den Motor nie in der Garage warmlaufen zu lassen."
+      ],
+      "source": "abgas",
+      "art": [
+        "car",
+        "home",
+        "people"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h13",
+      "topic": "Garage & Akkus",
+      "title": "Gefälle an der Garageneinfahrt",
+      "tip": "Eine abschüssige Rampe kann Regenwasser von der Straße sammeln.",
+      "steps": [
+        "Verfolge bei trockenem Wetter den Weg von der Bordsteinkante zum Tor.",
+        "Markiere im Plan, wo Wasser zur Rampe abbiegen kann.",
+        "Lass eine geeignete Schwelle oder Entwässerung prüfen."
+      ],
+      "source": "regen",
+      "art": [
+        "car",
+        "map",
+        "tools"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h14",
+      "topic": "Garage & Akkus",
+      "title": "Auto vor angekündigter Flut umparken",
+      "tip": "Wähle rechtzeitig einen höher gelegenen, erlaubten Stellplatz.",
+      "steps": [
+        "Prüfe, ob die geplante Strecke noch trocken und offen ist.",
+        "Fahre nur bei noch sicherer Lage aus der Garage.",
+        "Informiere alle Mitnutzer über den neuen Parkplatz."
+      ],
+      "source": "flut",
+      "art": [
+        "map",
+        "car",
+        "phone"
+      ],
+      "urgent": false,
+      "warn": "Sobald Wasser eindringt, bleibt das Fahrzeug stehen."
+    },
+    {
+      "id": "h15",
+      "topic": "Garage & Akkus",
+      "title": "Einen sicheren Ladeplatz einrichten",
+      "tip": "Ein Werkbankplatz ohne Papier und Lappen eignet sich besser als ein Sofa.",
+      "steps": [
+        "Räume eine trockene, nicht brennbare Fläche frei.",
+        "Nutze das für den Akku vorgesehene Ladegerät.",
+        "Lade unter Aufsicht und trenne das Ladegerät nach dem Laden vom Netz."
+      ],
+      "source": "akku",
+      "art": [
+        "tools",
+        "plug",
+        "eye"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h16",
+      "topic": "Garage & Akkus",
+      "title": "Werkzeugakkus überwintern",
+      "tip": "Gartenhaus und Auto können für Akkus zu kalt oder zu heiß werden.",
+      "steps": [
+        "Lies die Lagerbedingungen des Herstellers nach.",
+        "Wähle einen trockenen Platz ohne direkte Sonne und Frost.",
+        "Plane die empfohlenen Kontrollen des Ladezustands im Kalender ein."
+      ],
+      "source": "akku",
+      "art": [
+        "book",
+        "battery",
+        "calendar"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h17",
+      "topic": "Garage & Akkus",
+      "title": "Verformter Akku nach einem Sturz",
+      "tip": "Auch ein noch funktionierendes Gerät kann beschädigt sein.",
+      "steps": [
+        "Achte aus sicherem Abstand auf Beulen, Risse oder austretende Flüssigkeit.",
+        "Benutze und lade den beschädigten Akku nicht mehr.",
+        "Erfrage bei der kommunalen Sammelstelle das sichere weitere Vorgehen."
+      ],
+      "source": "akku",
+      "art": [
+        "eye",
+        "stop",
+        "phone"
+      ],
+      "urgent": false,
+      "warn": "Bei Rauch oder starker Erwärmung Abstand nehmen, andere warnen und 112 rufen."
+    },
+    {
+      "id": "h18",
+      "topic": "Garage & Akkus",
+      "title": "Alte Batterien aussortieren",
+      "tip": "Eine getrennte Rückgabe verhindert Brände im Restmüll.",
+      "steps": [
+        "Trenne verbrauchte, unbeschädigte Batterien vom frischen Vorrat.",
+        "Schütze freiliegende Pole intakter Lithiumbatterien vor Kurzschlüssen.",
+        "Gib sie im Handel oder am Wertstoffhof ab."
+      ],
+      "source": "akku",
+      "art": [
+        "battery",
+        "check",
+        "leave"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h19",
+      "topic": "Garage & Akkus",
+      "title": "Sicherer Standort für ein Notstromgerät",
+      "tip": "Auch eine Garage mit geöffnetem Tor ist kein sicherer Betriebsort.",
+      "steps": [
+        "Streiche Haus, Keller und Garage als mögliche Betriebsorte.",
+        "Lass einen geeigneten Platz im Freien fern von Gebäudeöffnungen beurteilen.",
+        "Kläre den sicheren Einsatz vorab mit einem Fachbetrieb."
+      ],
+      "source": "abgas",
+      "art": [
+        "stop",
+        "window",
+        "tools"
+      ],
+      "urgent": false,
+      "warn": "Nie über eine Steckdose in die Hausinstallation einspeisen."
+    },
+    {
+      "id": "h20",
+      "topic": "Starkregen",
+      "title": "Starkregengefahr an der eigenen Adresse",
+      "tip": "Auch fern von Flüssen kann sich Wasser vor der Haustür sammeln.",
+      "steps": [
+        "Frage die Gemeinde nach einer Starkregengefahrenkarte.",
+        "Suche darauf Wohnhaus, Schule und regelmäßige Wege.",
+        "Markiere gefährdete Senken auf einer Papierkopie."
+      ],
+      "source": "vorflut",
+      "art": [
+        "phone",
+        "map",
+        "document"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h21",
+      "topic": "Starkregen",
+      "title": "Wasserwege am Hang erkennen",
+      "tip": "Ein leichtes Gefälle reicht, damit Wasser auf das Haus zuläuft.",
+      "steps": [
+        "Gehe bei Trockenheit die obere Grundstücksgrenze ab.",
+        "Zeichne den Weg des Wassers bis zum Gebäude nach.",
+        "Besprich sichere Abflusswege mit einer Fachplanung."
+      ],
+      "source": "regen",
+      "art": [
+        "shoe",
+        "map",
+        "tools"
+      ],
+      "urgent": false,
+      "warn": "Leite Wasser nicht auf Nachbargrundstücke um."
+    },
+    {
+      "id": "h22",
+      "topic": "Starkregen",
+      "title": "Lichtschächte gegen Regen schützen",
+      "tip": "Prüfe auch, ob eine Dachrinne direkt über dem Schacht liegt.",
+      "steps": [
+        "Suche bodengleiche Schachtränder am Haus.",
+        "Notiere Stellen, an denen Wasser vom Dach hineinschießen könnte.",
+        "Lass erhöhte Ränder und passende Abdeckungen fachlich planen."
+      ],
+      "source": "regen",
+      "art": [
+        "eye",
+        "rain",
+        "tools"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h23",
+      "topic": "Starkregen",
+      "title": "Wasser vor der Terrassentür",
+      "tip": "Eine ebenerdige Tür braucht bei Starkregen einen freien Wasserablauf.",
+      "steps": [
+        "Schau, wo sich vor der Schwelle Pfützen bilden.",
+        "Halte erreichbare Ablaufrinnen bei trockenem Wetter frei von Laub.",
+        "Lass Entwässerung und Widerstand der Tür gegen Wasserdruck prüfen."
+      ],
+      "source": "regen",
+      "art": [
+        "water",
+        "tree",
+        "door"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h24",
+      "topic": "Starkregen",
+      "title": "Außentreppe zur Kellerwohnung",
+      "tip": "Eine Treppe kann Wasser bis an die Wohnungstür führen.",
+      "steps": [
+        "Prüfe bei trockenem Wetter den oberen Treppenabsatz.",
+        "Zeige dem Vermieter, von wo Wasser zulaufen kann.",
+        "Kläre, wie eine Schutzschwelle und ein freier Ausgang zusammenpassen."
+      ],
+      "source": "regen",
+      "art": [
+        "stairs",
+        "people",
+        "door"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h25",
+      "topic": "Starkregen",
+      "title": "Rückstau aus dem Kanal einplanen",
+      "tip": "Ein tiefer Ablauf kann zum Eintrittsweg für Abwasser werden.",
+      "steps": [
+        "Liste Bodenabläufe, Waschbecken und Toiletten im Untergeschoss auf.",
+        "Frage beim Sanitärbetrieb nach dem vorhandenen Rückstauschutz.",
+        "Vereinbare die erforderlichen Wartungstermine."
+      ],
+      "source": "haus",
+      "art": [
+        "toilet",
+        "tools",
+        "calendar"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h26",
+      "topic": "Starkregen",
+      "title": "Wenn die Hebeanlage ausfällt",
+      "tip": "Für Kellerbad und Waschküche kann dieselbe Pumpe zuständig sein.",
+      "steps": [
+        "Lass dir erklären, welche Abflüsse an der Anlage hängen.",
+        "Kennzeichne im Hausplan, was bei einer Störung unbenutzt bleiben soll.",
+        "Lege die Nummer des Sanitärnotdienstes griffbereit ab."
+      ],
+      "source": "haus",
+      "art": [
+        "book",
+        "document",
+        "phone"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h27",
+      "topic": "Starkregen",
+      "title": "Kellerregale vor der Regenzeit ordnen",
+      "tip": "Verlege Unersetzliches dauerhaft in eine trockene obere Etage.",
+      "steps": [
+        "Sortiere Fotos, Urkunden und Datenträger aus Kellerkartons aus.",
+        "Bring die Stücke an einen höher gelegenen Platz.",
+        "Nutze für verbleibende Dinge beschriftete, wasserfeste Kisten."
+      ],
+      "source": "vorflut",
+      "art": [
+        "document",
+        "stairs",
+        "bag"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h28",
+      "topic": "Starkregen",
+      "title": "Wasser schießt in den Keller",
+      "tip": "Menschen gehen sofort nach oben. Der Hausrat kann warten.",
+      "steps": [
+        "Verlasse das Untergeschoss über einen noch sicheren Weg.",
+        "Warne die anderen und halte sie vom Abstieg ab.",
+        "Rufe bei eingeschlossenen Personen oder akuter Gefahr 112."
+      ],
+      "source": "regen",
+      "art": [
+        "stairs",
+        "stop",
+        "phone"
+      ],
+      "urgent": true,
+      "warn": "Betritt kein Wasser in der Nähe elektrischer Anlagen."
+    },
+    {
+      "id": "h29",
+      "topic": "Starkregen",
+      "title": "Ausweichzufahrt für die Garage klären",
+      "tip": "Wenn sich vor dem Tor Wasser sammelt, fällt die Zufahrt als Zugang zum Haus aus.",
+      "steps": [
+        "Schau bei trockenem Wetter, an welcher Stelle die Zufahrt am tiefsten liegt.",
+        "Streiche diese Senke bei einer Starkregenwarnung als Fluchtweg.",
+        "Markiere im Hausplan einen höher gelegenen Ausgang ins Freie."
+      ],
+      "source": "regen",
+      "art": [
+        "car",
+        "stop",
+        "map"
+      ],
+      "urgent": false,
+      "warn": "Sobald Wasser zuläuft, bleib der Rampe fern."
+    },
+    {
+      "id": "h30",
+      "topic": "Hochwasser",
+      "title": "Pegelmeldungen richtig zuordnen",
+      "tip": "Ein einzelner Wasserstand sagt wenig über die Gefahr vor deiner Tür.",
+      "steps": [
+        "Erkundige dich bei der Gemeinde nach dem relevanten Pegel.",
+        "Notiere Messstelle und Zeitpunkt der letzten Meldung.",
+        "Verfolge örtliche Warnungen und die angekündigte Entwicklung."
+      ],
+      "source": "vorflut",
+      "art": [
+        "phone",
+        "clock",
+        "radio"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h31",
+      "topic": "Hochwasser",
+      "title": "Aufgaben bei einer Flutwarnung verteilen",
+      "tip": "Jeder braucht eine klare Aufgabe und einen Zeitpunkt zum Abbrechen.",
+      "steps": [
+        "Bestimmt, wer die Warnmeldungen verfolgt.",
+        "Klärt, wer Kinder und Tiere frühzeitig begleitet.",
+        "Vereinbart, bei welchem Warnhinweis ihr gemeinsam aufbrecht."
+      ],
+      "source": "vorflut",
+      "art": [
+        "radio",
+        "people",
+        "leave"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h32",
+      "topic": "Hochwasser",
+      "title": "Schutzmaterial für Türen bereithalten",
+      "tip": "Erst im Ernstfall nach passenden Teilen zu suchen kostet Zeit.",
+      "steps": [
+        "Notiere Breite und Lage gefährdeter Eingänge.",
+        "Kläre vorab, welches Schutzsystem zum Gebäude passt.",
+        "Lagere die gekennzeichneten Teile trocken und oberhalb der Gefahrenzone."
+      ],
+      "source": "vorflut",
+      "art": [
+        "door",
+        "tools",
+        "stairs"
+      ],
+      "urgent": false,
+      "warn": "Halte einen sicheren Ausgang frei. Bei ansteigendem Wasser geht der Rückzug vor."
+    },
+    {
+      "id": "h33",
+      "topic": "Hochwasser",
+      "title": "Farben und Gartenchemikalien vor Flut schützen",
+      "tip": "Flutwasser darf keine Schadstoffe aus dem Lager in die Umgebung tragen.",
+      "steps": [
+        "Erfasse gefährdete Gebinde in Schuppen und Keller.",
+        "Prüfe die Lagerhinweise auf den verschlossenen Originalbehältern.",
+        "Kläre einen zulässigen, hochwassersicheren Lagerort außerhalb der Wohnräume."
+      ],
+      "source": "vorflut",
+      "art": [
+        "eye",
+        "book",
+        "home"
+      ],
+      "urgent": false,
+      "warn": "Undichte oder unbekannte Behälter nicht anfassen."
+    },
+    {
+      "id": "h34",
+      "topic": "Hochwasser",
+      "title": "Heizöltank gegen Auftrieb sichern lassen",
+      "tip": "Ein Tank kann sich im Wasser aus seiner Verankerung lösen.",
+      "steps": [
+        "Suche die letzten Prüfunterlagen des Tanks heraus.",
+        "Frage einen Fachbetrieb nach Auftriebsschutz und dichten Anschlüssen.",
+        "Lass notwendige Maßnahmen vor der Hochwassersaison erledigen."
+      ],
+      "source": "vorflut",
+      "art": [
+        "document",
+        "phone",
+        "tools"
+      ],
+      "urgent": false,
+      "warn": "Arbeite nicht selbst am Tank oder an Leitungen."
+    },
+    {
+      "id": "h35",
+      "topic": "Hochwasser",
+      "title": "Kinder früh aus dem Überschwemmungsgebiet bringen",
+      "tip": "Ein früher Aufbruch vermeidet Wege durch bereits überflutete Straßen.",
+      "steps": [
+        "Verabrede eine Betreuung außerhalb der Gefahrenzone.",
+        "Kläre, wer die Kinder auf einem freigegebenen Weg begleitet.",
+        "Lass dir die sichere Ankunft bestätigen."
+      ],
+      "source": "flut",
+      "art": [
+        "people",
+        "map",
+        "phone"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h36",
+      "topic": "Hochwasser",
+      "title": "Garten am Bach rechtzeitig verlassen",
+      "tip": "Am Ende des Grundstücks kann ein sonst harmloser Bach das Ufer unterspülen.",
+      "steps": [
+        "Verlasse die Uferzone schon beim ersten deutlichen Wasseranstieg.",
+        "Rufe alle vom Garten ins sichere höher gelegene Gelände.",
+        "Wähle einen Rückweg, der weder am Bach noch über eine niedrige Brücke führt."
+      ],
+      "source": "flut",
+      "art": [
+        "leave",
+        "people",
+        "map"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h37",
+      "topic": "Hochwasser",
+      "title": "Wasser erreicht die Haustechnik",
+      "tip": "Auch ein scheinbar stromloser Raum kann später wieder unter Spannung stehen.",
+      "steps": [
+        "Bleib außerhalb der betroffenen Räume auf trockenem Boden.",
+        "Halte andere von Wasser, Schaltern und Geräten fern.",
+        "Melde eine akute elektrische Gefahr der Feuerwehr unter 112."
+      ],
+      "source": "technik",
+      "art": [
+        "leave",
+        "stop",
+        "phone"
+      ],
+      "urgent": true,
+      "warn": "Geh niemals zur Sicherung durch einen überschwemmten Bereich."
+    },
+    {
+      "id": "h38",
+      "topic": "Hochwasser",
+      "title": "Fahrzeug steht nach der Flut im Wasser",
+      "tip": "Ein Startversuch kann weitere Schäden verursachen.",
+      "steps": [
+        "Bleib vom Fahrzeug fern, solange Wasser den Zugang versperrt.",
+        "Beschreibe dem Pannendienst den höchsten erkennbaren Wasserstand.",
+        "Lass das Fahrzeug nach Freigabe bergen und prüfen."
+      ],
+      "source": "flut",
+      "art": [
+        "stop",
+        "phone",
+        "car"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h39",
+      "topic": "Hochwasser",
+      "title": "Hilfe vom trockenen Standort aus holen",
+      "tip": "Ein zweiter Mensch im Wasser erschwert die Rettung.",
+      "steps": [
+        "Rufe bei Menschen in Not sofort 112.",
+        "Beschreibe Standort, Fließrichtung und letzte Sichtung.",
+        "Halte von einem sicheren Platz aus Sichtkontakt, wenn möglich."
+      ],
+      "source": "flut",
+      "art": [
+        "phone",
+        "map",
+        "eye"
+      ],
+      "urgent": true,
+      "warn": "Steige nicht selbst in die Strömung und nutze kein improvisiertes Boot."
+    },
+    {
+      "id": "h40",
+      "topic": "Aufräumen",
+      "title": "Vor dem Abpumpen den Grundwasserstand klären",
+      "tip": "Auch nach dem Rückzug der Flut kann Wasser von außen auf die Bodenplatte drücken.",
+      "steps": [
+        "Warte die Hinweise der Gemeinde zum Grundwasser ab.",
+        "Lass das Gebäude und den Kellerzugang fachlich beurteilen.",
+        "Vereinbare das Abpumpen erst nach Freigabe."
+      ],
+      "source": "auf",
+      "art": [
+        "radio",
+        "home",
+        "tools"
+      ],
+      "urgent": false,
+      "warn": "Ein zu früh geleerter Keller kann schwere Gebäudeschäden verursachen."
+    },
+    {
+      "id": "h41",
+      "topic": "Aufräumen",
+      "title": "Stark beschädigtes Haus vorerst meiden",
+      "tip": "Auch eine vertraute Treppe kann nach einem Sturm unsicher sein.",
+      "steps": [
+        "Bleib mit allen Bewohnern außerhalb des Gefahrenbereichs.",
+        "Melde absturzgefährdete Bauteile bei akuter Gefahr über 112.",
+        "Betritt das Haus erst wieder nach fachlicher Freigabe."
+      ],
+      "source": "danach",
+      "art": [
+        "leave",
+        "phone",
+        "check"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h42",
+      "topic": "Aufräumen",
+      "title": "Ölfilm oder Chemikalien im Flutwasser",
+      "tip": "Schadstoffe können sich über Abflüsse und Pumpen weiter verteilen.",
+      "steps": [
+        "Verlasse den betroffenen Bereich und warne andere.",
+        "Rufe draußen 112 und nenne die beobachtete Verunreinigung.",
+        "Warte in sicherer Entfernung auf Anweisungen."
+      ],
+      "source": "auf",
+      "art": [
+        "leave",
+        "phone",
+        "clock"
+      ],
+      "urgent": true,
+      "warn": "Nichts abpumpen, wegspülen oder selbst neutralisieren."
+    },
+    {
+      "id": "h43",
+      "topic": "Aufräumen",
+      "title": "Schäden für die Versicherung aufnehmen",
+      "tip": "Eine feste Reihenfolge erleichtert die spätere Zuordnung der Bilder.",
+      "steps": [
+        "Fotografiere nach Freigabe erst den Raum, dann einzelne Schäden.",
+        "Notiere Wasserstand, Datum und betroffene Gegenstände.",
+        "Melde den Schaden und kläre vor dem Entsorgen die nötigen Nachweise."
+      ],
+      "source": "auf",
+      "art": [
+        "eye",
+        "document",
+        "phone"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h44",
+      "topic": "Aufräumen",
+      "title": "Schmutzige Arbeitskleidung getrennt halten",
+      "tip": "Plane vor dem ersten Arbeitsschritt einen sauberen Umkleideplatz ein.",
+      "steps": [
+        "Ziehe für freigegebene Reinigungsarbeiten geeignete Schutzhandschuhe an.",
+        "Lege verschmutzte Kleidung vor dem Wohnbereich ab.",
+        "Wasche die Arbeitskleidung gründlich und reinige deine Hände."
+      ],
+      "source": "schlamm",
+      "art": [
+        "hands",
+        "coat",
+        "hygiene"
+      ],
+      "urgent": false,
+      "warn": "Bei Öl, unbekannten Stoffen oder Schimmel zuerst Fachhilfe holen."
+    },
+    {
+      "id": "h45",
+      "topic": "Aufräumen",
+      "title": "Trocknung vom Wohnbereich trennen",
+      "tip": "Ein Ventilator kann belasteten Staub im ganzen Haus verteilen.",
+      "steps": [
+        "Schließe den Zugang zwischen betroffenem Keller und Wohnbereich.",
+        "Lass die feuchten Bauteile von einem Sanierungsbetrieb erfassen.",
+        "Kläre, wie die technische Trocknung ohne Staubverschleppung erfolgt."
+      ],
+      "source": "schlamm",
+      "art": [
+        "door",
+        "eye",
+        "tools"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h46",
+      "topic": "Aufräumen",
+      "title": "Durchnässte Polster beurteilen lassen",
+      "tip": "Die Oberfläche kann sich trocken anfühlen, während der Kern noch nass ist.",
+      "steps": [
+        "Trenne vollgesogene Stücke von sauberem Hausrat, soweit gefahrlos möglich.",
+        "Kläre zeitnah, was sich vollständig trocknen lässt.",
+        "Organisiere für nicht zu rettende Stücke die fachgerechte Entsorgung."
+      ],
+      "source": "trocknen",
+      "art": [
+        "bed",
+        "clock",
+        "phone"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h47",
+      "topic": "Aufräumen",
+      "title": "Lebensmittel mit Flutkontakt aussortieren",
+      "tip": "Auch ein unauffälliger Geruch gibt keine Sicherheit.",
+      "steps": [
+        "Trenne betroffene Vorräte von sicher gelagerten Lebensmitteln.",
+        "Markiere die ausgesonderten Waren deutlich als ungenießbar.",
+        "Entsorge sie nach den örtlichen Hinweisen."
+      ],
+      "source": "schlamm",
+      "art": [
+        "food",
+        "stop",
+        "bag"
+      ],
+      "urgent": false,
+      "warn": "Keine Kostprobe. Auch Kochen beseitigt mögliche chemische Belastungen nicht."
+    },
+    {
+      "id": "h48",
+      "topic": "Aufräumen",
+      "title": "Überflutetes Gemüsebeet absperren",
+      "tip": "Schlamm kann Schadstoffe auf Salat, Kräutern und Obst hinterlassen.",
+      "steps": [
+        "Markiere, wie weit das Wasser in den Garten reichte.",
+        "Verzichte auf die Ernte aus dem überschwemmten Bereich.",
+        "Melde sichtbare Öl- oder Schadstoffeinträge der zuständigen Behörde."
+      ],
+      "source": "auf",
+      "art": [
+        "flood",
+        "food",
+        "phone"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h49",
+      "topic": "Aufräumen",
+      "title": "Schwachstellen nach der Flut nachbessern",
+      "tip": "Die erste Eintrittsstelle des Wassers ist besonders aufschlussreich.",
+      "steps": [
+        "Trage beobachtete Wasserwege in einen Grundriss ein.",
+        "Vergleiche sie mit den vorhandenen Schutzmaßnahmen.",
+        "Vereinbare die Behebung der wichtigsten Lücke vor dem nächsten Starkregen."
+      ],
+      "source": "regen",
+      "art": [
+        "map",
+        "check",
+        "calendar"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h50",
+      "topic": "Unwetter",
+      "title": "Tagesplan vor einem Orkan ändern",
+      "tip": "Wer früher plant, muss bei Sturm seltener vor die Tür.",
+      "steps": [
+        "Prüfe Zeitraum und Gebiet der amtlichen Warnung.",
+        "Verlege Außentermine und kläre die Betreuung der Kinder.",
+        "Erledige notwendige Besorgungen nur bei noch sicherem Wetter."
+      ],
+      "source": "wind",
+      "art": [
+        "clock",
+        "phone",
+        "bag"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h51",
+      "topic": "Unwetter",
+      "title": "Schutzraum bei schweren Böen wählen",
+      "tip": "Ein innen liegender Raum schützt besser vor herumfliegenden Splittern.",
+      "steps": [
+        "Gehe in ein stabiles Gebäude und meide weit gespannte Hallendächer.",
+        "Wähle bei trockener Lage einen Innenraum fern von Fenstern.",
+        "Hole die übrigen Bewohner zu dir und verfolge die Warnungen."
+      ],
+      "source": "sturm",
+      "art": [
+        "home",
+        "window",
+        "people"
+      ],
+      "urgent": false,
+      "warn": "Bei drohender Überflutung nach oben gehen und Keller meiden."
+    },
+    {
+      "id": "h52",
+      "topic": "Unwetter",
+      "title": "Hagel schlägt gegen die Fenster",
+      "tip": "Glas kann auch nach mehreren unbeschädigten Treffern noch brechen.",
+      "steps": [
+        "Schließe Fenster und Fensterläden, soweit das gefahrlos geht.",
+        "Geh mit Kindern aus dem Wintergarten oder vom Glasdach weg.",
+        "Warte im geschützten Innenbereich das Ende des Hagels ab."
+      ],
+      "source": "sturm",
+      "art": [
+        "window",
+        "leave",
+        "clock"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h53",
+      "topic": "Unwetter",
+      "title": "Gewitter überrascht dich im Garten",
+      "tip": "Ein einzelner Baum bietet keinen sicheren Blitzschutz.",
+      "steps": [
+        "Beende die Gartenarbeit und lass Metallgeräte liegen.",
+        "Halte Abstand zu Zäunen, Masten und Bäumen.",
+        "Suche zügig Schutz im festen Wohnhaus."
+      ],
+      "source": "sturm",
+      "art": [
+        "tools",
+        "tree",
+        "home"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h54",
+      "topic": "Unwetter",
+      "title": "Donner auf einem offenen Weg",
+      "tip": "Die Hocke ist ein letzter Behelf, wenn kein sicherer Schutz erreichbar ist.",
+      "steps": [
+        "Entferne dich von Kuppen und alleinstehenden Bäumen.",
+        "Stell die Füße eng zusammen und geh in die Hocke.",
+        "Wechsle in ein festes Gebäude, sobald es sicher erreichbar ist."
+      ],
+      "source": "sturm",
+      "art": [
+        "mountain",
+        "shoe",
+        "home"
+      ],
+      "urgent": false,
+      "warn": "Leg dich bei Gewitter nicht flach auf den Boden."
+    },
+    {
+      "id": "h55",
+      "topic": "Unwetter",
+      "title": "Gewitter im Auto abwarten",
+      "tip": "Ein geschlossenes Auto mit festem Metalldach bietet Schutz vor Blitzschlag.",
+      "steps": [
+        "Wähle einen sicheren Platz abseits von Bäumen und Senken.",
+        "Bleib im geschlossenen Wagen und berühre keine blanken Metallteile.",
+        "Verfolge die Wetterlage über das Autoradio."
+      ],
+      "source": "sturm",
+      "art": [
+        "map",
+        "car",
+        "radio"
+      ],
+      "urgent": false,
+      "warn": "Bei Überflutungsgefahr nicht im Fahrzeug ausharren."
+    },
+    {
+      "id": "h56",
+      "topic": "Unwetter",
+      "title": "Waldweg nach dem Sturm umgehen",
+      "tip": "Abgebrochene Äste können noch lange in Baumkronen hängen.",
+      "steps": [
+        "Prüfe, ob dein üblicher Weg durch Wald oder Park führt.",
+        "Respektiere Sperren auch bei wieder ruhigem Wetter.",
+        "Teile der Familie den sicheren Umweg mit."
+      ],
+      "source": "danach",
+      "art": [
+        "tree",
+        "stop",
+        "phone"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h57",
+      "topic": "Unwetter",
+      "title": "Schwere Dachschäden nach einer Böe",
+      "tip": "Lose Teile können weit über die Dachkante hinausfallen.",
+      "steps": [
+        "Gehe vom beschädigten Haus weg und bleib außerhalb der Fallzone.",
+        "Warne Passanten aus einer geschützten Position.",
+        "Rufe bei drohenden Abstürzen 112 und beschreibe den Zugang."
+      ],
+      "source": "danach",
+      "art": [
+        "leave",
+        "people",
+        "phone"
+      ],
+      "urgent": false,
+      "warn": "Keine Plane auf dem beschädigten Dach befestigen."
+    },
+    {
+      "id": "h58",
+      "topic": "Unwetter",
+      "title": "Nass gewordene Geräte erkennen",
+      "tip": "Äußerlich trockene Gehäuse schließen Feuchtigkeit im Inneren nicht aus.",
+      "steps": [
+        "Erfasse nach Freigabe alle vom Wassereintritt betroffenen Geräte.",
+        "Warne die Mitbewohner vor der Benutzung.",
+        "Lass die Geräte vor dem nächsten Einschalten fachlich prüfen."
+      ],
+      "source": "danach",
+      "art": [
+        "eye",
+        "stop",
+        "tools"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h59",
+      "topic": "Brandschutz",
+      "title": "Flucht aus dem ausgebauten Dachgeschoss üben",
+      "tip": "Wer oben schläft, muss auch mehrere Treppenabsätze sicher bewältigen können.",
+      "steps": [
+        "Gehe bei Licht vom Dachzimmer bis zum Ausgang ins Freie.",
+        "Prüfe, wo ein loser Läufer oder eine Stufe zum Stolpern verleitet.",
+        "Zeige Übernachtungsgästen den vollständigen Weg vor der ersten Nacht."
+      ],
+      "source": "wege",
+      "art": [
+        "stairs",
+        "shoe",
+        "people"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h60",
+      "topic": "Brandschutz",
+      "title": "Kommt jeder durch die Hoftür hinaus?",
+      "tip": "Eine Tür im Rettungsweg muss von innen auch ohne Schlüsselsuche zu öffnen sein.",
+      "steps": [
+        "Suche auf dem vorgesehenen Rettungsweg alle Türen bis zur Straße.",
+        "Teste bei Tageslicht, ob sie sich von innen ohne Schlüssel öffnen lassen.",
+        "Melde einen versperrten Ausgang sofort der zuständigen Verwaltung."
+      ],
+      "source": "wege",
+      "art": [
+        "eye",
+        "door",
+        "phone"
+      ],
+      "urgent": false,
+      "warn": "Keine Schlösser verändern oder Schutztüren verkeilen."
+    },
+    {
+      "id": "h61",
+      "topic": "Brandschutz",
+      "title": "Feuerwehrzufahrt im Hinterhof prüfen",
+      "tip": "Die Durchfahrt kann an der engsten Stelle scheitern, obwohl das Hoftor frei ist.",
+      "steps": [
+        "Folge der beschilderten Feuerwehrzufahrt bis zur Aufstellfläche im Hof.",
+        "Prüfe, ob parkende Wagen oder Anhänger in den Kurvenbereich ragen.",
+        "Zeige der Verwaltung auf dem Hofplan, wo Stellplätze den Weg verengen."
+      ],
+      "source": "wege",
+      "art": [
+        "eye",
+        "car",
+        "map"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h62",
+      "topic": "Brandschutz",
+      "title": "Rauchwarnmelder bei veränderter Raumnutzung",
+      "tip": "Aus dem Arbeitszimmer wird ein Kinderzimmer. Prüfe dabei auch den Brandschutz.",
+      "steps": [
+        "Gehe alle Schlafräume und Fluchtwege in der Wohnung durch.",
+        "Kläre, wo nach den örtlichen Vorgaben Melder fehlen.",
+        "Lass fehlende Geräte passend zur Anleitung installieren."
+      ],
+      "source": "brand",
+      "art": [
+        "bed",
+        "smoke",
+        "tools"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h63",
+      "topic": "Brandschutz",
+      "title": "Für Gäste mit Hörbeeinträchtigung vorsorgen",
+      "tip": "Im Gästezimmer fehlt womöglich die vertraute Warntechnik von zu Hause.",
+      "steps": [
+        "Frage den Gast vor der Anreise, wie er nachts einen Alarm wahrnimmt.",
+        "Kläre, ob ein Licht- oder Vibrationsalarm am Gästeplatz verfügbar ist.",
+        "Teste die Wahrnehmbarkeit nach Anleitung auch bei geschlossener Zimmertür."
+      ],
+      "source": "brand",
+      "art": [
+        "people",
+        "light",
+        "bed"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h64",
+      "topic": "Brandschutz",
+      "title": "Stromverteiler auf der Terrasse prüfen",
+      "tip": "Eine für das Wohnzimmer gedachte Steckerleiste gehört nicht in den Garten.",
+      "steps": [
+        "Prüfe vor der Nutzung, ob der Hersteller den Betrieb im Freien erlaubt.",
+        "Verwende nur ausdrücklich geeignete, unbeschädigte Geräte.",
+        "Achte beim Aufstellen auf Regen, Spritzwasser und mögliche Pfützen."
+      ],
+      "source": "brand",
+      "art": [
+        "book",
+        "plug",
+        "eye"
+      ],
+      "urgent": false,
+      "warn": "Nass gewordene Anschlüsse nicht berühren. Fachhilfe holen."
+    },
+    {
+      "id": "h65",
+      "topic": "Brandschutz",
+      "title": "Kochfeld als Ablage vermeiden",
+      "tip": "Ein versehentlich eingeschaltetes Feld kann Papier oder Stoff entzünden.",
+      "steps": [
+        "Räume Einkaufstaschen und Topflappen vom Herd.",
+        "Gib den Utensilien einen festen Platz abseits der Hitze.",
+        "Kontrolliere nach dem Kochen, ob alle Kochfelder aus sind."
+      ],
+      "source": "brand",
+      "art": [
+        "bag",
+        "heat",
+        "check"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h66",
+      "topic": "Brandschutz",
+      "title": "Kerzen vor dem Verlassen löschen",
+      "tip": "Auch ein kurzer Gang zur Haustür unterbricht die Aufsicht.",
+      "steps": [
+        "Wähle einen festen Platz fern von Vorhängen.",
+        "Lass die Flamme nur unter Aufsicht brennen.",
+        "Lösche alle Kerzen, bevor du den Raum verlässt."
+      ],
+      "source": "brand",
+      "art": [
+        "window",
+        "eye",
+        "fire"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h67",
+      "topic": "Brandschutz",
+      "title": "Brennbares unter Dachschrägen reduzieren",
+      "tip": "Gerade die hintersten Ecken geraten beim Aufräumen leicht in Vergessenheit.",
+      "steps": [
+        "Leuchte die zugänglichen Ecken des Dachbodens aus.",
+        "Sortiere alte Verpackungen und unnötige Papierreste aus.",
+        "Bring sie zum vorgesehenen Sammelplatz außerhalb des Treppenhauses."
+      ],
+      "source": "brand",
+      "art": [
+        "light",
+        "document",
+        "leave"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h68",
+      "topic": "Brandschutz",
+      "title": "Fett brennt in der Pfanne",
+      "tip": "Wasser kann brennendes Fett explosionsartig verteilen.",
+      "steps": [
+        "Warne die Menschen in der Küche und halte Abstand.",
+        "Nur wenn gefahrlos möglich, stell den Herd ab und lege einen passenden Deckel auf.",
+        "Geh in Sicherheit, schließe die Tür und rufe 112."
+      ],
+      "source": "feuer",
+      "art": [
+        "people",
+        "fire",
+        "phone"
+      ],
+      "urgent": true,
+      "warn": "Kein Wasser verwenden, die Pfanne nie tragen und bei Gefahr sofort hinausgehen."
+    },
+    {
+      "id": "h69",
+      "topic": "Brandschutz",
+      "title": "Rauchwolke vom Nachbargrundstück",
+      "tip": "Diese Schritte gelten bei Rauch von draußen, solange das eigene Haus sicher ist.",
+      "steps": [
+        "Ruf andere von drinnen ins sichere Haus und schließe die Außentüren.",
+        "Melde einen entdeckten Brand über 112 und beachte amtliche Hinweise.",
+        "Schließe die Fenster und stelle die Lüftung mit Außenluftzufuhr ab."
+      ],
+      "source": "rat",
+      "art": [
+        "door",
+        "phone",
+        "window"
+      ],
+      "urgent": true,
+      "warn": "Bei Feuer im eigenen Haus sofort über einen rauchfreien Weg hinaus und 112 rufen."
+    },
+    {
+      "id": "h70",
+      "topic": "Brandschutz",
+      "title": "Brand im angebauten Schuppen",
+      "tip": "Durch die Verbindungstür kann Rauch ins Wohnhaus ziehen.",
+      "steps": [
+        "Geh nicht in den Schuppen und halte die Verbindungstür geschlossen.",
+        "Warne alle im Haus und nutze einen rauchfreien Ausgang abseits des Schuppens.",
+        "Ruf draußen 112 und beschreibe den Anbau und den Zugang zum Grundstück."
+      ],
+      "source": "feuer",
+      "art": [
+        "door",
+        "stairs",
+        "phone"
+      ],
+      "urgent": true,
+      "warn": "Bei versperrtem Fluchtweg in einen rauchfreien Raum gehen, Tür schließen und sofort 112 rufen."
+    },
+    {
+      "id": "h71",
+      "topic": "Brandschutz",
+      "title": "Feuerwehr am Haus einweisen",
+      "tip": "Eine genaue Ortsangabe spart den Einsatzkräften Suchzeit.",
+      "steps": [
+        "Warte nach dem Notruf an einem sicheren, gut sichtbaren Ort.",
+        "Zeige den Einsatzkräften den betroffenen Gebäudeteil.",
+        "Nenne mögliche Aufenthaltsorte vermisster Personen und gib vorhandene Schlüssel weiter."
+      ],
+      "source": "rauch",
+      "art": [
+        "clock",
+        "home",
+        "help"
+      ],
+      "urgent": false,
+      "warn": "Kehre für Schlüssel oder eine eigene Suche nicht ins Gebäude zurück."
+    },
+    {
+      "id": "h72",
+      "topic": "Haustechnik",
+      "title": "Die Haustreppe bei Stromausfall ausleuchten",
+      "tip": "Eine Lampe im Erdgeschoss hilft wenig, wenn der Strom oben ausfällt.",
+      "steps": [
+        "Lege an jedem zugänglichen Treppenanfang eine Leuchte außerhalb des Laufwegs bereit.",
+        "Teste die Leuchten ohne Netzstrom und kontrolliere ihre Batterien.",
+        "Übt gemeinsam, die Stufen auszuleuchten und eine Hand fürs Geländer frei zu halten."
+      ],
+      "source": "technik",
+      "art": [
+        "light",
+        "battery",
+        "people"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h73",
+      "topic": "Haustechnik",
+      "title": "Ersatzstrom für die Heizung planen",
+      "tip": "Auch bei gefülltem Tank können Heizungssteuerung und Pumpen ohne Strom ausfallen.",
+      "steps": [
+        "Frage den Heizungsbetrieb, welche Teile der Anlage Strom brauchen.",
+        "Lass den gemeinsamen Leistungsbedarf durch einen Elektrofachbetrieb ermitteln.",
+        "Kläre, ob die geplante Ersatzversorgung für die Steuerung geeignet ist."
+      ],
+      "source": "technik",
+      "art": [
+        "heat",
+        "plug",
+        "check"
+      ],
+      "urgent": false,
+      "warn": "Niemals selbst an die Hausinstallation anschließen."
+    },
+    {
+      "id": "h74",
+      "topic": "Haustechnik",
+      "title": "Solarlader bei Tageslicht erproben",
+      "tip": "Ein Solarlader bringt im Schatten des Hauses oft deutlich weniger Leistung.",
+      "steps": [
+        "Teste das vorgesehene Ladegerät nach Anleitung an einem sonnigen Platz.",
+        "Prüfe, ob das angeschlossene Handy tatsächlich Ladung gewinnt, und schütze es vor Hitze.",
+        "Packe für trübe Tage eine geladene Reserve ins Notgepäck."
+      ],
+      "source": "strom",
+      "art": [
+        "battery",
+        "phone",
+        "bag"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h75",
+      "topic": "Haustechnik",
+      "title": "Wenn das Festnetz verstummt",
+      "tip": "Auch ein geladenes Schnurlostelefon braucht eine funktionierende Basisstation.",
+      "steps": [
+        "Prüfe, ob Router und Basis vom Hausstrom abhängen.",
+        "Halte die wichtigsten Rufnummern zusätzlich auf Papier bereit.",
+        "Beschränke Gespräche über das Mobilfunknetz auf das Nötige."
+      ],
+      "source": "technik",
+      "art": [
+        "plug",
+        "document",
+        "phone"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h76",
+      "topic": "Haustechnik",
+      "title": "Wenn die Türklingel beim Stromausfall schweigt",
+      "tip": "Ein abgemachter Besuch hilft nur, wenn beide Seiten voneinander erfahren.",
+      "steps": [
+        "Kläre mit dem Pflegedienst, wie sich Besuch ohne Gegensprechanlage ankündigt.",
+        "Bitte mit Zustimmung der betreuten Person einen Nachbarn, an der Haustür zu helfen.",
+        "Vereinbart ein festes Zeitfenster und was bei ausbleibendem Besuch passiert."
+      ],
+      "source": "technik",
+      "art": [
+        "phone",
+        "neighbor",
+        "clock"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h77",
+      "topic": "Haustechnik",
+      "title": "Elektromobil vor der Räumung einplanen",
+      "tip": "Eine Ladestation in der Garage kann im Notfall unzugänglich sein.",
+      "steps": [
+        "Prüfe vorab die verfügbare Akkureserve deiner Mobilitätshilfe.",
+        "Notiere Maße, Gewicht und Ladebedarf für den Transportdienst.",
+        "Kläre einen ebenerdigen Abholort und ein passendes Fahrzeug."
+      ],
+      "source": "rat",
+      "art": [
+        "battery",
+        "document",
+        "car"
+      ],
+      "urgent": false,
+      "warn": "Bei Überflutung niemals für ein Ladegerät in die Garage zurückgehen."
+    },
+    {
+      "id": "h78",
+      "topic": "Haustechnik",
+      "title": "Flutreserve im Obergeschoss einrichten",
+      "tip": "Der Speisekeller kann als Erstes unerreichbar sein.",
+      "steps": [
+        "Lagere einen Teil der haltbaren, direkt essbaren Vorräte über dem gefährdeten Bereich.",
+        "Lege dort auch einen mechanischen Dosenöffner bereit.",
+        "Stelle Trinkwasser und Geschirr für alle Hausbewohner dazu."
+      ],
+      "source": "vorflut",
+      "art": [
+        "can",
+        "tools",
+        "bowl"
+      ],
+      "urgent": false,
+      "warn": "Bei einer Räumungsanordnung das Haus wie angewiesen verlassen."
+    },
+    {
+      "id": "h79",
+      "topic": "Haustechnik",
+      "title": "Unterlagen für das Eigenheim zusammenstellen",
+      "tip": "Bei einem Gebäudeschaden stehen die nötigen Angaben oft in mehreren Ordnern.",
+      "steps": [
+        "Lege den Grundbuchauszug und die Unterlagen der Gebäudeversicherung zusammen.",
+        "Vergleiche Anschrift und versicherte Nebengebäude mit dem aktuellen Bestand.",
+        "Hinterlege eine geschützte Kopie außerhalb des gefährdeten Hauses."
+      ],
+      "source": "doku",
+      "art": [
+        "document",
+        "check",
+        "home"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h80",
+      "topic": "Haustechnik",
+      "title": "Rauchmelder und CO-Melder unterscheiden",
+      "tip": "Kohlenmonoxid (CO) kannst du weder sehen noch riechen.",
+      "steps": [
+        "Erfasse Feuerstätten und Geräte mit Verbrennung im Haushalt.",
+        "Prüfe anhand der Anleitung, wovor die vorhandenen Melder warnen.",
+        "Lass dich zur Ergänzung durch geeignete CO-Melder beraten."
+      ],
+      "source": "co",
+      "art": [
+        "fire",
+        "book",
+        "gas"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h81",
+      "topic": "Haustechnik",
+      "title": "Kohlenmonoxid-Alarm im Haus",
+      "tip": "Geh sofort an die frische Luft, auch wenn du nichts riechst.",
+      "steps": [
+        "Warne auf dem Weg hinaus alle unmittelbar Erreichbaren.",
+        "Verlasse das Gebäude und rufe draußen 112.",
+        "Melde Beschwerden und warte im Freien auf die Freigabe."
+      ],
+      "source": "abgas",
+      "art": [
+        "people",
+        "phone",
+        "clock"
+      ],
+      "urgent": true,
+      "warn": "Nicht nach der Ursache suchen oder ins Haus zurückgehen."
+    },
+    {
+      "id": "h82",
+      "topic": "Wärme & Wetter",
+      "title": "Beheizten Treffpunkt für kalte Tage festlegen",
+      "tip": "Eine warme Etage nützt wenig, wenn jemand sie ohne Aufzug nicht erreicht.",
+      "steps": [
+        "Wähle vorab einen für alle zugänglichen, gut geschützten Raum.",
+        "Prüfe, ob der Zugang ohne elektrische Türantriebe möglich bleibt.",
+        "Stelle dort einen trockenen Vorrat an Decken für Besucher bereit."
+      ],
+      "source": "strom",
+      "art": [
+        "home",
+        "door",
+        "coat"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h83",
+      "topic": "Wärme & Wetter",
+      "title": "Frischluft bei Heizungsausfall",
+      "tip": "Dauerhaft gekippte Fenster lassen viel Wärme entweichen.",
+      "steps": [
+        "Prüfe, ob draußen saubere Luft und sicheres Wetter herrschen.",
+        "Öffne die Fenster zum kurzen Stoßlüften ganz.",
+        "Schließe sie wieder und plane die nächste Lüftung ein."
+      ],
+      "source": "rat",
+      "art": [
+        "eye",
+        "window",
+        "clock"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h84",
+      "topic": "Wärme & Wetter",
+      "title": "Sicher durch eine kalte Nacht",
+      "tip": "Ein Grill oder Heizpilz ist keine Raumheizung.",
+      "steps": [
+        "Lass Geräte für den Außenbereich draußen und außer Betrieb.",
+        "Nutze warme Kleidung und Schlafsäcke für die Nacht.",
+        "Wechsle frühzeitig zu einem warmen, sicheren Ort, wenn das nicht reicht."
+      ],
+      "source": "abgas",
+      "art": [
+        "stop",
+        "bed",
+        "leave"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h85",
+      "topic": "Wärme & Wetter",
+      "title": "Feuerstätte vor der Heizsaison prüfen lassen",
+      "tip": "Ein Wartungstermin gehört vor die erste kalte Nacht.",
+      "steps": [
+        "Suche die Unterlagen zu Ofen oder Therme heraus.",
+        "Vereinbare die fällige Inspektion mit einem Fachbetrieb.",
+        "Halte fest, welche Mängel vor dem Betrieb behoben werden müssen."
+      ],
+      "source": "abgas",
+      "art": [
+        "document",
+        "calendar",
+        "tools"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h86",
+      "topic": "Wärme & Wetter",
+      "title": "Sonnenschutz außen am Haus planen",
+      "tip": "Außen liegender Sonnenschutz fängt Strahlung schon vor der Scheibe ab.",
+      "steps": [
+        "Notiere im Tagesverlauf, welche Fenster lange Sonne bekommen.",
+        "Vergleiche abends, welche Räume sich am stärksten aufgeheizt haben.",
+        "Lass für diese Fenster passende Außenrollos oder Rollläden prüfen."
+      ],
+      "source": "sommerbau",
+      "art": [
+        "window",
+        "heat",
+        "sun"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h87",
+      "topic": "Wärme & Wetter",
+      "title": "Gartenarbeit bei Hitze verschieben",
+      "tip": "Auch kurze schwere Arbeiten können in der Mittagssonne zu viel sein.",
+      "steps": [
+        "Verlege das Tragen und Graben in die kühleren Stunden.",
+        "Stelle Trinkwasser am schattigen Pausenplatz bereit.",
+        "Unterbrich die Arbeit früh, wenn du dich unwohl fühlst."
+      ],
+      "source": "heiss",
+      "art": [
+        "clock",
+        "bottle",
+        "stop"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h88",
+      "topic": "Wärme & Wetter",
+      "title": "Bei Trockenheit sicher am Feldrand parken",
+      "tip": "Heiße Fahrzeugteile können trockenes Gras entzünden.",
+      "steps": [
+        "Prüfe vor dem Abstellen den Untergrund.",
+        "Meide ausgetrocknete Wiesen und Stoppelfelder.",
+        "Nutze einen ausgewiesenen Stellplatz mit festem Untergrund."
+      ],
+      "source": "heiss",
+      "art": [
+        "eye",
+        "fire",
+        "car"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h89",
+      "topic": "Wärme & Wetter",
+      "title": "Winterdienst mit Vertretung organisieren",
+      "tip": "Räumzeiten und zulässige Streumittel richten sich nach dem Ort.",
+      "steps": [
+        "Erkundige dich bei der Gemeinde nach den örtlichen Vorgaben.",
+        "Lege fest, wer an welchem Tag den Gehweg übernimmt.",
+        "Vereinbare bei Abwesenheit rechtzeitig eine Vertretung."
+      ],
+      "source": "schnee",
+      "art": [
+        "phone",
+        "calendar",
+        "neighbor"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h90",
+      "topic": "Wärme & Wetter",
+      "title": "Glatte Wege rund ums Haus räumen",
+      "tip": "Frischer Schnee lässt sich leichter entfernen als festgetretener.",
+      "steps": [
+        "Räume den Gehweg zeitnah mit Besen oder Schneeschieber.",
+        "Streue auf verbleibende glatte Stellen geeigneten salzfreien Splitt.",
+        "Kehre sauberen Splitt nach der Schneeschmelze zur Wiederverwendung auf."
+      ],
+      "source": "eis",
+      "art": [
+        "snow",
+        "shoe",
+        "tools"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h91",
+      "topic": "Wärme & Wetter",
+      "title": "Eiszapfen über dem Hauseingang",
+      "tip": "Auch bei Tauwetter können schwere Stücke plötzlich abstürzen.",
+      "steps": [
+        "Betrachte Dachkante und Rinne aus sicherem Abstand.",
+        "Warne andere und nutze einen ungefährdeten Zugang.",
+        "Bitte die Hausverwaltung um fachgerechte Sicherung der Stelle."
+      ],
+      "source": "kalt",
+      "art": [
+        "eye",
+        "door",
+        "phone"
+      ],
+      "urgent": false,
+      "warn": "Stell dich zum Abschlagen niemals unter die Dachkante."
+    },
+    {
+      "id": "h92",
+      "topic": "Nachbarschaft",
+      "title": "Ein Zeichen für Hilfebedarf vereinbaren",
+      "tip": "Ein verabredetes Signal kann helfen, wenn Telefon und Klingel ausfallen.",
+      "steps": [
+        "Frag die Nachbarn, wer bei der Absprache mitmachen möchte.",
+        "Legt ein eindeutiges Klopfzeichen und seine Bedeutung fest.",
+        "Probiert bei Tageslicht aus, ob es in beiden Wohnungen hörbar ist."
+      ],
+      "source": "vorflut",
+      "art": [
+        "neighbor",
+        "door",
+        "check"
+      ],
+      "urgent": false,
+      "warn": "Ein Nachbarsignal ersetzt bei akuter Gefahr keinen Notruf."
+    },
+    {
+      "id": "h93",
+      "topic": "Nachbarschaft",
+      "title": "Warngebiet an der Gemeindegrenze klären",
+      "tip": "Die Postanschrift allein zeigt nicht immer, ob eine Warnung den eigenen Hof erfasst.",
+      "steps": [
+        "Vergleiche den markierten Gefahrenbereich mit der Lage des Grundstücks.",
+        "Informiere auch Menschen in Nebengebäuden über den genauen Geltungsbereich.",
+        "Verfolge bei unklarer Grenze weitere amtliche Durchsagen."
+      ],
+      "source": "warn",
+      "art": [
+        "map",
+        "neighbor",
+        "radio"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h94",
+      "topic": "Nachbarschaft",
+      "title": "Radio im Gemeinschaftsraum organisieren",
+      "tip": "Ein gemeinsamer Empfangsplatz hilft, wenn mehrere Haushalte ohne Netz sind.",
+      "steps": [
+        "Wähle im sicheren Gebäudeteil einen Raum mit gutem Radioempfang.",
+        "Kläre, wer Ersatzbatterien oder ein Kurbelradio beisteuert.",
+        "Haltet neue Durchsagen mit Uhrzeit und betroffenen Straßen für später Eintreffende fest."
+      ],
+      "source": "warn",
+      "art": [
+        "radio",
+        "battery",
+        "document"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h95",
+      "topic": "Nachbarschaft",
+      "title": "Wo gibt es Hilfe ohne Telefonnetz?",
+      "tip": "Wenn keine Notrufverbindung zustande kommt, braucht die Nachbarschaft einen Plan.",
+      "steps": [
+        "Kläre vorab, wo eine besetzte Polizeiwache oder ein Krankenhaus erreichbar ist.",
+        "Zeichne den sicheren Weg dorthin auf einer Papierkarte ein.",
+        "Verfolge amtliche Hinweise auf zusätzliche Notrufstellen vor Ort."
+      ],
+      "source": "rat",
+      "art": [
+        "phone",
+        "map",
+        "radio"
+      ],
+      "urgent": false,
+      "warn": "Bei einem Notfall zuerst 112 versuchen. Nur auf sicherem Weg Hilfe holen und Verletzte möglichst nicht allein lassen."
+    },
+    {
+      "id": "h96",
+      "topic": "Nachbarschaft",
+      "title": "Hilfe für ein einzelnes Stockwerk abstimmen",
+      "tip": "Im Haus mit mehreren Eingängen kann ein Helfer leicht am falschen Aufgang warten.",
+      "steps": [
+        "Zeige der vereinbarten Begleitung den passenden Eingang und das Stockwerk.",
+        "Notiert gemeinsam, welche Unterstützung beim Verlassen nötig ist.",
+        "Vereinbart mit einer zweiten Vertrauensperson die Vertretung bei Abwesenheit."
+      ],
+      "source": "rat",
+      "art": [
+        "leave",
+        "document",
+        "neighbor"
+      ],
+      "urgent": false,
+      "warn": "Keine improvisierten Trageversuche auf Treppen."
+    },
+    {
+      "id": "h97",
+      "topic": "Nachbarschaft",
+      "title": "Rettungskräften den richtigen Hauseingang zeigen",
+      "tip": "Bei einem Hinterhaus kann die Hausnummer allein missverständlich sein.",
+      "steps": [
+        "Zeichne vom Straßentor aus den Weg zum richtigen Aufgang ein.",
+        "Lege die beschriftete Skizze zum Notgepäck für die Übergabe an Helfer.",
+        "Bitte einen Besucher, den Eingang allein mit der Skizze zu finden."
+      ],
+      "source": "rat",
+      "art": [
+        "document",
+        "bag",
+        "people"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h98",
+      "topic": "Nachbarschaft",
+      "title": "Veraltete Aushänge im Haus erkennen",
+      "tip": "Ein alter Zettel kann noch lange nach der Entwarnung im Eingang hängen.",
+      "steps": [
+        "Prüfe Datum und Uhrzeit der ausgehängten Meldung.",
+        "Vergleiche sie mit dem aktuellen Stand im örtlichen Radio.",
+        "Bitte die für den Aushang zuständige Person, überholte Hinweise zu ersetzen."
+      ],
+      "source": "rat",
+      "art": [
+        "clock",
+        "radio",
+        "neighbor"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h99",
+      "topic": "Nachbarschaft",
+      "title": "Nach einer belastenden Nacht zusammenkommen",
+      "tip": "Eine konkrete kleine Aufgabe ist oft hilfreicher als ein pauschales Hilfsangebot.",
+      "steps": [
+        "Frage einen betroffenen Nachbarn, ob er sprechen möchte.",
+        "Höre zu und kläre, was heute am dringendsten fehlt.",
+        "Vereinbart einen machbaren nächsten Schritt und eine Rückmeldezeit."
+      ],
+      "source": "rat",
+      "art": [
+        "neighbor",
+        "people",
+        "clock"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h100",
+      "topic": "Evakuierung",
+      "title": "Der Räumungsaufruf kommt",
+      "tip": "Entscheidend sind die aktuellen Anweisungen für deine Straße.",
+      "steps": [
+        "Prüfe, welches Gebiet bis wann verlassen werden muss.",
+        "Nimm griffbereite persönliche Dinge mit, soweit Zeit bleibt.",
+        "Verlasse das Gebiet auf den genannten Wegen und beachte die Sperren."
+      ],
+      "source": "evak",
+      "art": [
+        "radio",
+        "bag",
+        "leave"
+      ],
+      "urgent": true,
+      "warn": "Bei unmittelbarer Gefahr sofort weg. Nicht erst packen."
+    },
+    {
+      "id": "h101",
+      "topic": "Evakuierung",
+      "title": "Aufnahme bei Freunden absprechen",
+      "tip": "Ein Schlafplatz außerhalb der betroffenen Zone kann den Auszug erleichtern.",
+      "steps": [
+        "Frage vorab, wer deinen Haushalt vorübergehend aufnehmen könnte.",
+        "Notiere die Anschrift und eine zweite Kontaktmöglichkeit.",
+        "Prüfe vor dem Aufbruch, ob der Weg frei und das Ziel erreichbar ist."
+      ],
+      "source": "raus",
+      "art": [
+        "people",
+        "document",
+        "map"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h102",
+      "topic": "Evakuierung",
+      "title": "Unterstützten Transport rechtzeitig anmelden",
+      "tip": "Ein Rollstuhl oder ein notwendiger Liegendtransport gehört gleich in die erste Meldung.",
+      "steps": [
+        "Nutze die für die Evakuierung veröffentlichte Kontaktstelle.",
+        "Nenne Adresse, Etage, Barrieren und den konkreten Hilfebedarf.",
+        "Kläre den Abholpunkt und halte benötigte Hilfsmittel bereit."
+      ],
+      "source": "evak",
+      "art": [
+        "phone",
+        "stairs",
+        "help"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h103",
+      "topic": "Evakuierung",
+      "title": "Den Notrucksack auf Tragbarkeit prüfen",
+      "tip": "Beide Hände frei zu haben hilft beim Gehen und Begleiten.",
+      "steps": [
+        "Packe pro Person nur so viel ein, wie sie tragen kann.",
+        "Probiere den Rucksack auf einem kurzen sicheren Weg aus.",
+        "Verteile zu schwere Stücke neu und lass Entbehrliches zurück."
+      ],
+      "source": "sack",
+      "art": [
+        "bag",
+        "shoe",
+        "people"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h104",
+      "topic": "Evakuierung",
+      "title": "Dokumentenmappe für den schnellen Zugriff",
+      "tip": "Ein Register verhindert langes Suchen zwischen Verträgen.",
+      "steps": [
+        "Sammle Familienurkunden und ordne Verträge nach Themen.",
+        "Ergänze Kopien von Ausweisen und wichtigen Bescheiden.",
+        "Hinterlege eine geschützte Sicherungskopie an einem getrennten Ort."
+      ],
+      "source": "doku",
+      "art": [
+        "document",
+        "book",
+        "home"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h105",
+      "topic": "Evakuierung",
+      "title": "Die letzten Dinge am Ausgang",
+      "tip": "Handy und Schlüssel lassen sich selten dauerhaft einpacken.",
+      "steps": [
+        "Schreibe einen kurzen Merkzettel für täglich genutzte Dinge.",
+        "Befestige ihn gut sichtbar am Notrucksack.",
+        "Prüfe beim geplanten Aufbruch Schlüssel, Ausweis, Handy und Geldbeutel."
+      ],
+      "source": "sack",
+      "art": [
+        "document",
+        "bag",
+        "check"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h106",
+      "topic": "Evakuierung",
+      "title": "Kinder für eine Trennung vorbereiten",
+      "tip": "Ein vertrauter Brustbeutel kann die Zuordnung erleichtern.",
+      "steps": [
+        "Schreibe Name, Geburtsdatum und eine erreichbare Kontaktperson auf.",
+        "Verstaue die Karte geschützt am Kind, ohne die Daten offen zu zeigen.",
+        "Übe, sie im Bedarfsfall einer Einsatzkraft zu zeigen."
+      ],
+      "source": "sack",
+      "art": [
+        "document",
+        "baby",
+        "help"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h107",
+      "topic": "Evakuierung",
+      "title": "Wartezeit mit Baby überbrücken",
+      "tip": "Packe für einen längeren Aufenthalt als ursprünglich angekündigt.",
+      "steps": [
+        "Lege die gewohnte Babynahrung und benötigtes Zubehör bereit.",
+        "Packe Windeln, Pflegeartikel und Wechselwäsche in ein separates Fach.",
+        "Nimm einen vertrauten kleinen Gegenstand zum Beruhigen mit."
+      ],
+      "source": "evak",
+      "art": [
+        "food",
+        "hygiene",
+        "baby"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h108",
+      "topic": "Evakuierung",
+      "title": "Wichtige Medikamente zu Hause vergessen",
+      "tip": "Die Betreuung vor Ort kann helfen, ohne dass du die Sperre überquerst.",
+      "steps": [
+        "Wende dich direkt an die Mitarbeitenden der Anlaufstelle.",
+        "Zeige den vorhandenen Medikamentenplan oder nenne die Apotheke.",
+        "Kläre mit Fachpersonal, wie du die Versorgung fortsetzen kannst."
+      ],
+      "source": "raus",
+      "art": [
+        "help",
+        "medicine",
+        "phone"
+      ],
+      "urgent": false,
+      "warn": "Geh nicht eigenmächtig in das gesperrte Gebiet zurück."
+    },
+    {
+      "id": "h109",
+      "topic": "Evakuierung",
+      "title": "Nach der Räumung sicher zurückkehren",
+      "tip": "Ein ruhiger Straßenzug bedeutet noch keine Freigabe.",
+      "steps": [
+        "Warte auf die ausdrückliche Rückkehrerlaubnis der Einsatzleitung.",
+        "Prüfe, für welche Abschnitte die Sperren aufgehoben wurden.",
+        "Gib der vereinbarten Kontaktperson nach der Ankunft Bescheid."
+      ],
+      "source": "evak",
+      "art": [
+        "radio",
+        "map",
+        "phone"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h110",
+      "topic": "Haustiere",
+      "title": "Transportbox ohne Zeitdruck üben",
+      "tip": "Eine vertraute Box spart im Ernstfall wertvolle Minuten.",
+      "steps": [
+        "Stelle die offene Box an einen ruhigen Ort.",
+        "Lass das Tier den Innenraum freiwillig erkunden.",
+        "Gewöhne es in kurzen, ruhigen Übungen an das Tragen in der Box."
+      ],
+      "source": "tier",
+      "art": [
+        "home",
+        "pet",
+        "clock"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h111",
+      "topic": "Haustiere",
+      "title": "Eine eigene Tasche fürs Tier packen",
+      "tip": "Vertrautes Futter erleichtert die Versorgung an einem fremden Ort.",
+      "steps": [
+        "Lege das gewohnte Futter in geeigneten Portionen bereit.",
+        "Packe Trinkwasser und einen passenden Napf dazu.",
+        "Prüfe regelmäßig, was noch haltbar ist und ersetzt werden muss."
+      ],
+      "source": "tier",
+      "art": [
+        "food",
+        "bowl",
+        "calendar"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h112",
+      "topic": "Haustiere",
+      "title": "Tierunterlagen zusammenhalten",
+      "tip": "Eine zweite Betreuungsperson braucht auch die Nummer der Tierarztpraxis.",
+      "steps": [
+        "Lege Impfpass und wichtige Befunde zusammen.",
+        "Ergänze die Kontaktdaten der behandelnden Praxis.",
+        "Schütze die Unterlagen in einer Hülle bei der Tiertasche."
+      ],
+      "source": "tier",
+      "art": [
+        "document",
+        "phone",
+        "bag"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h113",
+      "topic": "Haustiere",
+      "title": "Tier nach einer Trennung wieder zuordnen",
+      "tip": "Auch eine verwechselte Transportbox braucht eine eindeutige Kennzeichnung.",
+      "steps": [
+        "Beschrifte die Box mit Tiername und erreichbarer Telefonnummer.",
+        "Prüfe, ob die Angaben auf der vorhandenen Marke noch stimmen.",
+        "Kläre die Kennzeichnung per Mikrochip mit der Tierarztpraxis."
+      ],
+      "source": "tier",
+      "art": [
+        "document",
+        "eye",
+        "pet"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h114",
+      "topic": "Haustiere",
+      "title": "Ersatzunterkunft für das Tier sichern",
+      "tip": "Viele Sammelunterkünfte können Haustiere nur eingeschränkt aufnehmen.",
+      "steps": [
+        "Frage einen vertrauten Haushalt außerhalb des Gefahrenbereichs an.",
+        "Kläre mit der Anlaufstelle, welche Tiere aufgenommen werden.",
+        "Notiere die bestätigte Adresse und eine Ausweichmöglichkeit."
+      ],
+      "source": "tier",
+      "art": [
+        "neighbor",
+        "phone",
+        "map"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h115",
+      "topic": "Haustiere",
+      "title": "Dauermedikamente für das Haustier",
+      "tip": "Ein aktueller Behandlungsplan gehört zur Übergabe an die Tierbetreuung.",
+      "steps": [
+        "Kläre den benötigten Vorrat mit der Tierarztpraxis.",
+        "Prüfe Lagerhinweise und Verfallsdaten der verordneten Mittel.",
+        "Zeige der Betreuungsperson, wo der Plan und die Medikamente liegen."
+      ],
+      "source": "tier",
+      "art": [
+        "medicine",
+        "calendar",
+        "people"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h116",
+      "topic": "Haustiere",
+      "title": "Verängstigte Tiere bei Gewitter sichern",
+      "tip": "Auch ein sonst ruhiges Tier kann bei Donner plötzlich flüchten.",
+      "steps": [
+        "Bringe das Tier vor dem Unwetter in einen geschützten Bereich.",
+        "Sichere Türen und Fenster gegen unbeabsichtigtes Entlaufen.",
+        "Biete einen ruhigen Rückzugsplatz und bleib selbst gelassen."
+      ],
+      "source": "sturm",
+      "art": [
+        "pet",
+        "door",
+        "bed"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "h117",
+      "topic": "Haustiere",
+      "title": "Haustier bei Sommerfahrten mitdenken",
+      "tip": "Selbst eine kurze Erledigung kann im heißen Auto lebensgefährlich werden.",
+      "steps": [
+        "Prüfe vor der Abfahrt, ob das Tier am Ziel mit hinein darf.",
+        "Organisiere bei Bedarf eine Betreuung zu Hause.",
+        "Nimm beim Aussteigen alle Menschen und Tiere aus dem Auto mit."
+      ],
+      "source": "heiss",
+      "art": [
+        "phone",
+        "neighbor",
+        "car"
+      ],
+      "urgent": false,
+      "warn": "Lass kein Kind und kein Tier allein im geparkten Wagen zurück."
+    }
+  ]
+}

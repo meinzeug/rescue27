@@ -1,0 +1,2205 @@
+{
+  "area": "wohnung",
+  "sources": {
+    "vorrat": {
+      "name": "BBK · Essen und Trinken bevorraten",
+      "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/So-koennen-Sie-sich-vorbereiten/Bevorraten/bevorraten.html"
+    },
+    "knapp": {
+      "name": "BBK · Hygiene in Notsituationen",
+      "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Gesundheit-und-Hygiene/Hygiene-in-Notsituationen/hygiene-in-notsituationen.html"
+    },
+    "mobil": {
+      "name": "Bezirksamt Lichtenberg · Vorsorge mit Beeinträchtigungen",
+      "url": "https://www.berlin.de/ba-lichtenberg/politik-und-verwaltung/beauftragte/katastrophenschutz/nachrichten/artikel.1658856.php"
+    },
+    "brand": {
+      "name": "BBK · Für den Brandfall vorsorgen",
+      "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Brandschutz/_documents/feuer-vorsorgen_dossier1.html"
+    },
+    "feuer": {
+      "name": "BBK · Was tun, wenn es brennt?",
+      "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Brandschutz/_documents/feuer-verhalten_dossier2.html"
+    },
+    "apo": {
+      "name": "BBK · Die Hausapotheke",
+      "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/So-koennen-Sie-sich-vorbereiten/Hausapotheke/hausapotheke_node.html"
+    },
+    "mappe": {
+      "name": "BBK · Dokumente sichern",
+      "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/So-koennen-Sie-sich-vorbereiten/Dokumente-sichern/dokumente-sichern_node.html"
+    },
+    "assist": {
+      "name": "BBK · Vorsorge für Menschen mit Beeinträchtigungen",
+      "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/So-koennen-Sie-sich-vorbereiten/Vorsorge-Menschen-mit-Beeintraechtigungen/vorsorge-menschen-mit-beeintraechti_node.html"
+    },
+    "rat": {
+      "name": "BBK · Vorsorgen für Krisen und Katastrophen",
+      "url": "https://www.bbk.bund.de/SharedDocs/Downloads/DE/Mediathek/Publikationen/Buergerinformationen/Ratgeber/BBK-Vorsorgen-fuer-Krisen-und-Katastrophen.pdf?__blob=publicationFile&v=40"
+    },
+    "ausfall": {
+      "name": "BBK · Stromausfall, Vorsorge und Selbsthilfe",
+      "url": "https://www.bbk.bund.de/SharedDocs/Downloads/DE/Mediathek/Publikationen/Buergerinformationen/stromausfall-vorsorge-selbsthilfe.pdf?__blob=publicationFile"
+    },
+    "netz": {
+      "name": "Bezirksamt Neukölln · Wärme und medizinische Geräte bei Stromausfall",
+      "url": "https://www.berlin.de/ba-neukoelln/politik-und-verwaltung/service-und-organisationseinheiten/katastrophenschutz/was-tun-bei-stromausfall-1277170.php"
+    },
+    "sorgen": {
+      "name": "BBK · Mit Ängsten und Sorgen umgehen",
+      "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Mit-Aengsten-Sorgen-umgehen/mit-aengsten-sorgen-umgehen_node.html"
+    },
+    "pflege": {
+      "name": "Senatsverwaltung Berlin · Krisenvorsorge in der häuslichen Pflege",
+      "url": "https://www.berlin.de/sen/pflege/_assets/pflege-und-rehabilitation/pflege-zu-hause/krisenvorsorge/gut-vorbereitet_praxishilfe_bf.pdf?ts=1793969292"
+    },
+    "hahn": {
+      "name": "Umweltbundesamt · Trinkwasser im Haus",
+      "url": "https://www.umweltbundesamt.de/themen/trinkwasser-installation-auf-die-letzten-meter"
+    },
+    "hand": {
+      "name": "BIÖG · Händewaschen",
+      "url": "https://www.infektionsschutz.de/haendewaschen/"
+    },
+    "husten": {
+      "name": "BIÖG · Hygiene beim Husten und Niesen",
+      "url": "https://www.infektionsschutz.de/hygienetipps/hygiene-beim-husten-und-niesen/"
+    },
+    "wc": {
+      "name": "BIÖG · Toilettenhygiene",
+      "url": "https://www.infektionsschutz.de/hygienetipps/toilettenhygiene/"
+    },
+    "putz": {
+      "name": "BIÖG · Haushaltshygiene",
+      "url": "https://www.infektionsschutz.de/hygienetipps/haushaltshygiene/"
+    },
+    "essen": {
+      "name": "BIÖG · Küchen- und Lebensmittelhygiene",
+      "url": "https://www.infektionsschutz.de/hygienetipps/kuechen-und-lebensmittelhygiene/"
+    },
+    "flut": {
+      "name": "BBK · Was tun bei Hochwasser?",
+      "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Mit-Naturgefahren-umgehen/Hochwasser/_documents/hochwasser-handeln_dossier2.html"
+    },
+    "lager": {
+      "name": "BZfE · Private Ernährungsvorsorge",
+      "url": "https://www.bzfe.de/kueche-und-alltag/private-ernaehrungsvorsorge"
+    },
+    "plan": {
+      "name": "BLE · Allgemeine Empfehlungen für die private Vorsorge",
+      "url": "https://www.ernaehrungsvorsorge.de/private-vorsorge/empfehlungen-tipps/allgemeine-empfehlungen"
+    },
+    "orte": {
+      "name": "BLE · Lagerbedingungen für Lebensmittel",
+      "url": "https://www.ernaehrungsvorsorge.de/private-vorsorge/empfehlungen-tipps/so-koennen-lebensmittel-gelagert-werden"
+    },
+    "motten": {
+      "name": "BLE · Vorräte vor Schädlingen schützen",
+      "url": "https://www.ernaehrungsvorsorge.de/private-vorsorge/empfehlungen-tipps/schaedlinge"
+    },
+    "haltbar": {
+      "name": "BZfE · Haltbarkeit von Lebensmitteln",
+      "url": "https://www.bzfe.de/kueche-und-alltag/kochen/haltbarkeit-von-lebensmitteln"
+    },
+    "pflegev": {
+      "name": "BLE · Den Lebensmittelvorrat pflegen",
+      "url": "https://www.ernaehrungsvorsorge.de/private-vorsorge/empfehlungen-tipps/so-pflegen-sie-ihren-lebensmittelvorrat/"
+    },
+    "sturm": {
+      "name": "BBK · Sturm, Gewitter und Hagel",
+      "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Mit-Naturgefahren-umgehen/Unwetter/unwetter_node.html"
+    },
+    "hitze": {
+      "name": "Land Berlin · Hitzetipps",
+      "url": "https://www.berlin.de/hitzeschutz/verhaltenstipps/hitzetipps/"
+    },
+    "sommer": {
+      "name": "Berliner Familienportal · Schutz vor Hitze",
+      "url": "https://familienportal.berlin.de/artikel/hitzeschutz-familie"
+    },
+    "frisch": {
+      "name": "BZfE · Lebensmittel richtig lagern",
+      "url": "https://www.bzfe.de/kueche-und-alltag/kochen/lebensmittel-richtig-lagern"
+    },
+    "strom": {
+      "name": "Bezirksamt Spandau · Stromausfall",
+      "url": "https://www.berlin.de/ba-spandau/service/katastrophenschutz/stromausfall-1631493.php"
+    },
+    "flur": {
+      "name": "Berliner Feuerwehr · Vorbeugender Brandschutz",
+      "url": "https://www.berliner-feuerwehr.de/ihre-sicherheit/praevention/brandschutz/"
+    },
+    "rauch": {
+      "name": "Berliner Feuerwehr · Verhalten im Brandfall",
+      "url": "https://www.berliner-feuerwehr.de/ihre-sicherheit/im-notfall/verhalten-im-brandfall/"
+    },
+    "hoch": {
+      "name": "Stadt Köln · Brand im Hochhaus",
+      "url": "https://www.stadt-koeln.de/artikel/02222/index.html?kontrast=weiss"
+    },
+    "nina": {
+      "name": "BBK · Funktionen der Warn-App NINA",
+      "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Warn-App-NINA/Funktion-Inhalt/funktion-inhalt_node.html"
+    }
+  },
+  "cards": [
+    {
+      "id": "w01",
+      "topic": "Trinkwasser",
+      "title": "Trinkwasser für die Familie berechnen",
+      "tip": "Drei Menschen brauchen für drei Tage als Richtwert 18 Liter für Getränke und Küche.",
+      "steps": [
+        "Zähle alle mit, die bei euch versorgt werden.",
+        "Rechne pro Person und Tag mit zwei Litern.",
+        "Ziehe die vorhandenen Liter vom Ziel ab."
+      ],
+      "source": "rat",
+      "art": [
+        "people",
+        "water",
+        "check"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w02",
+      "topic": "Trinkwasser",
+      "title": "Kochwasser mitrechnen",
+      "tip": "Von den zwei Litern pro Person sind täglich etwa 0,5 Liter zum Kochen vorgesehen.",
+      "steps": [
+        "Lies auf jeder Packung nach, wie viel Wasser nötig ist.",
+        "Addiere den Bedarf aller warmen Gerichte eines Tages.",
+        "Plane bei höherem Bedarf mehr Wasser oder verzehrfertiges Essen ein."
+      ],
+      "source": "vorrat",
+      "art": [
+        "food",
+        "bowl",
+        "bottle"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w03",
+      "topic": "Trinkwasser",
+      "title": "Flaschen in der kleinen Wohnung verstauen",
+      "tip": "Ein dunkles Fach schützt Wasserflaschen aus Kunststoff vor direkter Sonne.",
+      "steps": [
+        "Prüfe, wo mittags Sonne ins Regal fällt.",
+        "Verteile geschlossene Flaschen auf geeignete schattige Lagerplätze.",
+        "Streiche Balkon und heißen Kofferraum als Sommerlager."
+      ],
+      "source": "lager",
+      "art": [
+        "sun",
+        "bottle",
+        "car"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w04",
+      "topic": "Trinkwasser",
+      "title": "Das erste Wasser am Morgen",
+      "tip": "Nach vier Stunden Stillstand oder länger soll zuerst frisches Kaltwasser nachlaufen.",
+      "steps": [
+        "Öffne bei normaler Versorgung den kalten Hahn.",
+        "Fange das erste Wasser für die Blumen auf.",
+        "Fülle die Trinkflasche erst, wenn das Wasser merklich kühler ist."
+      ],
+      "source": "hahn",
+      "art": [
+        "water",
+        "tree",
+        "bottle"
+      ],
+      "urgent": false,
+      "warn": "Eine örtliche Warnung zur Wasserqualität hat Vorrang."
+    },
+    {
+      "id": "w05",
+      "topic": "Trinkwasser",
+      "title": "Wasser für Tee und Nudeln wählen",
+      "tip": "In der Warmwasseranlage kann Wasser länger mit Leitungen in Kontakt bleiben.",
+      "steps": [
+        "Stelle den Küchenhahn auf kalt.",
+        "Fülle frisches, kühles Trinkwasser in den Topf.",
+        "Erwärme nur die Menge, die du jetzt brauchst."
+      ],
+      "source": "hahn",
+      "art": [
+        "water",
+        "bowl",
+        "heat"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w06",
+      "topic": "Trinkwasser",
+      "title": "Verdacht auf ein Problem in der Hausleitung",
+      "tip": "Für die Trinkwasserinstallation im Mietshaus ist die Eigentümerseite zuständig.",
+      "steps": [
+        "Notiere, wann und an welchem Hahn dir etwas aufgefallen ist.",
+        "Informiere die Hausverwaltung und bitte um fachliche Prüfung.",
+        "Bleibt das Problem ungelöst, kontaktiere das Gesundheitsamt."
+      ],
+      "source": "hahn",
+      "art": [
+        "document",
+        "home",
+        "phone"
+      ],
+      "urgent": false,
+      "warn": "Bei unklarer Trinkwasserqualität auf sicheres Wasser ausweichen."
+    },
+    {
+      "id": "w07",
+      "topic": "Trinkwasser",
+      "title": "Brauchwasser getrennt halten",
+      "tip": "Ein Eimer zum Putzen ist keine Trinkwasserreserve.",
+      "steps": [
+        "Prüfe, ob die Wasserversorgung noch funktioniert.",
+        "Fülle bei angekündigtem Ausfall einen Eimer für Reinigungsarbeiten.",
+        "Beschrifte ihn deutlich und stelle ihn abseits der Getränkeflaschen auf."
+      ],
+      "source": "strom",
+      "art": [
+        "water",
+        "hygiene",
+        "document"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w08",
+      "topic": "Trinkwasser",
+      "title": "Wasservorrat für das Assistenztier",
+      "tip": "Die Trinkmenge des Tiers kommt zum Bedarf der Menschen hinzu.",
+      "steps": [
+        "Miss an einem normalen Tag, wie oft du den Napf nachfüllst.",
+        "Rechne die übliche Menge auf eure Vorratstage hoch.",
+        "Stelle diese zusätzliche Reserve zum Futter und zum Reisenapf."
+      ],
+      "source": "assist",
+      "art": [
+        "bowl",
+        "calendar",
+        "pet"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w09",
+      "topic": "Vorräte",
+      "title": "Mit drei Tagen anfangen",
+      "tip": "Ein kleiner, vertrauter Vorrat lässt sich leichter aufbauen und im Alltag nutzen.",
+      "steps": [
+        "Schreibe auf, was ihr an drei typischen Tagen esst.",
+        "Streiche alles, was schon in der Wohnung liegt.",
+        "Nimm beim nächsten Einkauf einen fehlenden haltbaren Artikel zusätzlich mit."
+      ],
+      "source": "vorrat",
+      "art": [
+        "calendar",
+        "check",
+        "bag"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w10",
+      "topic": "Vorräte",
+      "title": "Die Mahlzeit ohne Herd proben",
+      "tip": "Mit einem kalten Probeessen erkennst du, welche Zutaten oder Werkzeuge fehlen.",
+      "steps": [
+        "Suche eine verzehrfertige Konserve und eine passende Beilage aus.",
+        "Öffne die Packungen ohne Elektrogerät.",
+        "Lass alle mitessen und notiere, wie viele Portionen es wirklich waren."
+      ],
+      "source": "plan",
+      "art": [
+        "can",
+        "tools",
+        "people"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w11",
+      "topic": "Vorräte",
+      "title": "Eine Liste für mehrere Schränke",
+      "tip": "Bei verstreuten Vorräten spart eine Ortsangabe den zweiten Einkauf.",
+      "steps": [
+        "Zeichne Spalten für Lebensmittel, Menge und Lagerplatz.",
+        "Trage auch Vorräte im Keller oder Gefrierfach ein.",
+        "Streiche jede entnommene Packung gleich beim Herausnehmen ab."
+      ],
+      "source": "pflegev",
+      "art": [
+        "document",
+        "home",
+        "check"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w12",
+      "topic": "Vorräte",
+      "title": "Neues nach hinten räumen",
+      "tip": "Die Packung mit der kürzesten Restlaufzeit gehört in Griffweite.",
+      "steps": [
+        "Vergleiche beim Einräumen die Daten gleicher Produkte.",
+        "Ziehe die früher fälligen Packungen nach vorn.",
+        "Plane eine davon für das nächste Abendessen ein."
+      ],
+      "source": "pflegev",
+      "art": [
+        "calendar",
+        "can",
+        "bowl"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w13",
+      "topic": "Vorräte",
+      "title": "Allergien beim Großeinkauf beachten",
+      "tip": "Eine andere Sorte derselben Marke kann andere Zutaten enthalten.",
+      "steps": [
+        "Frage vor dem Einkauf nach unverträglichen Zutaten.",
+        "Lies die Angaben auch bei Ersatzprodukten vollständig.",
+        "Kennzeichne passende Vorräte für die betreffende Person eindeutig."
+      ],
+      "source": "vorrat",
+      "art": [
+        "people",
+        "eye",
+        "check"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w14",
+      "topic": "Vorräte",
+      "title": "Platz vor dem Einkauf prüfen",
+      "tip": "Ein günstiges Großgebinde hilft wenig, wenn es sich nicht passend lagern lässt.",
+      "steps": [
+        "Miss die freie Fläche im Vorratsschrank.",
+        "Prüfe, welche Artikel nach dem Öffnen Kühlung brauchen.",
+        "Wähle für den Stromausfall Packungen, die ihr auf einmal leert."
+      ],
+      "source": "plan",
+      "art": [
+        "home",
+        "food",
+        "bowl"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w15",
+      "topic": "Vorräte",
+      "title": "Mehl und Haferflocken schützen",
+      "tip": "Papierbeutel allein halten Vorratsschädlinge nicht zuverlässig fern.",
+      "steps": [
+        "Kontrolliere die Ware beim Öffnen.",
+        "Fülle sie in saubere, trockene und dicht schließende Behälter.",
+        "Übertrage Produktname, Allergene und Datum vom Beutel."
+      ],
+      "source": "lager",
+      "art": [
+        "eye",
+        "can",
+        "document"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w16",
+      "topic": "Vorräte",
+      "title": "Gespinste im Vorratsschrank",
+      "tip": "Bei einem Befall können auch benachbarte geschlossene Packungen betroffen sein.",
+      "steps": [
+        "Nimm befallene Vorräte aus dem Schrank und entsorge sie verschlossen.",
+        "Prüfe angrenzende Packungen und die Ritzen im Fach.",
+        "Reinige den leeren Schrank gründlich, bevor du ihn wieder einräumst."
+      ],
+      "source": "motten",
+      "art": [
+        "bag",
+        "eye",
+        "hygiene"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w17",
+      "topic": "Vorräte",
+      "title": "Den Lagerhinweis richtig lesen",
+      "tip": "Kühl lagern und gekühlt lagern bedeuten unterschiedliche Dinge.",
+      "steps": [
+        "Suche die Temperaturangabe auf der Verpackung.",
+        "Prüfe, ob dein Lagerplatz die geforderte Temperatur einhält.",
+        "Rechne kühlpflichtige Ware getrennt vom stromunabhängigen Vorrat."
+      ],
+      "source": "orte",
+      "art": [
+        "eye",
+        "heat",
+        "plug"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w18",
+      "topic": "Vorräte",
+      "title": "Eine Dose wölbt sich nach außen",
+      "tip": "Ein nach außen gewölbter Boden oder Deckel kann auf verdorbenen Inhalt hinweisen.",
+      "steps": [
+        "Sortiere die Dose ungeöffnet aus.",
+        "Halte sie von Kindern und anderen Lebensmitteln fern.",
+        "Entsorge sie sicher und prüfe die übrigen Dosen von außen."
+      ],
+      "source": "pflegev",
+      "art": [
+        "can",
+        "stop",
+        "eye"
+      ],
+      "urgent": false,
+      "warn": "Eine gewölbte Dose niemals öffnen oder probieren."
+    },
+    {
+      "id": "w19",
+      "topic": "Vorräte",
+      "title": "Kühlware nach dem Einkauf zuerst versorgen",
+      "tip": "Gerade im Sommer zählt auch die Zeit nach der Heimkehr zur Kühlkette.",
+      "steps": [
+        "Wasche dir nach der Ankunft die Hände.",
+        "Räume Fisch, Fleisch und andere Kühlware sofort nach Packungsangabe ein.",
+        "Verstaue trockene Einkäufe erst danach."
+      ],
+      "source": "frisch",
+      "art": [
+        "hands",
+        "snow",
+        "bag"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w20",
+      "topic": "Vorräte",
+      "title": "Zusätzliche Portionen einfrieren",
+      "tip": "Mit einem lesbaren Etikett lässt sich eine Portion auch nach Wochen zuordnen.",
+      "steps": [
+        "Teile frisch gekochte Reste in kleine, flache Portionen und kühle sie zügig ab.",
+        "Nutze geeignete Gefrierbehälter und beschrifte sie mit Gericht, Menge und Datum.",
+        "Friere die Portionen zeitnah ein und vermerke das Gefrierfach auf der Liste."
+      ],
+      "source": "haltbar",
+      "art": [
+        "bowl",
+        "document",
+        "snow"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w21",
+      "topic": "Küche",
+      "title": "Kühl einkaufen im Sommer",
+      "tip": "Eine Kühltasche gehört vor dem Einkauf in den Korb.",
+      "steps": [
+        "Packe die Tasche mit gekühlten Elementen ein.",
+        "Hole empfindliche Ware erst am Ende des Einkaufs.",
+        "Nimm für den Heimweg die direkte Strecke."
+      ],
+      "source": "essen",
+      "art": [
+        "bag",
+        "snow",
+        "home"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w22",
+      "topic": "Küche",
+      "title": "Verbrauchsdatum erkennen",
+      "tip": "„Zu verbrauchen bis“ setzt eine Sicherheitsgrenze für leicht verderbliche Ware.",
+      "steps": [
+        "Suche bei abgepacktem Hackfleisch den genauen Wortlaut.",
+        "Beachte bis zum angegebenen Tag die vorgeschriebene Kühlung.",
+        "Entsorge das Produkt nach Ablauf des Verbrauchsdatums."
+      ],
+      "source": "essen",
+      "art": [
+        "eye",
+        "snow",
+        "calendar"
+      ],
+      "urgent": false,
+      "warn": "Auch unauffälliger Geruch gibt dann keine Sicherheit."
+    },
+    {
+      "id": "w23",
+      "topic": "Küche",
+      "title": "Zwei Bretter für ein Abendessen",
+      "tip": "Ein sauberes Brett für Brot oder Salat verhindert Kontakt mit rohem Fleisch.",
+      "steps": [
+        "Schneide zuerst Zutaten, die roh gegessen werden.",
+        "Verwende für Fleisch ein eigenes Brett und Messer.",
+        "Wasche Hände und benutzte Utensilien vor dem nächsten Arbeitsschritt."
+      ],
+      "source": "essen",
+      "art": [
+        "food",
+        "tools",
+        "hands"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w24",
+      "topic": "Küche",
+      "title": "Tauwasser auffangen",
+      "tip": "Flüssigkeit von rohem Fleisch darf nicht auf andere Vorräte tropfen.",
+      "steps": [
+        "Lege die Ware zum Auftauen in eine abgedeckte Schale im Kühlschrank.",
+        "Entsorge die Flüssigkeit und die Verpackung vorsichtig.",
+        "Säubere Schale und Kontaktflächen mit warmem Wasser und Spülmittel."
+      ],
+      "source": "essen",
+      "art": [
+        "bowl",
+        "bag",
+        "hygiene"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w25",
+      "topic": "Küche",
+      "title": "Obst für die Kinder vorbereiten",
+      "tip": "Ein ganzer Apfel lässt sich länger aufbewahren als fertige Spalten.",
+      "steps": [
+        "Wasche das Obst gründlich mit Trinkwasser.",
+        "Schneide nur die jetzt benötigte Menge mit sauberem Besteck.",
+        "Kühle geschnittenes Obst abgedeckt, wenn es erst später gegessen wird."
+      ],
+      "source": "essen",
+      "art": [
+        "water",
+        "food",
+        "snow"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w26",
+      "topic": "Küche",
+      "title": "Bei Magen-Darm-Infekt das Kochen abgeben",
+      "tip": "Eine andere Person kann für die Familie kochen, bis der Infekt vorbei ist.",
+      "steps": [
+        "Bitte eine gesunde Person, die Mahlzeit zu übernehmen.",
+        "Halte Erkrankte von der Zubereitung für andere fern.",
+        "Wasche vor jeder Arbeit mit Lebensmitteln gründlich die Hände."
+      ],
+      "source": "essen",
+      "art": [
+        "neighbor",
+        "stop",
+        "hands"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w27",
+      "topic": "Küche",
+      "title": "Ordnung nach Kühlzonen",
+      "tip": "Bei klassischen Kühlschränken unterscheiden sich die Temperaturen von Fach zu Fach.",
+      "steps": [
+        "Schau in der Anleitung nach dem kältesten Fach.",
+        "Ordne empfindliche Ware entsprechend der Packungsangabe ein.",
+        "Halte rohe Lebensmittel von verzehrfertigen Speisen getrennt."
+      ],
+      "source": "frisch",
+      "art": [
+        "book",
+        "snow",
+        "bowl"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w28",
+      "topic": "Küche",
+      "title": "Obstkiste auf Druckstellen prüfen",
+      "tip": "Eine faulende Frucht kann die Nachbarfrüchte verderben.",
+      "steps": [
+        "Hebe beim Durchsehen auch die obere Lage an.",
+        "Sortiere faulende und verschimmelte Stücke aus.",
+        "Verarbeite einwandfreie, bereits reife Früchte zuerst."
+      ],
+      "source": "pflegev",
+      "art": [
+        "eye",
+        "stop",
+        "food"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w29",
+      "topic": "Küche",
+      "title": "Den Abfalleimer beim Putzen einplanen",
+      "tip": "Auch unter dem Müllbeutel können Speisereste zurückbleiben.",
+      "steps": [
+        "Leere den Küchenabfall regelmäßig.",
+        "Wasche den Behälter mindestens wöchentlich mit warmem Wasser und Reiniger aus.",
+        "Lass ihn vor dem Einlegen des nächsten Beutels trocknen."
+      ],
+      "source": "essen",
+      "art": [
+        "bag",
+        "hygiene",
+        "clock"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w30",
+      "topic": "Küche",
+      "title": "Einen schnellen Abendteller zusammenstellen",
+      "tip": "Gekaufte, verzehrfertige Zutaten brauchen oft weder Kochwasser noch Herd.",
+      "steps": [
+        "Prüfe, welche Bohnen oder Linsen laut Etikett direkt essbar sind.",
+        "Ergänze Gemüse aus der Dose und etwas Öl.",
+        "Portioniere mit Knäckebrot so, dass bei fehlender Kühlung nichts übrig bleibt."
+      ],
+      "source": "vorrat",
+      "art": [
+        "can",
+        "bowl",
+        "food"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w31",
+      "topic": "Hygiene",
+      "title": "Hände rundum reinigen",
+      "tip": "Daumen, Fingerkuppen und Zwischenräume werden leicht vergessen.",
+      "steps": [
+        "Mache die Hände unter fließendem Wasser nass.",
+        "Verteile Seife auf allen Seiten und reibe sie 20 bis 30 Sekunden ein.",
+        "Spüle gründlich ab und trockne auch zwischen den Fingern."
+      ],
+      "source": "hand",
+      "art": [
+        "water",
+        "clock",
+        "hands"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w32",
+      "topic": "Hygiene",
+      "title": "Ein Handtuch für jedes Familienmitglied",
+      "tip": "Ein fester Haken pro Person hilft auch kleinen Kindern bei der Zuordnung.",
+      "steps": [
+        "Unterscheide die Handtücher durch Farben oder Zeichen.",
+        "Hänge sie so auf, dass sie luftig trocknen.",
+        "Wechsle sie regelmäßig und wasche sie bei mindestens 60 °C."
+      ],
+      "source": "hand",
+      "art": [
+        "people",
+        "wind",
+        "heat"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w33",
+      "topic": "Hygiene",
+      "title": "Nach dem Wickeln zum Waschbecken",
+      "tip": "Die Handreinigung gehört auch nach einer kurzen Wickelpause dazu.",
+      "steps": [
+        "Lege frische Windel und Abfallbeutel vorher bereit.",
+        "Entsorge die benutzte Windel und bringe das Kind an einen sicheren Platz.",
+        "Wasche dir die Hände mit Seife und trockne sie ab."
+      ],
+      "source": "wc",
+      "art": [
+        "baby",
+        "bag",
+        "hands"
+      ],
+      "urgent": false,
+      "warn": "Lass das Kind auf einer erhöhten Wickelfläche nie allein."
+    },
+    {
+      "id": "w34",
+      "topic": "Hygiene",
+      "title": "Die gemeinsame Toilette benutzen",
+      "tip": "Der geschlossene Deckel verringert beim Spülen die Verteilung feiner Tröpfchen.",
+      "steps": [
+        "Klappe den Deckel vor der Spülung herunter.",
+        "Entferne Rückstände mit der Bürste und spüle bei Bedarf erneut mit geschlossenem Deckel.",
+        "Wasche und trockne die Hände sorgfältig."
+      ],
+      "source": "wc",
+      "art": [
+        "toilet",
+        "hygiene",
+        "hands"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w35",
+      "topic": "Hygiene",
+      "title": "Putztücher nach Räumen trennen",
+      "tip": "Ein WC-Tuch bleibt im Bad, auch wenn in der Küche gerade eines fehlt.",
+      "steps": [
+        "Lege für Bad und Küche verschiedene Farben fest.",
+        "Hänge benutzte Lappen einzeln zum Trocknen auf.",
+        "Wechsle sie häufig und wasche sie bei mindestens 60 °C."
+      ],
+      "source": "putz",
+      "art": [
+        "home",
+        "wind",
+        "heat"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w36",
+      "topic": "Hygiene",
+      "title": "Wäsche bei ansteckendem Durchfall",
+      "tip": "Mit Stuhl oder Erbrochenem verschmutzte Textilien brauchen einen eigenen Waschgang.",
+      "steps": [
+        "Sammle die betroffenen Stücke getrennt von der übrigen Wäsche.",
+        "Wasche sie getrennt bei mindestens 60 °C mit bleichmittelhaltigem Vollwaschmittel.",
+        "Lege frische Bettwäsche und persönliche Handtücher bereit."
+      ],
+      "source": "putz",
+      "art": [
+        "bag",
+        "heat",
+        "bed"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w37",
+      "topic": "Hygiene",
+      "title": "Husten im vollen Wartezimmer",
+      "tip": "Schon die Richtung beim Husten hilft, andere zu schützen.",
+      "steps": [
+        "Wende dich von den Menschen neben dir ab.",
+        "Huste in ein Einmaltaschentuch oder in die Armbeuge.",
+        "Wirf das Tuch weg und wasche dir sobald möglich die Hände."
+      ],
+      "source": "husten",
+      "art": [
+        "people",
+        "hygiene",
+        "hands"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w38",
+      "topic": "Hygiene",
+      "title": "Waschplatz bei knappem Wasser vorbereiten",
+      "tip": "Ein kompakter Waschplatz hilft, den knappen Vorrat gezielt einzusetzen.",
+      "steps": [
+        "Lege Seife, saubere Handtücher und Feuchttücher zusammen.",
+        "Stelle einen Beutel für gebrauchte Einmaltücher daneben.",
+        "Reserviere sicheres Wasser für die Handreinigung vor dem Essen."
+      ],
+      "source": "knapp",
+      "art": [
+        "hygiene",
+        "bag",
+        "water"
+      ],
+      "urgent": false,
+      "warn": "Feuchttücher sind nur eine Überbrückung."
+    },
+    {
+      "id": "w39",
+      "topic": "Hygiene",
+      "title": "Monatshygiene ohne Einkauf sichern",
+      "tip": "Vertraute Produkte in passender Größe sind im Alltag am einfachsten zu ersetzen.",
+      "steps": [
+        "Frage diskret nach dem tatsächlichen Bedarf.",
+        "Lege die passenden Artikel trocken und erreichbar ins Bad.",
+        "Ergänze kleine Beutel für die Entsorgung im Restmüll."
+      ],
+      "source": "knapp",
+      "art": [
+        "people",
+        "hygiene",
+        "bag"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w40",
+      "topic": "Hygiene",
+      "title": "Spülwasser sparen",
+      "tip": "Bei längerem Wassermangel kann etwas Einweggeschirr die Küche entlasten.",
+      "steps": [
+        "Zähle, wie viele Personen mitessen.",
+        "Lege Teller und Besteck für die nächsten Mahlzeiten bereit.",
+        "Sammle benutzte Einwegteile in einem Abfallbeutel."
+      ],
+      "source": "knapp",
+      "art": [
+        "people",
+        "bowl",
+        "bag"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w41",
+      "topic": "Hygiene",
+      "title": "Wenn die Toilettenspülung ausfällt",
+      "tip": "Eine Campingtoilette und passende Verbrauchsteile können die Versorgung überbrücken.",
+      "steps": [
+        "Prüfe vorab, wo eine Ersatztoilette sicher stehen könnte.",
+        "Lege die nötigen Beutel, Papier und Material zur Handreinigung dazu.",
+        "Erkundige dich bei der Kommune nach den örtlichen Entsorgungsvorgaben."
+      ],
+      "source": "rat",
+      "art": [
+        "toilet",
+        "bag",
+        "phone"
+      ],
+      "urgent": false,
+      "warn": "Abfälle oder Fäkalien nie in Straßenabläufe kippen."
+    },
+    {
+      "id": "w42",
+      "topic": "Hygiene",
+      "title": "Die Waschmaschine nach vielen Kaltwäschen pflegen",
+      "tip": "Regelmäßige heiße Waschgänge wirken Belägen in der Maschine entgegen.",
+      "steps": [
+        "Sammle dafür geeignete Handtücher und Putzlappen.",
+        "Nutze etwa alle zwei Wochen ein 60-Grad-Programm mit bleichmittelhaltigem Vollwaschmittel.",
+        "Plane den nächsten heißen Waschgang gleich im Kalender ein."
+      ],
+      "source": "putz",
+      "art": [
+        "hygiene",
+        "heat",
+        "calendar"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w43",
+      "topic": "Stromausfall",
+      "title": "Im Dunkeln zuerst nach den Menschen sehen",
+      "tip": "Ein kurzer Rundgang in der eigenen Wohnung klärt, wer Unterstützung braucht.",
+      "steps": [
+        "Nimm eine Taschenlampe und sprich die anderen an.",
+        "Schau zuerst nach Kindern und hilfsbedürftigen Personen.",
+        "Hört anschließend gemeinsam die amtlichen Hinweise im Radio."
+      ],
+      "source": "strom",
+      "art": [
+        "light",
+        "people",
+        "radio"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w44",
+      "topic": "Stromausfall",
+      "title": "Heiße Geräte nach Stromausfall abschalten",
+      "tip": "Bei Netzrückkehr können Geräte plötzlich wieder heizen.",
+      "steps": [
+        "Stelle Herd und Backofen auf Aus.",
+        "Schalte auch mobile Heizgeräte, Bügeleisen und Heizdecken aus.",
+        "Kontrolliere vor erneuter Nutzung, dass die Umgebung frei ist."
+      ],
+      "source": "ausfall",
+      "art": [
+        "heat",
+        "plug",
+        "eye"
+      ],
+      "urgent": true,
+      "warn": "Bei Wasser, Rauch oder sichtbaren Schäden Abstand halten und keine Geräte berühren."
+    },
+    {
+      "id": "w45",
+      "topic": "Stromausfall",
+      "title": "Die Taschenlampe im Dunkeln finden",
+      "tip": "Ein fester Platz am Bett erspart den Weg durch einen dunklen Flur.",
+      "steps": [
+        "Lege die Lampe in Reichweite ab.",
+        "Prüfe mit geschlossenen Augen, ob du den Schalter findest.",
+        "Halte passende Ersatzbatterien kindersicher bereit."
+      ],
+      "source": "ausfall",
+      "art": [
+        "bed",
+        "light",
+        "battery"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w46",
+      "topic": "Stromausfall",
+      "title": "Eine Powerbank wirklich einsatzbereit halten",
+      "tip": "Ein voller Akku hilft erst mit dem passenden Kabel.",
+      "steps": [
+        "Lade die Powerbank nach Herstellerangabe.",
+        "Verbinde dein Handy probeweise und prüfe das Ladesymbol.",
+        "Bewahre das getestete Kabel zusammen mit dem Akku auf."
+      ],
+      "source": "ausfall",
+      "art": [
+        "battery",
+        "phone",
+        "bag"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w47",
+      "topic": "Stromausfall",
+      "title": "Radioempfang ohne Steckdose testen",
+      "tip": "Ein gespeicherter Sender spart bei einem Ausfall langes Suchen.",
+      "steps": [
+        "Teste das Radio mit Batterien oder Kurbelbetrieb.",
+        "Suche einen örtlichen Sender mit Nachrichten.",
+        "Schreibe Sendername und Frequenz auf einen Zettel am Gerät."
+      ],
+      "source": "rat",
+      "art": [
+        "battery",
+        "radio",
+        "document"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w48",
+      "topic": "Stromausfall",
+      "title": "Wenn auch die Heizung ausfällt",
+      "tip": "Ein gemeinsamer Aufenthaltsraum hält die Familie leichter warm.",
+      "steps": [
+        "Ziehe mehrere warme Kleidungsstücke an und hole Decken.",
+        "Wähle einen geeigneten Raum und schließe die Innentüren.",
+        "Lüfte regelmäßig kurz und gründlich, sofern es draußen sicher ist."
+      ],
+      "source": "netz",
+      "art": [
+        "coat",
+        "door",
+        "window"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w49",
+      "topic": "Stromausfall",
+      "title": "Kalte Küche statt Grill im Wohnzimmer",
+      "tip": "Verbrennungsgeräte für draußen können in Innenräumen lebensgefährliche Abgase erzeugen.",
+      "steps": [
+        "Lass Grill und Campingkocher in geschlossenen Räumen aus.",
+        "Wähle Lebensmittel, die laut Verpackung direkt essbar sind.",
+        "Öffne nur so viel, wie ihr ohne Kühlung verbraucht."
+      ],
+      "source": "strom",
+      "art": [
+        "stop",
+        "food",
+        "can"
+      ],
+      "urgent": false,
+      "warn": "Auch ein geöffnetes Fenster macht das Grillen in der Wohnung nicht sicher."
+    },
+    {
+      "id": "w50",
+      "topic": "Stromausfall",
+      "title": "Jemand ruft aus dem Aufzug",
+      "tip": "Auch bei Stromausfall können andere im Aufzug festsitzen.",
+      "steps": [
+        "Sprich von außen mit der eingeschlossenen Person.",
+        "Verständige den Aufzugnotdienst, bei akuter Gefahr die 112.",
+        "Bleib bei sicherer Umgebung in Rufnähe und weise Helfer ein."
+      ],
+      "source": "strom",
+      "art": [
+        "people",
+        "phone",
+        "help"
+      ],
+      "urgent": false,
+      "warn": "Türen keinesfalls aufhebeln oder selbst in den Schacht greifen."
+    },
+    {
+      "id": "w51",
+      "topic": "Stromausfall",
+      "title": "Wege durch die Stadt reduzieren",
+      "tip": "Bei einem größeren Ausfall können auch Ampeln und Tankstellen ausfallen.",
+      "steps": [
+        "Prüfe, ob die Fahrt wirklich sofort nötig ist.",
+        "Fasse unvermeidbare Besorgungen mit Nachbarn zusammen.",
+        "Lass das Auto stehen, wenn du den Weg gefahrlos zu Fuß schaffst."
+      ],
+      "source": "strom",
+      "art": [
+        "car",
+        "neighbor",
+        "shoe"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w52",
+      "topic": "Stromausfall",
+      "title": "Warum die Solaranlage trotzdem keinen Strom liefert",
+      "tip": "Nur entsprechend ausgelegte Anlagen versorgen Verbraucher bei Netzausfall.",
+      "steps": [
+        "Suche die Unterlagen der Anlage heraus.",
+        "Frage den Fachbetrieb, ob eine Ersatzstromfunktion vorhanden ist.",
+        "Notiere, welche Anschlüsse bei einem Stromausfall versorgt werden."
+      ],
+      "source": "ausfall",
+      "art": [
+        "solar",
+        "phone",
+        "plug"
+      ],
+      "urgent": false,
+      "warn": "Keine improvisierte Einspeisung in Steckdosen oder Hausleitungen."
+    },
+    {
+      "id": "w53",
+      "topic": "Mietshaus",
+      "title": "Den Hausflur frei bekommen",
+      "tip": "Pakete und Möbel können den Rettungsweg für das ganze Haus verengen.",
+      "steps": [
+        "Gehe den Weg von deiner Wohnung bis zum Ausgang ab.",
+        "Räume eigene Kartons, Schuhe und Müllbeutel aus dem Weg.",
+        "Vereinbare mit der Hausverwaltung einen geeigneten Stellplatz für Kinderwagen."
+      ],
+      "source": "flur",
+      "art": [
+        "stairs",
+        "shoe",
+        "home"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w54",
+      "topic": "Mietshaus",
+      "title": "Brandschutztüren im Alltag",
+      "tip": "Eine festgekeilte Tür kann im Ernstfall offen bleiben.",
+      "steps": [
+        "Achte beim Gang durch das Haus auf blockierte Schutztüren.",
+        "Entferne selbst angebrachte Türkeile und lasse die Tür schließen.",
+        "Melde klemmende Türen der Hausverwaltung."
+      ],
+      "source": "flur",
+      "art": [
+        "eye",
+        "door",
+        "phone"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w55",
+      "topic": "Mietshaus",
+      "title": "Feuerwehrzufahrt beim Umzug freihalten",
+      "tip": "Auch ein kurzer Halt kann den Zugang für Einsatzfahrzeuge blockieren.",
+      "steps": [
+        "Sieh dir vor dem Umzug die ausgeschilderten Zufahrten an.",
+        "Plane den Standort des Transporters abseits von Zufahrten und Hydranten.",
+        "Zeige allen Fahrern den vereinbarten Ladeplatz."
+      ],
+      "source": "flur",
+      "art": [
+        "eye",
+        "car",
+        "people"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w56",
+      "topic": "Mietshaus",
+      "title": "Steckdosenleisten im Homeoffice prüfen",
+      "tip": "Mehrere Geräte können zusammen die zulässige Leistung einer Leiste überschreiten.",
+      "steps": [
+        "Lies die Belastungsgrenze auf der Leiste nach.",
+        "Prüfe die Anschlussleistungen und vermeide hintereinandergesteckte Leisten.",
+        "Halte die Leiste frei von Teppichen, Decken und Wärmestau."
+      ],
+      "source": "brand",
+      "art": [
+        "eye",
+        "plug",
+        "heat"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w57",
+      "topic": "Mietshaus",
+      "title": "Rauchwarnmelder in der Mietwohnung klären",
+      "tip": "Besonders im Schlaf ist eine verlässliche Warnung wichtig.",
+      "steps": [
+        "Prüfe Schlafräume, Kinderzimmer und Flure auf Melder.",
+        "Kläre mit der Hausverwaltung, wer für die Wartung zuständig ist.",
+        "Melde fehlende oder defekte Geräte umgehend."
+      ],
+      "source": "brand",
+      "art": [
+        "bed",
+        "home",
+        "phone"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w58",
+      "topic": "Mietshaus",
+      "title": "Brennbares im Keller reduzieren",
+      "tip": "Ein überfülltes Kellerabteil ist ein schlechter Ort für alte Verpackungsberge.",
+      "steps": [
+        "Suche nach leeren Kartons, Papierstapeln und ungenutzten Gegenständen.",
+        "Trenne Verwertbares von Dingen, die du entsorgen musst.",
+        "Bring die Sachen direkt zur passenden Sammelstelle und lass den Flur frei."
+      ],
+      "source": "brand",
+      "art": [
+        "eye",
+        "bag",
+        "stairs"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w59",
+      "topic": "Mietshaus",
+      "title": "Rauch im Treppenhaus",
+      "tip": "Wenn es draußen brennt und der Flur verraucht ist, bleib hinter der geschlossenen Wohnungstür.",
+      "steps": [
+        "Halte die Wohnungstür zu und geh in einen rauchfreien Raum.",
+        "Ruf 112 und nenne Adresse, Etage und Zahl der Personen.",
+        "Mach dich am Fenster bemerkbar und folge den Anweisungen der Feuerwehr."
+      ],
+      "source": "hoch",
+      "art": [
+        "door",
+        "phone",
+        "window"
+      ],
+      "urgent": true,
+      "warn": "Keinesfalls durch Rauch laufen oder den Aufzug benutzen."
+    },
+    {
+      "id": "w60",
+      "topic": "Mietshaus",
+      "title": "Feuer in der Wohnung bei freiem Ausgang",
+      "tip": "Menschen haben Vorrang vor Gepäck und Wertsachen.",
+      "steps": [
+        "Warne alle in der Wohnung und geht über einen rauchfreien Weg hinaus.",
+        "Zieh Türen hinter dir zu, ohne sie abzuschließen.",
+        "Ruf aus sicherer Position sofort 112 und warte auf Rückfragen."
+      ],
+      "source": "feuer",
+      "art": [
+        "leave",
+        "door",
+        "phone"
+      ],
+      "urgent": true,
+      "warn": "Betritt keine verrauchten Bereiche. Geh nicht zurück, um etwas zu holen."
+    },
+    {
+      "id": "w61",
+      "topic": "Mietshaus",
+      "title": "Nach der Flucht jemanden vermissen",
+      "tip": "Die Feuerwehr braucht schnell eine genaue Auskunft über fehlende Personen.",
+      "steps": [
+        "Bleibt draußen an einem sicheren Ort zusammen.",
+        "Vergleicht, wer die Wohnung verlassen hat und wer fehlt.",
+        "Meldet der Feuerwehr den letzten bekannten Aufenthaltsort der vermissten Person."
+      ],
+      "source": "feuer",
+      "art": [
+        "people",
+        "check",
+        "help"
+      ],
+      "urgent": false,
+      "warn": "Keine eigene Suche im brennenden Gebäude beginnen."
+    },
+    {
+      "id": "w62",
+      "topic": "Mietshaus",
+      "title": "Eingeschränkte Mobilität beim Brand melden",
+      "tip": "Wer die Treppe nicht nutzen kann, braucht gezielte Unterstützung.",
+      "steps": [
+        "Nenne der Leitstelle unter 112 die genaue Wohnung und Etage.",
+        "Erkläre, welche Hilfe du zum Verlassen brauchst.",
+        "Bleib bei verrauchten Fluchtwegen hinter geschlossener Tür und zeige dich am Fenster."
+      ],
+      "source": "rauch",
+      "art": [
+        "phone",
+        "help",
+        "window"
+      ],
+      "urgent": false,
+      "warn": "Die Hinweise der Leitstelle und der Einsatzkräfte haben Vorrang."
+    },
+    {
+      "id": "w63",
+      "topic": "Mietshaus",
+      "title": "Wasser steigt in Keller oder Tiefgarage",
+      "tip": "Unterirdische Räume können schnell zur Falle werden.",
+      "steps": [
+        "Bleib oberhalb der gefährdeten Bereiche und warne andere von dort aus.",
+        "Lass Auto und Vorräte unten stehen.",
+        "Ruf bei eingeschlossenen oder gefährdeten Menschen sofort 112."
+      ],
+      "source": "flut",
+      "art": [
+        "stairs",
+        "car",
+        "phone"
+      ],
+      "urgent": true,
+      "warn": "Nicht in überflutete Räume oder Tiefgaragen zurückgehen."
+    },
+    {
+      "id": "w64",
+      "topic": "Familie",
+      "title": "Wenn ein Kind nach der Krise fragt",
+      "tip": "Die erste Frage verrät oft, worüber sich das Kind wirklich Sorgen macht.",
+      "steps": [
+        "Lass dir erzählen, was es schon gehört hat.",
+        "Erkläre das Gesicherte in kurzen, einfachen Worten.",
+        "Zeige, was ihr jetzt gemeinsam tun könnt, etwa die Lampe bereitlegen."
+      ],
+      "source": "sorgen",
+      "art": [
+        "people",
+        "book",
+        "light"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w65",
+      "topic": "Familie",
+      "title": "Sorgen ohne Gespräch ausdrücken",
+      "tip": "Manche Kinder erzählen im Spiel mehr als auf direkte Fragen.",
+      "steps": [
+        "Lege Papier und Stifte oder vertrautes Spielzeug bereit.",
+        "Lass das Kind selbst entscheiden, ob es malen oder spielen möchte.",
+        "Höre zu, wenn es dir sein Bild oder Spiel erklären will."
+      ],
+      "source": "sorgen",
+      "art": [
+        "document",
+        "baby",
+        "people"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w66",
+      "topic": "Familie",
+      "title": "Den Tag nach einer Störung strukturieren",
+      "tip": "Vertraute Abläufe geben Halt, auch wenn Schule oder Arbeit ausfallen.",
+      "steps": [
+        "Trage Mahlzeiten und Ruhezeiten in einen einfachen Tagesplan ein.",
+        "Verteile eine überschaubare Aufgabe an jede Person, die helfen möchte.",
+        "Besprecht abends, was morgen anders laufen soll."
+      ],
+      "source": "sorgen",
+      "art": [
+        "calendar",
+        "people",
+        "clock"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w67",
+      "topic": "Familie",
+      "title": "Nachrichtenpausen im Familienzimmer",
+      "tip": "Dauerberichte können belasten, obwohl sich die Lage kaum ändert.",
+      "steps": [
+        "Vereinbart feste Zeiten für die Nachrichten im Radio.",
+        "Lasst wichtige amtliche Warnungen weiterhin durch.",
+        "Plant dazwischen eine ruhige Beschäftigung ohne Bildschirm."
+      ],
+      "source": "sorgen",
+      "art": [
+        "clock",
+        "phone",
+        "book"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w68",
+      "topic": "Familie",
+      "title": "Wenn sich ein Kind anders verhält",
+      "tip": "Nach belastenden Ereignissen reagieren Kinder sehr unterschiedlich.",
+      "steps": [
+        "Achte auf ungewöhnliche Unruhe, Albträume oder Rückzug.",
+        "Biete Nähe an und dränge das Kind nicht zum Erzählen.",
+        "Wende dich bei großer Sorge an Kinderarztpraxis oder Beratungsstelle."
+      ],
+      "source": "sorgen",
+      "art": [
+        "eye",
+        "people",
+        "help"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w69",
+      "topic": "Familie",
+      "title": "Trinkpausen beim Spielen einplanen",
+      "tip": "Kinder denken beim Spielen oft erst spät ans Trinken.",
+      "steps": [
+        "Stelle für jedes Kind ein vertrautes Getränk in Reichweite.",
+        "Biete an heißen Tagen bei Spielpausen etwas zu trinken an.",
+        "Nimm für den nächsten Weg eine gefüllte Flasche mit."
+      ],
+      "source": "sommer",
+      "art": [
+        "water",
+        "clock",
+        "bottle"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w70",
+      "topic": "Familie",
+      "title": "Den Schulweg an Hitzetagen vorbereiten",
+      "tip": "Ein paar Minuten im Schatten können den Weg angenehmer machen.",
+      "steps": [
+        "Wähle möglichst schattige Straßen und Pausenplätze.",
+        "Lege luftige helle Kleidung und einen Sonnenhut bereit.",
+        "Denke vor dem Losgehen an geeigneten Sonnenschutz."
+      ],
+      "source": "sommer",
+      "art": [
+        "tree",
+        "coat",
+        "sun"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w71",
+      "topic": "Familie",
+      "title": "Vorrat mit einem Kleinkind planen",
+      "tip": "Ein ungewohntes Gericht ist im Ernstfall wenig wert, wenn das Kind es ablehnt.",
+      "steps": [
+        "Schreibe auf, welche altersgerechten Lebensmittel dein Kind gern isst.",
+        "Wähle daraus haltbare Produkte, die ihr sicher zubereiten könnt.",
+        "Teste eine normale Portion zu Hause vor dem größeren Einkauf."
+      ],
+      "source": "vorrat",
+      "art": [
+        "baby",
+        "food",
+        "bowl"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w72",
+      "topic": "Familie",
+      "title": "Haustierfutter in die Einkaufsliste aufnehmen",
+      "tip": "Der gewohnte Futternapf ist ein gutes Maß für euren tatsächlichen Verbrauch.",
+      "steps": [
+        "Notiere, wie viel Futter pro Tag aus der Packung verschwindet.",
+        "Rechne die Portionen auf die geplanten Vorratstage um.",
+        "Lagere passendes Futter und ergänze gesondert Trinkwasser für das Tier."
+      ],
+      "source": "vorrat",
+      "art": [
+        "pet",
+        "calendar",
+        "water"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w73",
+      "topic": "Betreuung",
+      "title": "Eine Vertretung für die häusliche Pflege finden",
+      "tip": "Die unterstützte Person entscheidet mit, wer im Notfall helfen soll.",
+      "steps": [
+        "Geht gemeinsam die Aufgaben eines üblichen Tages durch.",
+        "Fragt vertraute Personen, welche Aufgaben sie sicher übernehmen können.",
+        "Haltet Zuständigkeiten und eine Ersatzperson schriftlich fest."
+      ],
+      "source": "pflege",
+      "art": [
+        "people",
+        "neighbor",
+        "document"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w74",
+      "topic": "Betreuung",
+      "title": "Wenn der Pflegedienst nicht erreichbar ist",
+      "tip": "Eine Telefonkette braucht einen zweiten Weg für den Fall eines Netzausfalls.",
+      "steps": [
+        "Schreibt die vereinbarten Kontakte in der Reihenfolge der Anrufe auf.",
+        "Klärt, wer bei ausgefallenen Telefonen persönlich vorbeischauen kann.",
+        "Übt die Absprache einmal mit allen Beteiligten."
+      ],
+      "source": "pflege",
+      "art": [
+        "phone",
+        "door",
+        "people"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w75",
+      "topic": "Betreuung",
+      "title": "Strombedarf medizinischer Geräte klären",
+      "tip": "Für jedes unverzichtbare Gerät muss die Ersatzversorgung fachlich geklärt sein.",
+      "steps": [
+        "Notiere Modell und Strombedarf mit dem Geräteversorger.",
+        "Frage die Krankenkasse nach einem geeigneten zusätzlichen Akku.",
+        "Lege mit dem Behandlungsteam fest, wann und wie Hilfe geholt wird."
+      ],
+      "source": "netz",
+      "art": [
+        "plug",
+        "battery",
+        "help"
+      ],
+      "urgent": false,
+      "warn": "Bei akuter Gefahr sofort 112 rufen. Keine improvisierte Stromversorgung anschließen."
+    },
+    {
+      "id": "w76",
+      "topic": "Betreuung",
+      "title": "Hausnotruf bei Stromausfall absichern",
+      "tip": "Ein funktionierender Knopf allein garantiert keine Verbindung zur Zentrale.",
+      "steps": [
+        "Frage den Anbieter, was bei Strom- und Netzausfall weiter funktioniert.",
+        "Vereinbare mit einer vertrauten Person feste Besuchszeiten als Ersatz.",
+        "Hinterlege die Absprachen gut lesbar am gewohnten Platz."
+      ],
+      "source": "pflege",
+      "art": [
+        "phone",
+        "clock",
+        "document"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w77",
+      "topic": "Betreuung",
+      "title": "Ohne Lautsprache mit Helfern kommunizieren",
+      "tip": "Eine kurze Papierkarte funktioniert auch mit leerem Handy.",
+      "steps": [
+        "Schreibe auf, wie du am besten Fragen beantwortest.",
+        "Ergänze einen Notfallkontakt und wichtige persönliche Hinweise.",
+        "Packe Karte und Stift an einen leicht erreichbaren Ort."
+      ],
+      "source": "assist",
+      "art": [
+        "document",
+        "phone",
+        "bag"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w78",
+      "topic": "Betreuung",
+      "title": "Hörsystem und Ersatzbatterien bereitlegen",
+      "tip": "Im Dunkeln lässt sich eine passende Batterie nur schwer heraussuchen.",
+      "steps": [
+        "Prüfe, welche Batterien oder Ladekabel dein Hörgerät braucht.",
+        "Lege passenden Ersatz kindersicher in ein markiertes Etui.",
+        "Bewahre das Etui mit dem übrigen Zubehör griffbereit auf."
+      ],
+      "source": "mobil",
+      "art": [
+        "eye",
+        "battery",
+        "bag"
+      ],
+      "urgent": false,
+      "warn": "Knopfzellen gehören außer Reichweite von Kindern."
+    },
+    {
+      "id": "w79",
+      "topic": "Betreuung",
+      "title": "Rauchwarnungen bei eingeschränktem Hören",
+      "tip": "Licht- oder Vibrationssignale können akustische Warnungen ergänzen.",
+      "steps": [
+        "Prüfe mit einer Fachstelle, welche Warnung dich auch nachts erreicht.",
+        "Besprich geeignete Geräte mit Vermietung oder zuständiger Beratungsstelle.",
+        "Teste das vereinbarte Signal nach Herstelleranleitung am Schlafplatz."
+      ],
+      "source": "assist",
+      "art": [
+        "light",
+        "people",
+        "bed"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w80",
+      "topic": "Betreuung",
+      "title": "Ein Weg ohne Aufzug",
+      "tip": "Ob ein Weg wirklich nutzbar ist, zeigt sich am besten mit dem eigenen Hilfsmittel.",
+      "steps": [
+        "Gehe den vorgesehenen Ausgang mit einer Begleitperson ab.",
+        "Notiere Stufen, enge Türen und andere Hindernisse.",
+        "Kläre vorab mit der Hausverwaltung und Helfern eine sichere Lösung."
+      ],
+      "source": "mobil",
+      "art": [
+        "door",
+        "stairs",
+        "help"
+      ],
+      "urgent": false,
+      "warn": "Keine improvisierten Trageversuche auf der Treppe."
+    },
+    {
+      "id": "w81",
+      "topic": "Betreuung",
+      "title": "Medikamente mit Kühlbedarf absichern",
+      "tip": "Nicht jedes Arzneimittel verträgt dieselbe Temperatur.",
+      "steps": [
+        "Lies die Lagerangaben der betreffenden Packungen.",
+        "Besprich mit der Apotheke, wie du bei einem Kühlausfall vorgehst.",
+        "Notiere die Empfehlung zusammen mit der Telefonnummer der Apotheke."
+      ],
+      "source": "pflege",
+      "art": [
+        "medicine",
+        "phone",
+        "document"
+      ],
+      "urgent": false,
+      "warn": "Nach unklarer Lagerung vor der weiteren Verwendung fachlich nachfragen."
+    },
+    {
+      "id": "w82",
+      "topic": "Betreuung",
+      "title": "Eine barrierefreie Unterkunft erfragen",
+      "tip": "Ein freier Schlafplatz allein deckt den Betreuungsbedarf oft nicht ab.",
+      "steps": [
+        "Liste notwendige Hilfsmittel und den Platzbedarf auf.",
+        "Frage bei der zuständigen Stelle nach Zugang, Sanitärraum und Betreuung.",
+        "Kläre, wie eine geeignete Beförderung organisiert wird."
+      ],
+      "source": "pflege",
+      "art": [
+        "document",
+        "toilet",
+        "car"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w83",
+      "topic": "Betreuung",
+      "title": "Den Notfallpass auf dem Handy prüfen",
+      "tip": "Notfallangaben können je nach Gerät auch bei gesperrtem Bildschirm sichtbar sein.",
+      "steps": [
+        "Suche in den Einstellungen nach Notfallinformationen.",
+        "Trage nur Angaben ein, die Helfer ohne Entsperren sehen dürfen.",
+        "Prüfe die Anzeige auf dem Sperrbildschirm, ohne einen Notruf auszulösen."
+      ],
+      "source": "assist",
+      "art": [
+        "phone",
+        "document",
+        "eye"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w84",
+      "topic": "Betreuung",
+      "title": "Wenn der Mahlzeitendienst ausbleibt",
+      "tip": "Eine passende Ersatzmahlzeit muss sich auch mit den vorhandenen Fähigkeiten öffnen und essen lassen.",
+      "steps": [
+        "Kläre mit der betreuten Person, welches Essen für sie geeignet ist.",
+        "Probiere gemeinsam, ob sich die Packung selbstständig öffnen lässt.",
+        "Vereinbare bei Bedarf, wer Essen bringen oder anreichen kann."
+      ],
+      "source": "pflege",
+      "art": [
+        "people",
+        "can",
+        "help"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w85",
+      "topic": "Stadt",
+      "title": "Warnungen für den Wohnort der Eltern",
+      "tip": "In NINA lässt sich ein zweiter Ort unabhängig vom eigenen Aufenthaltsort abonnieren.",
+      "steps": [
+        "Öffne in der Warn-App die Übersicht deiner Orte und tippe auf das Plus.",
+        "Suche die Gemeinde oder markiere das passende Gebiet auf der Karte.",
+        "Bestätige die Auswahl und gib dem Gebiet einen eindeutigen Namen."
+      ],
+      "source": "nina",
+      "art": [
+        "phone",
+        "map",
+        "check"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w86",
+      "topic": "Stadt",
+      "title": "Wenn Warnungen auf dem Handy ausbleiben",
+      "tip": "Für Push-Meldungen der Warn-App wird eine aktive Datenverbindung benötigt.",
+      "steps": [
+        "Kontrolliere, ob dein aktuelles Wohngebiet abonniert ist.",
+        "Prüfe in App und Telefon, ob Mitteilungen erlaubt sind.",
+        "Wechsle bei fehlender Datenverbindung zu einem lokalen Radiosender."
+      ],
+      "source": "nina",
+      "art": [
+        "map",
+        "phone",
+        "radio"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w87",
+      "topic": "Stadt",
+      "title": "Eine Sirene heult auf und ab",
+      "tip": "Ein eine Minute lang an- und abschwellender Heulton warnt vor Gefahr.",
+      "steps": [
+        "Suche sofort nach amtlichen Informationen im Radio oder in der Warn-App.",
+        "Prüfe, für welches Gebiet die Warnung gilt.",
+        "Befolge die Hinweise und informiere Menschen in deiner Nähe."
+      ],
+      "source": "rat",
+      "art": [
+        "radio",
+        "map",
+        "neighbor"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w88",
+      "topic": "Stadt",
+      "title": "Eine weitergeleitete Warnung prüfen",
+      "tip": "Ein alter Bildschirmausschnitt kann heute erneut wie eine aktuelle Meldung wirken.",
+      "steps": [
+        "Suche nach dem ursprünglichen Absender.",
+        "Vergleiche Datum, Ort und Wortlaut mit einer aktuellen amtlichen Quelle.",
+        "Leite ungeklärte Behauptungen nicht weiter."
+      ],
+      "source": "rat",
+      "art": [
+        "eye",
+        "calendar",
+        "stop"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w89",
+      "topic": "Stadt",
+      "title": "Eine örtliche Anlaufstelle finden",
+      "tip": "Welche Stellen bei einem Ausfall öffnen, legt die Kommune vor Ort fest.",
+      "steps": [
+        "Erfrage bei der Stadt, welche Anlaufstellen für dein Viertel vorgesehen sind.",
+        "Markiere den nächsten Standort und einen möglichen Fußweg auf Papier.",
+        "Prüfe im Ernstfall anhand amtlicher Hinweise, welche Stelle tatsächlich besetzt ist."
+      ],
+      "source": "rat",
+      "art": [
+        "phone",
+        "map",
+        "radio"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w90",
+      "topic": "Stadt",
+      "title": "Das eigene Viertel offline dabeihaben",
+      "tip": "Ein gespeicherter Kartenausschnitt ist nur hilfreich, wenn sich wichtige Straßen erkennen lassen.",
+      "steps": [
+        "Lade in einer geeigneten Karten-App dein Viertel und angrenzende Straßen herunter.",
+        "Öffne die Karte probeweise ohne Datenverbindung.",
+        "Übertrage wichtige Wege zusätzlich in eine einfache Papierskizze."
+      ],
+      "source": "rat",
+      "art": [
+        "map",
+        "phone",
+        "document"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w91",
+      "topic": "Stadt",
+      "title": "Nachbarn ohne Smartphone einbeziehen",
+      "tip": "Eine amtliche Durchsage erreicht nicht automatisch jede Wohnung.",
+      "steps": [
+        "Frage vorab, wer bei einem Ausfall informiert werden möchte.",
+        "Notiere bei der Durchsage Uhrzeit, Gebiet und empfohlene Handlung.",
+        "Gib die Angaben bei sicherem Weg persönlich weiter."
+      ],
+      "source": "strom",
+      "art": [
+        "neighbor",
+        "clock",
+        "people"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w92",
+      "topic": "Stadt",
+      "title": "Sturm auf dem Weg nach Hause",
+      "tip": "Lose Dachziegel, Blumenkästen und Äste können auch in engen Straßen herunterfallen.",
+      "steps": [
+        "Unterbrich den Weg und suche Schutz in einem festen Gebäude.",
+        "Meide Bäume und Bereiche unter losen Fassadenteilen.",
+        "Verfolge die Wetterwarnungen, bevor du weitergehst."
+      ],
+      "source": "sturm",
+      "art": [
+        "home",
+        "tree",
+        "radio"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w93",
+      "topic": "Stadt",
+      "title": "Eine überflutete Straße liegt auf dem Weg",
+      "tip": "Vom Fahrersitz aus lässt sich die Wassertiefe kaum beurteilen.",
+      "steps": [
+        "Halte vor der überfluteten Strecke an einer sicheren Stelle an.",
+        "Beachte Absperrungen und suche einen trockenen Umweg.",
+        "Verschiebe die Fahrt, wenn keine sichere Strecke bekannt ist."
+      ],
+      "source": "flut",
+      "art": [
+        "car",
+        "map",
+        "stop"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w94",
+      "topic": "Hitze",
+      "title": "Die Dachwohnung morgens kühl halten",
+      "tip": "Der richtige Zeitpunkt zum Lüften hängt von der Temperatur draußen ab.",
+      "steps": [
+        "Vergleiche früh morgens die Temperatur innen und außen.",
+        "Lüfte, solange es draußen kühler ist.",
+        "Verdunkle die Fenster vor der direkten Sonneneinstrahlung."
+      ],
+      "source": "hitze",
+      "art": [
+        "heat",
+        "window",
+        "sun"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w95",
+      "topic": "Hitze",
+      "title": "Einkäufe an heißen Tagen organisieren",
+      "tip": "Schwere Taschen sind in der Mittagshitze besonders anstrengend.",
+      "steps": [
+        "Plane den Weg am frühen Morgen oder späteren Abend.",
+        "Verteile schwere Einkäufe auf kleinere Taschen.",
+        "Nimm ein alkoholfreies Getränk für unterwegs mit."
+      ],
+      "source": "hitze",
+      "art": [
+        "clock",
+        "bag",
+        "bottle"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w96",
+      "topic": "Hitze",
+      "title": "Eine kühle Pause ohne Klimaanlage",
+      "tip": "Ein feuchtes Tuch kann den Aufenthalt im warmen Zimmer angenehmer machen.",
+      "steps": [
+        "Wechsle in einen schattigen Raum.",
+        "Befeuchte ein sauberes Tuch mit kühlem Wasser.",
+        "Lege es nach Wunsch auf Nacken oder Unterarme und ruhe dich aus."
+      ],
+      "source": "hitze",
+      "art": [
+        "home",
+        "water",
+        "bed"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w97",
+      "topic": "Hitze",
+      "title": "Haustiere vor sommerlicher Hitze schützen",
+      "tip": "Auch ein kurzer Aufenthalt im abgestellten Auto kann gefährlich werden.",
+      "steps": [
+        "Plane Besorgungen so, dass dein Tier an einem kühlen Ort bleibt.",
+        "Meide beim Spaziergang aufgeheizte Flächen und suche Schatten.",
+        "Kontaktiere bei auffälligem Hecheln oder Erbrechen eine Tierarztpraxis."
+      ],
+      "source": "pflege",
+      "art": [
+        "pet",
+        "tree",
+        "phone"
+      ],
+      "urgent": false,
+      "warn": "Lass Tiere bei Hitze niemals im geparkten Auto zurück."
+    },
+    {
+      "id": "w98",
+      "topic": "Hitze",
+      "title": "Arzneimittel nach großer Hitze prüfen",
+      "tip": "Auch die Tasche im heißen Auto ist kein geeigneter Lagerplatz.",
+      "steps": [
+        "Lies auf der Verpackung nach, wie das Mittel gelagert werden soll.",
+        "Achte auf Verfärbungen, veränderte Konsistenz oder aufgeblähte Packungen.",
+        "Lass die Verwendbarkeit bei Hitzeeinwirkung in der Apotheke klären."
+      ],
+      "source": "hitze",
+      "art": [
+        "medicine",
+        "eye",
+        "phone"
+      ],
+      "urgent": false,
+      "warn": "Ändere die Einnahme nicht eigenmächtig."
+    },
+    {
+      "id": "w99",
+      "topic": "Hausapotheke",
+      "title": "Das passende Fach für Medikamente",
+      "tip": "Im Bad schwanken Wärme und Feuchtigkeit zu stark für viele Präparate.",
+      "steps": [
+        "Suche ein trockenes, wenig beheiztes Fach außerhalb des Badezimmers.",
+        "Sichere Medikamente vor dem Zugriff von Kindern.",
+        "Prüfe für jedes Mittel gesondert die Lagerangaben der Packung."
+      ],
+      "source": "apo",
+      "art": [
+        "home",
+        "baby",
+        "medicine"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w100",
+      "topic": "Hausapotheke",
+      "title": "Verbandsmaterial schnell finden",
+      "tip": "Ein eigenes Verbandsfach spart die Suche zwischen Medikamentenschachteln.",
+      "steps": [
+        "Lege Pflaster, Verbände und Einmalhandschuhe zusammen.",
+        "Ergänze eine geeignete Schere und eine Pinzette.",
+        "Zeige allen Erwachsenen, wo das Fach ist."
+      ],
+      "source": "apo",
+      "art": [
+        "firstaid",
+        "tools",
+        "people"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w101",
+      "topic": "Hausapotheke",
+      "title": "Die Hausapotheke durchsehen",
+      "tip": "Ein fester Prüftermin hilft, abgelaufene Mittel rechtzeitig zu entdecken.",
+      "steps": [
+        "Lies auf jeder Packung das Verfallsdatum ab.",
+        "Sortiere abgelaufene Arzneimittel aus und sichere sie bis zur Entsorgung.",
+        "Kläre mit der Apotheke, was du ersetzen solltest."
+      ],
+      "source": "apo",
+      "art": [
+        "calendar",
+        "medicine",
+        "phone"
+      ],
+      "urgent": false,
+      "warn": "Verwende keine abgelaufenen Arzneimittel."
+    },
+    {
+      "id": "w102",
+      "topic": "Hausapotheke",
+      "title": "Den Medikamentenplan griffbereit halten",
+      "tip": "Wenn mehrere Personen helfen, sollten sie denselben aktuellen Plan vorfinden.",
+      "steps": [
+        "Bitte die behandelnde Praxis um eine aktuelle Fassung.",
+        "Vergleiche den Plan gemeinsam mit der Praxis mit den vorhandenen Präparaten.",
+        "Ersetze veraltete Ausdrucke in der Notfallmappe."
+      ],
+      "source": "mobil",
+      "art": [
+        "phone",
+        "medicine",
+        "document"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w103",
+      "topic": "Dokumente",
+      "title": "Eine Mappe für Familienurkunden",
+      "tip": "Ein fester Ablageort erspart bei einem schnellen Aufbruch die Suche in mehreren Zimmern.",
+      "steps": [
+        "Lege Familienurkunden und Stammbuch zusammen.",
+        "Bewahre die Mappe geschützt und gut erreichbar auf.",
+        "Zeige den Erwachsenen im Haushalt, wo die Mappe liegt."
+      ],
+      "source": "mappe",
+      "art": [
+        "document",
+        "home",
+        "people"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w104",
+      "topic": "Dokumente",
+      "title": "Mietunterlagen vollständig sichern",
+      "tip": "Eine Vertragsänderung kann später genauso wichtig sein wie der ursprüngliche Mietvertrag.",
+      "steps": [
+        "Suche Mietvertrag und sämtliche Nachträge heraus.",
+        "Ordne die Unterlagen nach Datum.",
+        "Lege eine geschützte Kopie getrennt von den Originalen ab."
+      ],
+      "source": "mappe",
+      "art": [
+        "home",
+        "calendar",
+        "document"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w105",
+      "topic": "Dokumente",
+      "title": "Nachweise für Versicherungen zusammenstellen",
+      "tip": "Bei einem Schaden hilft es, Vertragsdaten und Zahlungsbelege gemeinsam zu finden.",
+      "steps": [
+        "Suche die aktuellen Versicherungspolicen heraus.",
+        "Ordne zugehörige Beitragsbelege zu.",
+        "Notiere zur jeweiligen Vertragsnummer den Kontakt für Schadenmeldungen."
+      ],
+      "source": "mappe",
+      "art": [
+        "document",
+        "check",
+        "phone"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w106",
+      "topic": "Dokumente",
+      "title": "Welche Unterlagen brauchen ein Original?",
+      "tip": "Eine einfache Kopie reicht je nach Verwendungszweck nicht aus.",
+      "steps": [
+        "Erstelle eine Liste deiner schwer ersetzbaren Nachweise.",
+        "Frage die ausstellende Stelle, welche Form sie anerkennt.",
+        "Kennzeichne im Ordner, wo Originale oder beglaubigte Kopien liegen."
+      ],
+      "source": "mappe",
+      "art": [
+        "document",
+        "phone",
+        "book"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w107",
+      "topic": "Dokumente",
+      "title": "Dokumente außerhalb der Wohnung sichern",
+      "tip": "Zwei Exemplare im selben Schrank können beim gleichen Schaden verloren gehen.",
+      "steps": [
+        "Fertige gut lesbare Kopien der wichtigsten Unterlagen an.",
+        "Wähle einen geschützten zweiten Ort, etwa ein Bankschließfach.",
+        "Tausche bei Änderungen auch die hinterlegte Kopie aus."
+      ],
+      "source": "mappe",
+      "art": [
+        "eye",
+        "home",
+        "calendar"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w108",
+      "topic": "Notgepäck",
+      "title": "In der Nacht schnell aufbrechen",
+      "tip": "Ein einziger gut bekannter Platz für das Nötigste spart Suchzeit.",
+      "steps": [
+        "Lege Wohnungsschlüssel und Geldbörse abends an denselben sicheren Ort.",
+        "Halte das Telefon dort oder am Bett griffbereit.",
+        "Stelle den gepackten Rucksack so ab, dass der Ausgang frei bleibt."
+      ],
+      "source": "rat",
+      "art": [
+        "door",
+        "phone",
+        "bag"
+      ],
+      "urgent": false,
+      "warn": "Bei akuter Gefahr nichts zusammensuchen."
+    },
+    {
+      "id": "w109",
+      "topic": "Notgepäck",
+      "title": "Kleidung für eine Evakuierung",
+      "tip": "Auch ein kurzer Aufbruch kann längeres Warten im Freien bedeuten.",
+      "steps": [
+        "Stelle feste Schuhe bereit, die du schnell anziehen kannst.",
+        "Packe eine warme Schicht und Wechselkleidung ein.",
+        "Lege Regenschutz so weit nach oben, dass er sofort erreichbar ist."
+      ],
+      "source": "rat",
+      "art": [
+        "shoe",
+        "coat",
+        "rain"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w110",
+      "topic": "Notgepäck",
+      "title": "Verpflegung für die erste Wartezeit",
+      "tip": "Eine Mahlzeit im Rucksack sollte mit wenigen Handgriffen essbar sein.",
+      "steps": [
+        "Wähle haltbare, direkt essbare Lebensmittel in handlichen Packungen.",
+        "Ergänze eine befüllte Trinkflasche und passendes Besteck.",
+        "Teste, ob du jede Verpackung mit dem mitgeführten Zubehör öffnen kannst."
+      ],
+      "source": "rat",
+      "art": [
+        "food",
+        "bottle",
+        "tools"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w111",
+      "topic": "Notgepäck",
+      "title": "Mit Pflegebedarf in eine Notunterkunft",
+      "tip": "Eine eigene kleine Tasche hält persönliche Hilfsmittel beim Ortswechsel zusammen.",
+      "steps": [
+        "Lege Ausweis und aktuellen Medikamentenplan in ein geschütztes Fach.",
+        "Ergänze die benötigten persönlichen Arznei- und Hilfsmittel nach vereinbartem Plan.",
+        "Zeige der Begleitperson, welches Gepäck bei der betreuten Person bleiben muss."
+      ],
+      "source": "pflege",
+      "art": [
+        "document",
+        "medicine",
+        "bag"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w112",
+      "topic": "Notgepäck",
+      "title": "Eine Ersatzbrille für unterwegs prüfen",
+      "tip": "Eine alte Brille ist nur hilfreich, wenn du damit im Alltag noch zurechtkommst.",
+      "steps": [
+        "Prüfe, ob die Ersatzbrille noch gut sitzt.",
+        "Versuche damit, deine Kontaktliste und Wegskizze zu lesen.",
+        "Lege die Brille im festen Etui ins Notgepäck."
+      ],
+      "source": "assist",
+      "art": [
+        "eye",
+        "map",
+        "bag"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "w113",
+      "topic": "Notgepäck",
+      "title": "Bargeld für notwendige Hilfe einplanen",
+      "tip": "Bei einem Netzausfall kann schon die Bezahlung einer Taxifahrt schwierig werden.",
+      "steps": [
+        "Überlege, welche Fahrten oder Lieferungen unverzichtbar wären.",
+        "Schätze die Kosten anhand der letzten Belege.",
+        "Bewahre eine passende Bargeldreserve sicher und für dich erreichbar auf."
+      ],
+      "source": "pflege",
+      "art": [
+        "car",
+        "document",
+        "bag"
+      ],
+      "urgent": false
+    }
+  ]
+}

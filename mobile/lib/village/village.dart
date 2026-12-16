@@ -5,6 +5,9 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../cloud.dart';
+import '../preparedness/handbook.dart';
+import '../calls/view.dart';
+import '../preparedness/pantry.dart';
 import '../auth.dart';
 import '../team/desk.dart';
 import '../mesh/mesh.dart';
@@ -289,6 +292,7 @@ class _VillageState extends State<Village> {
             ),
           ),
           actions: [
+            const PhoneButton(),
             IconButton(
               tooltip: 'Orientierung',
               onPressed: () => openGuide(context, s.profile),
@@ -302,7 +306,11 @@ class _VillageState extends State<Village> {
             PopupMenuButton<String>(
               tooltip: 'Modus und Geräte',
               onSelected: (v) {
-                if (v == 'desk') {
+                if (v == 'book') {
+                  showHandbook(context, s.profile);
+                } else if (v == 'pantry') {
+                  showPantry(context, s.profile);
+                } else if (v == 'desk') {
                   s.desk(context, () => jump(2));
                 } else if (v == 'catalog') {
                   s.showCatalog();
@@ -311,6 +319,14 @@ class _VillageState extends State<Village> {
                 }
               },
               itemBuilder: (_) => [
+                const PopupMenuItem(
+                  value: 'book',
+                  child: Text('Offline-Handbuch'),
+                ),
+                const PopupMenuItem(
+                  value: 'pantry',
+                  child: Text('Vorräte & Küche'),
+                ),
                 if (!s.guest)
                   const PopupMenuItem(
                     value: 'desk',
@@ -603,6 +619,9 @@ class _VillageState extends State<Village> {
           icon: const Icon(Icons.phone_outlined),
           label: const Text('Akute Gefahr · Notruf 112'),
         ),
+      const SizedBox(height: 4),
+      PreparednessLinks(s.profile),
+      const SizedBox(height: 10),
       LocationSharingBanner(mesh: m),
       _title('Dorfkoordination'),
       _box([

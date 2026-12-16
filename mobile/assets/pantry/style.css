@@ -1494,3 +1494,5 @@ dialog[open] {
 .banner .link {
   min-height: 27px;
 }
+
+.pantry-heading { color: var(--dark); font-size: 1.1rem; letter-spacing: -.3px; }

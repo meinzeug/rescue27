@@ -51,6 +51,8 @@ void openGuide(BuildContext c, String profile) {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 6, 16, 30),
           children: [
+            PreparednessLinks(profile),
+            const SizedBox(height: 12),
             _box([
               _title('Bist du gerade in Sicherheit?'),
               const Text(

@@ -1,8 +1,10 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'cloud.dart';
+import 'preparedness/handbook.dart';
 
 String authMessage(Object e) {
+  if (e is ServerFailure) return e.message;
   if (e is FirebaseAuthException) {
     return switch (e.code) {
       'weak-password' => 'Wähle ein längeres Passwort.',
@@ -40,7 +42,7 @@ class _LoginState extends State<Login> {
   }
 
   Future<void> run({bool reset = false}) async {
-    if (busy) return;
+    if (busy || (dorf && reset)) return;
     final email = mail.text.trim(),
         alias = name.text.trim(),
         password = pass.text;
@@ -54,6 +56,14 @@ class _LoginState extends State<Login> {
       note = null;
     });
     try {
+      if (dorf) {
+        await dorfServer.signIn(
+          username: email,
+          password: password,
+          name: create ? alias : null,
+        );
+        return;
+      }
       final auth = FirebaseAuth.instance;
       if (reset) {
         await auth.sendPasswordResetEmail(email: email);
@@ -104,8 +114,20 @@ class _LoginState extends State<Login> {
                 ),
                 const SizedBox(height: 20),
                 if (widget.connected) ...[
+                  if (dorf) ...[
+                    const Text(
+                      'Konto auf rescue.dorfspy.de. Nach der ersten Anmeldung kannst du dein Profil auch offline öffnen.',
+                    ),
+                    if (dorfServer.notice != null && note == null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 10),
+                        child: Text(dorfServer.notice!),
+                      ),
+                    const SizedBox(height: 16),
+                  ],
                   if (create)
                     TextField(
+                      enabled: !busy,
                       controller: name,
                       maxLength: 50,
                       decoration: const InputDecoration(
@@ -114,16 +136,43 @@ class _LoginState extends State<Login> {
                     ),
                   TextField(
                     controller: mail,
-                    keyboardType: TextInputType.emailAddress,
-                    autofillHints: const [AutofillHints.email],
-                    decoration: const InputDecoration(labelText: 'E-Mail'),
+                    enabled: !busy,
+                    autocorrect: false,
+                    enableSuggestions: false,
+                    keyboardType: dorf
+                        ? TextInputType.text
+                        : TextInputType.emailAddress,
+                    autofillHints: const [
+                      dorf ? AutofillHints.username : AutofillHints.email,
+                    ],
+                    decoration: InputDecoration(
+                      labelText: dorf ? 'Benutzername' : 'E-Mail',
+                      helperMaxLines: 3,
+                      helperText: dorf && create
+                          ? '3–40 Zeichen, a–z, 0–9, Punkt, Unterstrich oder Bindestrich. Beginne mit Buchstabe oder Zahl.'
+                          : null,
+                    ),
                   ),
                   const SizedBox(height: 12),
                   TextField(
                     controller: pass,
+                    enabled: !busy,
                     obscureText: true,
+                    enableSuggestions: false,
+                    autocorrect: false,
+                    autofillHints: [
+                      create
+                          ? AutofillHints.newPassword
+                          : AutofillHints.password,
+                    ],
                     onSubmitted: (_) => run(),
-                    decoration: const InputDecoration(labelText: 'Passwort'),
+                    decoration: InputDecoration(
+                      labelText: 'Passwort',
+                      helperMaxLines: 3,
+                      helperText: dorf && create
+                          ? '12–128 Zeichen, Leerzeichen erlaubt. Bewahre das Passwort sicher auf. Es gibt keine Wiederherstellung per E-Mail.'
+                          : null,
+                    ),
                   ),
                   if (note != null)
                     Padding(
@@ -133,20 +182,27 @@ class _LoginState extends State<Login> {
                   const SizedBox(height: 16),
                   FilledButton(
                     onPressed: busy ? null : run,
-                    child: Text(create ? 'Konto erstellen' : 'Anmelden'),
+                    child: Text(
+                      busy
+                          ? 'Bitte warten …'
+                          : create
+                          ? 'Konto erstellen'
+                          : 'Anmelden',
+                    ),
                   ),
                   TextButton(
                     onPressed: busy
                         ? null
                         : () => setState(() {
                             create = !create;
+                            pass.clear();
                             note = null;
                           }),
                     child: Text(
                       create ? 'Zur Anmeldung' : 'Neues Konto erstellen',
                     ),
                   ),
-                  if (!create)
+                  if (!create && !dorf)
                     TextButton(
                       onPressed: busy ? null : () => run(reset: true),
                       child: const Text('Passwort vergessen?'),
@@ -156,8 +212,10 @@ class _LoginState extends State<Login> {
                     'Die Online-Einrichtung fehlt. Lokale Hilfe und Funk sind zugänglich.',
                   ),
                 const Divider(height: 40),
+                const PreparednessLinks('guest'),
+                const SizedBox(height: 8),
                 OutlinedButton.icon(
-                  onPressed: widget.guest,
+                  onPressed: busy ? null : widget.guest,
                   icon: const Icon(Icons.cell_tower),
                   label: const Text('Dorfmodus ohne Anmeldung'),
                 ),
@@ -199,7 +257,11 @@ Future<bool> confirmAction(
     ) ??
     false;
 
-Future<bool> deleteRemote(BuildContext context, User user) async {
+Future<bool> deleteRemote(
+  BuildContext context,
+  User? user,
+  Future<void> Function() eraseLocal,
+) async {
   String password = '';
   final confirmed = await showDialog<bool>(
     context: context,
@@ -215,6 +277,8 @@ Future<bool> deleteRemote(BuildContext context, User user) async {
             TextField(
               autofocus: true,
               onChanged: (v) => password = v,
+              autocorrect: false,
+              enableSuggestions: false,
               obscureText: true,
               decoration: const InputDecoration(
                 labelText: 'Passwort bestätigen',
@@ -236,9 +300,15 @@ Future<bool> deleteRemote(BuildContext context, User user) async {
     ),
   );
   if (confirmed != true || password.isEmpty) return false;
-  await user.reauthenticateWithCredential(
+  if (dorf) {
+    await dorfServer.deleteAccount(password, eraseLocal);
+    return true;
+  }
+  await user!.reauthenticateWithCredential(
     EmailAuthProvider.credential(email: user.email!, password: password),
   );
   await callCloud({'action': 'deleteAccount'});
+  await eraseLocal();
+  await FirebaseAuth.instance.signOut();
   return true;
 }

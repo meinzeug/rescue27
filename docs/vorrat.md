@@ -2,6 +2,12 @@
 
 Mit rescue27 plant ein Haushalt vier Wochen lang den Einkauf und kocht beim Abendessen zusätzliche Portionen. Die Android-App funktioniert ohne Konto und ohne Internetverbindung.
 
+## In RESCUE27 2.2
+
+In der Android-App „Vorräte“ antippen. Im Gastprofil bleiben die Daten lokal. Mit einem Dorfspy-Konto werden Plan, Einkauf, Vorräte, Preise und Kochfortschritt mit dem [Dashboard](https://rescue.dorfspy.de) abgeglichen. Der Server kann diese Angaben lesen. Im Test keine Gesundheitsdaten eingeben. Die Daten der früheren eigenständigen App und die des Gastprofils werden nicht automatisch in ein Konto übertragen.
+
+Das Handy schreibt zuerst in den geschützten Gerätespeicher. Wenn der Server nicht erreichbar ist, bleibt der letzte Stand erhalten. Änderungen werden beim nächsten Abgleich erneut gesendet. Wurden mehrere Geräte gleichzeitig bearbeitet, über „Prüfen“ den gewünschten Stand auswählen. Die Auswahl ersetzt den gesamten anderen Stand. Verschiedene Listen werden nicht automatisch zusammengeführt.
+
 ## Erste Schritte
 
 1. Oben auf die Personenzahl tippen und Haushalt, Vorratsziel, Startdatum und bevorzugten Markt einstellen. Voreingestellt sind zwei Personen und 14 Tage. Die App startet ohne Musterbestände.
@@ -23,7 +29,7 @@ Die Kochrezepte sind für frisches Essen und gekühlte oder tiefgekühlte Portio
 - Das BfR erklärt [Vorkochen und Kühlen](https://www.bfr.bund.de/fragen-und-antworten/thema/vorkochen-fuer-mehrere-tage/) und [Botulismus beim Einkochen](https://www.bfr.bund.de/fragen-und-antworten/thema/selten-aber-vermeidbar-fragen-und-antworten-zum-botulismus/).
 - Die Händlerlinks öffnen sich extern. Die App ruft weder Live-Preise noch Filialbestände ab. Wegen der [Umstellung von NP](https://verbund.edeka/minden-hannover/ueber-uns/unser-einzelhandel/np/) führt die NP-Suche zu EDEKA.
 
-## Android-Build
+## Frühere eigenständige Android-App
 
 Benötigt werden JDK 17, Android SDK 36 und eine aktuelle Android System WebView auf dem Zielgerät. Die App unterstützt Android ab 8.0 (API 26). Das Projekt enthält den Gradle-Wrapper. Der erste Build benötigt bei leerem Cache Zugriff auf die Gradle- und Android-Repositories.
 
@@ -52,4 +58,4 @@ Die Modelltests benötigen nur Node.js. Die UI-Tests verwenden ein mobiles Chrom
 
 ## Ressourcen
 
-Die App enthält [Manrope](app/src/main/assets/fonts/LICENSE-Manrope.txt) und [Lucide](app/src/main/assets/img/LICENSE-Lucide.txt). Die Illustration und die Rezeptbilder stammen aus dem integrierten Bildgenerator. Die [Bildbeschreibungen](docs/asset-prompts.txt) und alle Laufzeitdateien liegen im Projekt.
+Die App enthält [Manrope](../mobile/assets/pantry/fonts/LICENSE-Manrope.txt) und [Lucide](../mobile/assets/pantry/img/LICENSE-Lucide.txt). Die Illustration und die Rezeptbilder stammen aus dem integrierten Bildgenerator. Die [Bildbeschreibungen](asset-prompts.txt) und alle Laufzeitdateien liegen im Projekt.

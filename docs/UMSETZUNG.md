@@ -1,3 +1,20 @@
+# RESCUE27 · Teststand 2.2 vom 16. Dezember 2026
+
+Der Dienst unter [rescue.dorfspy.de](https://rescue.dorfspy.de) stellt Web-Dashboard, HTTPS-API und WebSocket-Vermittlung bereit. Der frühere Abnahmebericht darunter bezieht sich ausschließlich auf die getrennte Demo 2.0.
+
+| Geprüfter Bereich | Ergebnis |
+| --- | --- |
+| Konto und Verleih | Zwei temporäre Konten am Live-Dienst. Einladung, Freigabe, Rückgabe und Kontolöschung bestätigt. Fremder Löschversuch abgewiesen. |
+| Web | Anmeldung und Beispielvorrat im Browser am Live-Dienst. Im lokalen Browser zusätzlich Konfliktauflösung, Einkauf, Leihvorgang, Team und Rollen geprüft. |
+| Haushaltsdaten | Lokale Tests für Änderungen während der Übertragung, verlorene Bestätigungen, Konfliktentscheidungen nach Neustart und Trennung der Profile. |
+| Handbuch | 350 Einträge, 1.050 Schritte, 54 Motive. Suche und Merkliste mit lokalem Datenpaket geprüft. Strukturprüfungen ersetzen keine fachliche Abnahme. |
+| Telefonie | WSS-Vermittlung an zwei Testkonten mit Videoannahme und Nur-Ton-Auswahl geprüft. Lokale Tests für Schlüssel, Ablehnen, Kontaktentzug, Rechte, Mikrofon und Kamera mit simulierten Mediengeräten. |
+| Funk | Lokales TCP und fragmentierte Testübertragungen mit Schlüsselaustausch geprüft. Offene Feldtests siehe [Funkprobe](funkpruefung.md) und [Anrufe](anrufe.md). |
+
+Vor einem regulären Betrieb fehlen unter anderem reale Geräte- und Ausfalltests, unabhängige Sicherheits- und Inhaltsprüfung, Release-Signatur, vollständige Betreiberangaben und ein geprüftes externes Wiederherstellungsverfahren.
+
+---
+
 # RESCUE27 · Abnahme vom 15. Dezember 2026
 
 **Nur lokale Demo.** Die Flutter-App hat die Version 2.0.0, Build 20. Die ältere Vorrats-App bleibt als eigenes Android-Projekt erhalten. Im neuen Projekt laufen Geräteverleih und Rollenübung mit lokalen Beispieldaten. Jede Installation erzeugt eigene Schlüssel für den Funk. Konten, Rollen und Verleihdaten der Demo werden nicht zwischen Handys synchronisiert.

@@ -13,6 +13,8 @@ import 'package:share_plus/share_plus.dart';
 import 'core.dart';
 import 'controller.dart';
 import 'labels.dart';
+import '../preparedness/handbook.dart';
+import '../calls/view.dart';
 
 export 'controller.dart' show LendingController;
 part 'visuals.dart';
@@ -214,7 +216,8 @@ class _LendingHomeState extends State<LendingHome> with WidgetsBindingObserver {
   Widget _header() {
     final largeText =
         MediaQuery.textScalerOf(context).scale(14) > 17 ||
-        MediaQuery.sizeOf(context).width < 340;
+        MediaQuery.sizeOf(context).width <
+            (CallAccess.of(context) == null ? 340 : 383);
     final profile = IconButton(
       tooltip: 'Profil öffnen',
       onPressed: widget.openProfile,
@@ -255,6 +258,7 @@ class _LendingHomeState extends State<LendingHome> with WidgetsBindingObserver {
               ),
             ),
           ),
+          const PhoneButton(),
           profile,
         ],
       ),
@@ -591,6 +595,10 @@ class _LendingHomeState extends State<LendingHome> with WidgetsBindingObserver {
                       physics: const AlwaysScrollableScrollPhysics(),
                       padding: const EdgeInsets.fromLTRB(19, 19, 19, 42),
                       children: [
+                        if (tab == 0 && _text.text.isEmpty) ...[
+                          PreparednessLinks(widget.userId),
+                          const SizedBox(height: 16),
+                        ],
                         if (c.offline || c.problem != null || c.waiting > 0)
                           _SyncNotice(c),
                         for (final issue in c.issues)

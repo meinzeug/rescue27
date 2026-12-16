@@ -7,8 +7,8 @@ if [ -z "${ANDROID_HOME:-}" ] && [ ! -f local.properties ]; then
     export ANDROID_HOME="${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}"
 fi
 
-test -s app/src/main/assets/index.html || {
-    echo "Die lokale Startseite app/src/main/assets/index.html fehlt." >&2
+test -s mobile/assets/pantry/index.html || {
+    echo "Die lokale Startseite mobile/assets/pantry/index.html fehlt." >&2
     exit 1
 }
 ./gradlew --console=plain :app:assembleDebug "$@"

@@ -2,11 +2,11 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const M = require('../app/src/main/assets/model.js');
-const S = require('../app/src/main/assets/supplies.js');
+const M = require('../mobile/assets/pantry/model.js');
+const S = require('../mobile/assets/pantry/supplies.js');
 
 const context = { window: {} };
-vm.runInNewContext(fs.readFileSync(require.resolve('../app/src/main/assets/recipes.js'), 'utf8'), context);
+vm.runInNewContext(fs.readFileSync(require.resolve('../mobile/assets/pantry/recipes.js'), 'utf8'), context);
 const peppers = context.window.RECIPES.find((r) => r.id === 'paprika');
 const shelf = (product, qty, date = '') => ({ product, qty, date, place: 'Regal' });
 const waterRow = (state, week = 1) => M.plan(state, week).rows.find((r) => r.p.id === 'water');

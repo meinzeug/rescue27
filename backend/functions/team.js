@@ -1,6 +1,6 @@
 'use strict';
 
-const {Timestamp,FieldValue} = require('firebase-admin/firestore');
+const {Timestamp,FieldValue} = require('./runtime');
 const {db,randomId,id,text,check,allowed,hash,ref,profile,connected,summary} = require('./shared');
 
 const teamFields = {

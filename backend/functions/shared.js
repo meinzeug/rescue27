@@ -1,20 +1,12 @@
 'use strict';
 
 const {createHash, randomBytes} = require('node:crypto');
-const {initializeApp} = require('firebase-admin/app');
-const {getFirestore, FieldPath} = require('firebase-admin/firestore');
-const {getStorage} = require('firebase-admin/storage');
-const {getAuth} = require('firebase-admin/auth');
-const {HttpsError} = require('firebase-functions/v2/https');
+const {db,auth,bucket,FieldPath,failure} = require('./runtime');
 
-initializeApp();
-const db = getFirestore();
-const auth = getAuth();
-const bucket = () => getStorage().bucket();
 const hash = value => createHash('sha256').update(value).digest('hex');
 const randomId = () => randomBytes(24).toString('base64url');
 function check(condition, code = 'invalid-argument', message = 'Bitte überprüfe deine Angaben.') {
-  if (!condition) throw new HttpsError(code, message);
+  if (!condition) throw failure(code, message);
 }
 function allowed(condition) {
   check(condition, 'permission-denied', 'Kein Zugriff. Bitte aktualisiere die Ansicht.');

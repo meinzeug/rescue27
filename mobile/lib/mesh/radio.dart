@@ -1,6 +1,6 @@
 part of 'mesh.dart';
 
-/// Both transports carry the same bounded newline-framed protocol. Discovery
+/// Both transports share newline JSON and negotiated binary records. Discovery
 /// reveals only a random service name and ephemeral challenges. Public device
 /// IDs and the signed envelopes stay inside an authenticated, encrypted link.
 class _Radio {
@@ -262,9 +262,10 @@ class _Radio {
   _Link _link(
     String key,
     Future<void> Function(Uint8List) write,
-    VoidCallback close,
-  ) {
-    final l = _Link(this, key, write, close);
+    VoidCallback close, {
+    bool loopback = false,
+  }) {
+    final l = _Link(this, key, write, close, loopback);
     if (links.length >= 20) {
       l.close();
       return l;
@@ -272,6 +273,16 @@ class _Radio {
     links[key] = l;
     l.start();
     return l;
+  }
+
+  _LiveLink? liveLink(String peer) {
+    if (mesh._closed || reserveReached || _suspended) return null;
+    _LiveLink? best;
+    for (final l in links.values) {
+      if (l.peer != peer || !l.live.ready) continue;
+      if (best == null || l.live.rank < best.rank) best = l.live;
+    }
+    return best;
   }
 
   void disconnect(String peer) {
@@ -295,6 +306,7 @@ class _Radio {
         if (l.peer != null) {
           l.write({
             'ping': now,
+            if (!l.anonymous) 'live': 1,
             'relay': mesh.relay,
             'bridge': mesh.relay && mesh.bridgeLookup != null,
           });
@@ -314,7 +326,13 @@ class _Radio {
 
   Future<void> stop() => _serial(_stop);
   Future<void> _stop() async {
-    if (!active) return;
+    if (!active) {
+      // Also close injected test transports when their service is disposed.
+      for (final l in links.values.toList()) {
+        l.close();
+      }
+      return;
+    }
     active = false;
     backgroundActive = false;
     backgroundStatus = 'Hintergrundbetrieb aus.';
@@ -344,15 +362,17 @@ class _Radio {
 }
 
 class _Link {
-  _Link(this.radio, this.key, this.send, this.disconnect)
+  _Link(this.radio, this.key, this.send, this.disconnect, this.loopback)
     : last = radio.mesh._now;
   final _Radio radio;
   MeshService get mesh => radio.mesh;
   final String key;
+  final bool loopback;
   final Future<void> Function(Uint8List bytes) send;
   final VoidCallback disconnect;
   final String challenge = _random();
   late final _courier = _Courier(this);
+  late final live = _LiveLink(this);
   bool confirmed = false, anonymous = false;
   String? peer, remote;
   nacl.SecretBox? _session;
@@ -372,39 +392,76 @@ class _Link {
   void close({bool native = false}) {
     if (closed) return;
     closed = true;
+    live.close();
     if (identical(radio.links[key], this)) radio.links.remove(key);
     if (!native) disconnect();
-    if (peer != null && !radio.links.values.any((l) => l.peer == peer)) {
-      mesh._direct.remove(peer);
+    if (peer != null) {
+      if (!radio.links.values.any((l) => l.peer == peer)) {
+        mesh._direct.remove(peer);
+      }
+      // A call may have fallen back to BLE without losing the contact.
       radio.changed();
     }
   }
 
+  // At a record boundary 0x00 selects a two-byte big-endian length and
+  // encrypted binary bytes. JSON records still end with a single newline.
+  // Never scan the contents of a binary frame for record separators.
+  int _headerLeft = 0, _binaryLeft = 0;
   void feed(Uint8List bytes) {
-    if (closed) return;
-    int offset = 0;
-    for (int i = 0; i < bytes.length; i++) {
-      if (bytes[i] != 10) continue;
-      _buffer.add(bytes.sublist(offset, i));
-      offset = i + 1;
-      if (_buffer.length > 20000 || _buffer.length == 0 || _incoming >= 40) {
-        close();
-        return;
-      }
-      final frame = _buffer.takeBytes();
-      _incoming++;
-      _read = _read.then((_) async {
-        try {
-          if (!closed) await _frame(frame);
-        } catch (_) {
+    var offset = 0;
+    while (!closed && offset < bytes.length) {
+      if (_headerLeft > 0) {
+        _binaryLeft = (_binaryLeft << 8) | bytes[offset++];
+        if (--_headerLeft == 0 &&
+            (_binaryLeft < _liveOverhead || _binaryLeft > live.maxRecord)) {
           close();
-        } finally {
-          _incoming--;
         }
-      });
+      } else if (_binaryLeft > 0) {
+        final n = min(_binaryLeft, bytes.length - offset);
+        _buffer.add(Uint8List.sublistView(bytes, offset, offset + n));
+        offset += n;
+        _binaryLeft -= n;
+        if (_binaryLeft == 0) _dispatch(true);
+      } else if (_buffer.isEmpty && bytes[offset] == 0) {
+        _headerLeft = 2;
+        offset++;
+      } else {
+        final newline = bytes.indexOf(10, offset);
+        final end = newline < 0 ? bytes.length : newline;
+        if (_buffer.length + end - offset > 20000) {
+          close();
+          return;
+        }
+        _buffer.add(Uint8List.sublistView(bytes, offset, end));
+        if (newline < 0) return;
+        offset = end + 1;
+        _dispatch(false);
+      }
     }
-    if (offset < bytes.length) _buffer.add(bytes.sublist(offset));
-    if (_buffer.length > 20000) close();
+  }
+
+  void _dispatch(bool binary) {
+    if (_buffer.isEmpty || _incoming >= 40) {
+      close();
+      return;
+    }
+    final frame = _buffer.takeBytes();
+    _incoming++;
+    _read = _read.then((_) async {
+      try {
+        if (closed || mesh._closed) return;
+        if (binary) {
+          live.read(frame);
+        } else {
+          await _frame(frame);
+        }
+      } catch (_) {
+        close();
+      } finally {
+        _incoming--;
+      }
+    });
   }
 
   void _raw(MeshMap payload) {
@@ -473,6 +530,7 @@ class _Link {
       }
       write({
         'ping': mesh._now,
+        if (!anonymous) 'live': 1,
         'relay': mesh.relay,
         'bridge': mesh.relay && mesh.bridgeLookup != null,
       });
@@ -486,8 +544,16 @@ class _Link {
     final first = !confirmed;
     confirmed = true;
     _touch();
-    if (first) radio.changed();
     final value = unpack['value'] as MeshMap;
+    // A queued message can precede the capability ping if completing the
+    // pairing transaction or committing a concurrent message took longer.
+    final negotiate =
+        !anonymous &&
+        !live.negotiated &&
+        value['ping'] != null &&
+        value['live'] == 1;
+    if (negotiate) live.authenticate();
+    if (first || negotiate) radio.changed();
     if (value['ping'] != null) {
       acceptsRelay = value['relay'] == true;
       if (value['bridge'] == true && _courier.enabled) _courier.checkMail();
@@ -646,6 +712,9 @@ Future<Future<void> Function()> connectMeshLoopback(
   MeshService a,
   MeshService b, {
   int? simulatedBlePayload,
+  bool simulatedAware = false,
+  Duration writeDelay = Duration.zero,
+  Uint8List Function(Uint8List)? interceptLeft,
 }) async {
   final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
   final incoming = server.first;
@@ -653,13 +722,31 @@ Future<Future<void> Function()> connectMeshLoopback(
   final right = await incoming;
   await server.close();
   final key = _random();
-  final leftId = simulatedBlePayload == null ? key : 'ble:c:$key';
-  final rightId = simulatedBlePayload == null ? key : 'ble:p:$key';
+  final leftId = simulatedAware
+      ? 'ble:a:$key'
+      : simulatedBlePayload == null
+      ? key
+      : 'ble:c:$key';
+  final rightId = simulatedAware
+      ? 'ble:a:$key'
+      : simulatedBlePayload == null
+      ? key
+      : 'ble:p:$key';
   void attach(MeshService m, Socket s, String linkId) {
-    final link = m._radio._link(linkId, (bytes) async {
-      s.add(bytes);
-      await s.flush();
-    }, s.destroy);
+    final link = m._radio._link(
+      linkId,
+      (bytes) async {
+        if (writeDelay > Duration.zero) await Future<void>.delayed(writeDelay);
+        s.add(
+          identical(m, a) && interceptLeft != null
+              ? interceptLeft(bytes)
+              : bytes,
+        );
+        await s.flush();
+      },
+      s.destroy,
+      loopback: true,
+    );
     s.listen(
       (bytes) {
         final part = max(1, simulatedBlePayload ?? bytes.length);

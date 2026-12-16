@@ -322,7 +322,11 @@ class LendingController extends ChangeNotifier {
       try {
         await _remote(op);
       } catch (e) {
-        if (connectionFailure(e)) rethrow;
+        if (_closed ||
+            connectionFailure(e) ||
+            e is FirebaseFunctionsException && e.code == 'unauthenticated') {
+          rethrow;
+        }
         if (e is! LoanError && e is! FirebaseFunctionsException) rethrow;
         issues.add({
           'id': op['id'],
@@ -621,6 +625,10 @@ class LendingController extends ChangeNotifier {
           op['offline'] = true;
           await _persist();
           return;
+        }
+        if (_closed ||
+            e is FirebaseFunctionsException && e.code == 'unauthenticated') {
+          rethrow;
         }
         if (e is! LoanError && e is! FirebaseFunctionsException) rethrow;
         _outbox.remove(op);

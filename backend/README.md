@@ -1,3 +1,5 @@
+**Standard für RESCUE27 ist der [Standalone-Dienst mit Node.js und SQLite](standalone/README.md).** Diese Seite beschreibt die optionale Firebase-Variante.
+
 # RESCUE27 – Firebase-Backend
 
 Das Backend läuft in der lokalen Firebase Emulator Suite. Es wurde weder ein Live-Projekt noch Abrechnung aktiviert. Die Abnahmedaten kommen aus dem isolierten Projekt `demo-rescue27`. Die Tests öffnen nur lokale Verbindungen.

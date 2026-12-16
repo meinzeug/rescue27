@@ -1,6 +1,6 @@
 'use strict';
 
-const {FieldValue} = require('firebase-admin/firestore');
+const {FieldValue} = require('./runtime');
 const {db, auth, bucket, ref, profile, hash, check, without, randomId} = require('./shared');
 const {participants} = require('./lending');
 const {quotaFor} = require('./bridge');
@@ -15,7 +15,7 @@ async function purge(query, remove = doc => doc.ref.delete()) {
 }
 
 async function deleteAccount(token,uid) {
-  check(Number.isFinite(token.auth_time) && Date.now()/1000-token.auth_time <= 300,
+  check(Number.isFinite(token?.auth_time) && token.auth_time <= Date.now()/1000+30 && Date.now()/1000-token.auth_time <= 300,
     'failed-precondition','Bitte melde dich vor dem Löschen erneut an.');
   const self = profile(uid);
   const marker = await self.get();

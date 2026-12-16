@@ -1,0 +1,2369 @@
+{
+  "area": "wildnis",
+  "sources": {
+    "dav": {
+      "name": "DAV · Zehn Empfehlungen für sichere Bergwanderungen",
+      "url": "https://www.alpenverein.de/artikel/bergwandern-10-dav-empfehlungen_e09a9e41-9785-4aa2-94fb-a2a8f960909b"
+    },
+    "funk": {
+      "name": "DAV · Notruf am Berg",
+      "url": "https://www.alpenverein.de/artikel/wie-funktioniert-das-notruf_29889ad0-4363-4b8f-b52e-a5d0fecd7168"
+    },
+    "app": {
+      "name": "DAV · Wandern mit App",
+      "url": "https://www.alpenverein.de/artikel/wandern-mit-app-verlasslich-oder-nicht_5c9291bd-19e9-4cc2-ac0a-86b72aa40607"
+    },
+    "tritt": {
+      "name": "DAV · Ausrutschen oder Stolpern",
+      "url": "https://www.alpenverein.de/artikel/bergwandercheck-ausrutschen-oder-stolp_d8e2d5cb-87c0-44f1-9a8b-529403baec5c"
+    },
+    "hilfe": {
+      "name": "DAV · Erste Hilfe am Berg",
+      "url": "https://www.alpenverein.de/artikel/erste-hilfe-am-berg_0f4ad5b5-ef8b-460b-883f-ec3f13dcf2ed"
+    },
+    "ruck": {
+      "name": "DAV · Ausrüstung beim Bergwandern",
+      "url": "https://www.alpenverein.de/artikel/ausruestung-beim-bergwandern_54393172-b5e7-42fa-b84e-1525920a0ba0"
+    },
+    "stein": {
+      "name": "DAV · Steinschlag",
+      "url": "https://www.alpenverein.de/artikel/bergwandercheck-steinschlag_205df2e9-f1f8-4d82-b5c2-453b4df59e5d"
+    },
+    "herbst": {
+      "name": "DAV · Herbstwandern",
+      "url": "https://www.alpenverein.de/artikel/herbstwandern-tipps-fuer-touren-in-den-bergen_91e48e34-ba00-4111-b713-1877de846767"
+    },
+    "schnee": {
+      "name": "DAV · Schneefelder am Berg",
+      "url": "https://www.alpenverein.de/artikel/wandern-schneefelder_904a65a4-06a9-465a-9ee1-42e7e0f6f21a"
+    },
+    "kind": {
+      "name": "Österreichischer Alpenverein · Wandern mit Kindern",
+      "url": "https://www.alpenverein.at/portal/bergsport/sicheramberg/bergwandern/wandern-mit-kindern.php"
+    },
+    "weg": {
+      "name": "DAV · Orientierungsvermögen",
+      "url": "https://www.alpenverein.de/artikel/das-ist-orientierungsvermoegen_684856f1-2016-48dd-b5f0-daccc9397c79"
+    },
+    "os": {
+      "name": "Ordnance Survey · Kartenlesen (Englisch)",
+      "url": "https://www.ordnancesurvey.co.uk/documents/resources/map-reading.pdf#page=2"
+    },
+    "tor": {
+      "name": "DAV · Kühe am Weg",
+      "url": "https://www.alpenverein.de/artikel/kuhe-am-weg-wie-verhalt-man-sich-richtig_5ceca25c-2320-4ac4-a0cb-80b0db245b74"
+    },
+    "platz": {
+      "name": "DAV · Zelt-Trekking in Deutschland",
+      "url": "https://www.alpenverein.de/artikel/zelt-trekking-in-deutschland_f820b191-f519-4021-99d5-699141764d3e"
+    },
+    "plan": {
+      "name": "National Park Service · Tourenplanung (Englisch)",
+      "url": "https://www.nps.gov/subjects/healthandsafety/trip-planning-guide.htm"
+    },
+    "lost": {
+      "name": "National Park Service · Orientierungsverlust und Notfallplan (Englisch)",
+      "url": "https://www.nps.gov/articles/gtgemergencyplan.htm"
+    },
+    "wetter": {
+      "name": "National Weather Service · Wettergefahren beim Campen (Englisch)",
+      "url": "https://www.weather.gov/media/rnk/outdoors/Camping%20Safety%20Tips.pdf#page=2"
+    },
+    "zelt": {
+      "name": "National Park Service · Zeltplatz und Aufbau (Englisch)",
+      "url": "https://www.nps.gov/subjects/camping/finding-and-setting-up-a-campsite.htm"
+    },
+    "pack": {
+      "name": "National Park Service · Zehn Ausrüstungsgruppen (Englisch)",
+      "url": "https://www.nps.gov/articles/10essentials.htm"
+    },
+    "zeug": {
+      "name": "National Park Service · Campingausrüstung (Englisch)",
+      "url": "https://www.nps.gov/subjects/camping/what-to-bring.htm"
+    },
+    "essen": {
+      "name": "National Park Service · Campingküche (Englisch)",
+      "url": "https://www.nps.gov/subjects/camping/cooking-in-camp.htm"
+    },
+    "wald": {
+      "name": "ForstBW · Verhalten im Wald",
+      "url": "https://www.forstbw.de/erleben-lernen/erlebnis/verhalten-im-wald"
+    },
+    "brand": {
+      "name": "Waldwissen · Verhalten in waldbrandgefährdeten Gebieten",
+      "url": "https://www.waldwissen.net/de/waldwirtschaft/schadensmanagement/waldbrand/verhaltensregeln-bei-waldbrand"
+    },
+    "sturm": {
+      "name": "BBK · Sturm, Gewitter und Hagel",
+      "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Mit-Naturgefahren-umgehen/Unwetter/unwetter_node.html"
+    },
+    "kalt": {
+      "name": "DRK · Erfrierungen und Unterkühlungen",
+      "url": "https://www.drk.de/hilfe-in-deutschland/erste-hilfe/erfrierungen-und-unterkuehlungen/"
+    },
+    "zeck": {
+      "name": "BIÖG · Infektionen über Zecken und Mücken",
+      "url": "https://www.infektionsschutz.de/infektionen/uebertragungswege/infektionen-ueber-zecken-und-muecken"
+    },
+    "grill": {
+      "name": "Eden District Council · Kohlenmonoxid beim Campen (Englisch)",
+      "url": "https://www.eden.gov.uk/business-and-trade/food-hygiene-and-health/health-and-safety-at-work/barbecue-safety-for-campers-and-caravanners/"
+    },
+    "uv": {
+      "name": "Bundesumweltministerium · UV-Schutz im Freien",
+      "url": "https://www.bundesumweltministerium.de/themen/nachhaltigkeit/tourismus-und-sport/nachhaltiger-sport/euro2024/euro-2024-uv-sicher"
+    },
+    "hitze": {
+      "name": "BIÖG · Empfehlungen bei Hitze",
+      "url": "https://www.klima-mensch-gesundheit.de/hitzeschutz/empfehlungen-bei-hitze/"
+    },
+    "heiss": {
+      "name": "DRK · Erste Hilfe bei Hitzschlag",
+      "url": "https://www.ov-kernen.drk.de/aktuell/presse-service/meldung/21062019-pressemitteilung-drk-generalsekretariat-was-tun-bei-hitzschlag-drk-gibt-tipps-wie-man-richtig-hilft.html"
+    },
+    "bach": {
+      "name": "CDC · Trinkwasser unterwegs (Englisch)",
+      "url": "https://www.cdc.gov/drinking-water/prevention/water-treatment-hiking-camping-traveling.html"
+    },
+    "respekt": {
+      "name": "National Park Service · Rücksicht am Zeltplatz (Englisch)",
+      "url": "https://www.nps.gov/subjects/camping/camp-etiquette.htm"
+    },
+    "natur": {
+      "name": "National Park Service · Natur schonen (Englisch)",
+      "url": "https://www.nps.gov/grba/planyourvisit/leave-no-trace.htm"
+    },
+    "camp": {
+      "name": "National Park Service · Sicherheit am Zeltplatz (Englisch)",
+      "url": "https://www.nps.gov/articles/camp-safety-during-your-stay.htm"
+    },
+    "hike": {
+      "name": "National Park Service · Wandertempo und Sicherheit (Englisch)",
+      "url": "https://www.nps.gov/grsm/planyourvisit/hiking.htm"
+    },
+    "winter": {
+      "name": "National Park Service · Winterwandern (Englisch)",
+      "url": "https://www.nps.gov/articles/000/winterhikingtips.htm"
+    },
+    "lage": {
+      "name": "National Park Service · Winterkleidung (Englisch)",
+      "url": "https://www.nps.gov/teachers/classrooms/dressing-for-winter.htm"
+    },
+    "eis": {
+      "name": "National Park Service · Wintergefahren (Englisch)",
+      "url": "https://www.nps.gov/yose/planyourvisit/winter-safety.htm"
+    },
+    "nebel": {
+      "name": "DAV · Nebel und Sichtverlust",
+      "url": "https://www.alpenverein.de/artikel/bergwandercheck-nebel-dichte-wolken-whiteout_7ef7b669-8e8a-4722-bb48-f34135ec7aa2"
+    },
+    "reden": {
+      "name": "DAV · Verständigung in Wandergruppen",
+      "url": "https://www.alpenverein.de/artikel/bergwandercheck-mangelnde-kommunikation_6ee63858-1678-4926-b7f9-df9c7cfe495f"
+    },
+    "flut": {
+      "name": "BBK · Verhalten bei Hochwasser",
+      "url": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Mit-Naturgefahren-umgehen/Hochwasser/_documents/hochwasser-handeln_dossier2.html"
+    },
+    "schuh": {
+      "name": "DAV · Wanderschuhe auswählen",
+      "url": "https://www.alpenverein.de/artikel/wanderschuhe_09af809d-88ef-4226-88ac-1aabcf181fac"
+    },
+    "blick": {
+      "name": "DAV · Ablenkung durch die Gruppe",
+      "url": "https://www.alpenverein.de/artikel/bergwandercheck-ablenkung-durch-die-gruppe_06dd9b3f-a2bd-45da-a12d-fa9b3ebcc910"
+    },
+    "vermisst": {
+      "name": "Polizei Brandenburg · Ich vermisse eine Person",
+      "url": "https://polizei.brandenburg.de/seite/ich-vermisse-eine-person/56603"
+    },
+    "schlaganfall": {
+      "name": "gesund.bund.de · Anzeichen eines Schlaganfalls",
+      "url": "https://gesund.bund.de/schlaganfall"
+    }
+  },
+  "cards": [
+    {
+      "id": "n01",
+      "topic": "Tourenplanung",
+      "title": "Passt die Tour zu uns?",
+      "tip": "Auch ein einziger schwieriger Abschnitt kann die Tour ausschließen.",
+      "steps": [
+        "Lies Länge, Aufstieg und Wegbeschreibung.",
+        "Frage alle nach ihrer Erfahrung auf ähnlichen Wegen.",
+        "Wähle die Variante, die sich jeder zutraut."
+      ],
+      "source": "dav",
+      "art": [
+        "book",
+        "people",
+        "map"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n02",
+      "topic": "Tourenplanung",
+      "title": "Eine Spur zu Hause lassen",
+      "tip": "Eine verlässliche Kontaktperson bleibt außerhalb der Gruppe.",
+      "steps": [
+        "Notiere Start, Strecke, Ziel und Rückkehrzeit.",
+        "Vereinbare, wann sie bei Ausbleiben Hilfe ruft.",
+        "Melde dich nach der Rückkehr ausdrücklich zurück."
+      ],
+      "source": "plan",
+      "art": [
+        "document",
+        "clock",
+        "phone"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n03",
+      "topic": "Tourenplanung",
+      "title": "Vom Sonnenuntergang zurückrechnen",
+      "tip": "Am bewaldeten Hang wird es früher dunkel als auf freiem Feld.",
+      "steps": [
+        "Schlage den örtlichen Sonnenuntergang nach.",
+        "Ziehe Rückweg, Pausen und Reserve ab.",
+        "Stelle einen Wecker für die späteste Umkehr."
+      ],
+      "source": "herbst",
+      "art": [
+        "sun",
+        "map",
+        "clock"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n04",
+      "topic": "Tourenplanung",
+      "title": "Eine Tour aus dem Internet prüfen",
+      "tip": "Ein beliebter Tourenbeitrag kann Jahre alt sein.",
+      "steps": [
+        "Suche das Datum der Beschreibung.",
+        "Vergleiche den Verlauf mit einer aktuellen Wanderkarte.",
+        "Frage vor Ort nach Sperrungen und Wegschäden."
+      ],
+      "source": "app",
+      "art": [
+        "calendar",
+        "map",
+        "neighbor"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n05",
+      "topic": "Tourenplanung",
+      "title": "Eine kurze Ersatzrunde wählen",
+      "tip": "Eine zweite Strecke nimmt Druck aus dem Start.",
+      "steps": [
+        "Suche eine leichte Variante mit demselben Ausgangspunkt.",
+        "Prüfe auch dort Wetter und Zugänglichkeit.",
+        "Melde deiner Kontaktperson, auf welche Route ihr wechselt."
+      ],
+      "source": "plan",
+      "art": [
+        "map",
+        "rain",
+        "phone"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n06",
+      "topic": "Tourenplanung",
+      "title": "Kondition beim Start testen",
+      "tip": "Die ersten Minuten eignen sich für eine ehrliche Einschätzung.",
+      "steps": [
+        "Beginne auf einfachem Gelände langsam.",
+        "Prüfe, ob ihr beim Gehen noch sprechen könnt.",
+        "Verkürze die Strecke bei ungewohnter Erschöpfung."
+      ],
+      "source": "hike",
+      "art": [
+        "shoe",
+        "people",
+        "map"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n07",
+      "topic": "Tourenplanung",
+      "title": "Offene Hütten bestätigen",
+      "tip": "Ein Hüttensymbol sagt wenig über die Bewirtung heute aus.",
+      "steps": [
+        "Prüfe Saisonende und Ruhetag.",
+        "Kläre telefonisch, ob die Hütte geöffnet ist.",
+        "Plane bei Unsicherheit unabhängig von der Einkehr."
+      ],
+      "source": "herbst",
+      "art": [
+        "calendar",
+        "phone",
+        "food"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n08",
+      "topic": "Tourenplanung",
+      "title": "Am Einstieg neu entscheiden",
+      "tip": "Die Informationstafel kann neuer sein als dein Ausdruck.",
+      "steps": [
+        "Lies die Hinweise am Ausgangspunkt.",
+        "Vergleiche sie mit der geplanten Runde.",
+        "Wechsle bei Sperrung auf eine freigegebene Alternative."
+      ],
+      "source": "plan",
+      "art": [
+        "eye",
+        "map",
+        "leave"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n09",
+      "topic": "Tourenplanung",
+      "title": "Ausstiege für Familien einplanen",
+      "tip": "Auch auf einer Runde braucht ihr einen kurzen Heimweg.",
+      "steps": [
+        "Markiere mögliche Ausstiege vorab.",
+        "Kläre, wie ihr von dort nach Hause kommt.",
+        "Frage vor dem letzten Ausstieg nach den Kraftreserven."
+      ],
+      "source": "kind",
+      "art": [
+        "map",
+        "home",
+        "people"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n10",
+      "topic": "Orientierung",
+      "title": "Entfernungen auf Papier messen",
+      "tip": "Bei 1 zu 25.000 entspricht ein Zentimeter 250 Metern.",
+      "steps": [
+        "Lies den Maßstab deiner Karte.",
+        "Miss Kurven in mehreren kurzen Abschnitten.",
+        "Addiere die Teilstrecken und rechne sie um."
+      ],
+      "source": "os",
+      "art": [
+        "map",
+        "tools",
+        "check"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n11",
+      "topic": "Orientierung",
+      "title": "Steile Hänge erkennen",
+      "tip": "Eng benachbarte Höhenlinien zeigen einen steilen Hang.",
+      "steps": [
+        "Suche die Höhenlinien an beiden Routen.",
+        "Vergleiche ihre Abstände auf derselben Karte.",
+        "Prüfe die flachere Variante auf geeignete Wege."
+      ],
+      "source": "os",
+      "art": [
+        "mountain",
+        "eye",
+        "map"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n12",
+      "topic": "Orientierung",
+      "title": "Höhenunterschied ablesen",
+      "tip": "Bei Gegenanstiegen summieren sich mehr Höhenmeter als die reine Höhendifferenz.",
+      "steps": [
+        "Lies die Höhenangaben an Start und Pass.",
+        "Bilde die Differenz.",
+        "Suche dazwischen nach Senken und erneuten Anstiegen."
+      ],
+      "source": "os",
+      "art": [
+        "map",
+        "check",
+        "mountain"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n13",
+      "topic": "Orientierung",
+      "title": "Kartensymbole entschlüsseln",
+      "tip": "Eine gestrichelte Linie kann viele Bedeutungen haben.",
+      "steps": [
+        "Suche das Zeichen in der Legende.",
+        "Unterscheide Wege von Grenzen und Geländezeichen.",
+        "Prüfe am Wegweiser, ob der Zugang erlaubt ist."
+      ],
+      "source": "os",
+      "art": [
+        "book",
+        "map",
+        "eye"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n14",
+      "topic": "Orientierung",
+      "title": "Die Karte am Gelände ausrichten",
+      "tip": "Ein zweiter Geländepunkt hilft gegen Verwechslungen.",
+      "steps": [
+        "Suche deinen sicheren Standort auf der Karte.",
+        "Drehe die Karte passend zum sichtbaren Wegverlauf.",
+        "Vergleiche zusätzlich einen Bach oder Waldrand."
+      ],
+      "source": "weg",
+      "art": [
+        "map",
+        "compass",
+        "tree"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n15",
+      "topic": "Orientierung",
+      "title": "Abzweigungen voraussehen",
+      "tip": "Ein prägnantes Merkmal macht eine Kreuzung wiedererkennbar.",
+      "steps": [
+        "Suche die nächste Gabelung auf der Karte.",
+        "Merke dir ein Merkmal direkt davor.",
+        "Prüfe vor dem Abbiegen beide Hinweise im Gelände."
+      ],
+      "source": "lost",
+      "art": [
+        "map",
+        "tree",
+        "eye"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n16",
+      "topic": "Orientierung",
+      "title": "Offlinekarte vor der Tour testen",
+      "tip": "Lade auch das Gebiet neben der geplanten Linie herunter.",
+      "steps": [
+        "Speichere eine topografische Wanderkarte.",
+        "Teste ohne Datenverbindung die nötigen Zoomstufen.",
+        "Packe einen passenden Papierausdruck ein."
+      ],
+      "source": "plan",
+      "art": [
+        "phone",
+        "check",
+        "map"
+      ],
+      "urgent": false,
+      "warn": "Die RESCUE27-Übersicht zeigt keine Wanderwege."
+    },
+    {
+      "id": "n17",
+      "topic": "Orientierung",
+      "title": "Kompassprobe auf vertrautem Weg",
+      "tip": "Übe die Bedienung, solange du den Weg kennst.",
+      "steps": [
+        "Lies die Anleitung deines Kompasses.",
+        "Bestimme an einer bekannten Kreuzung Norden.",
+        "Vergleiche die erwartete Richtung mit der Karte."
+      ],
+      "source": "pack",
+      "art": [
+        "book",
+        "compass",
+        "map"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n18",
+      "topic": "Orientierung",
+      "title": "Wenn die App querfeldein schickt",
+      "tip": "Eine Linie auf dem Display ist keine Wegfreigabe.",
+      "steps": [
+        "Bleibe auf dem erkennbaren Weg stehen.",
+        "Suche Beschilderung und vergleiche die Papierkarte.",
+        "Kehre bei unklarem Anschluss auf sicherem Weg um."
+      ],
+      "source": "app",
+      "art": [
+        "stop",
+        "eye",
+        "map"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n19",
+      "topic": "Verirrt",
+      "title": "Verlaufen – was jetzt?",
+      "tip": "Je früher du stoppst, desto kleiner bleibt das Suchgebiet.",
+      "steps": [
+        "Halte an einer sicheren Stelle an.",
+        "Atme ruhig und sammle die Gruppe.",
+        "Benenne den letzten zweifelsfrei bekannten Punkt."
+      ],
+      "source": "lost",
+      "art": [
+        "stop",
+        "people",
+        "map"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n20",
+      "topic": "Verirrt",
+      "title": "Zur letzten Markierung zurück",
+      "tip": "Gehe nur auf eindeutig bekanntem und sicherem Weg zurück.",
+      "steps": [
+        "Prüfe, ob du den Weg zur letzten Markierung sicher erkennst.",
+        "Verzichte auf eine direkte Abkürzung quer zum Hang.",
+        "Vergleiche am bekannten Punkt neu die Wegweiser."
+      ],
+      "source": "dav",
+      "art": [
+        "eye",
+        "mountain",
+        "map"
+      ],
+      "urgent": false,
+      "warn": "Bei blockiertem Rückweg einen sicheren Stand suchen und 112 versuchen."
+    },
+    {
+      "id": "n21",
+      "topic": "Verirrt",
+      "title": "Keine sichere Rückspur",
+      "tip": "Am gemeldeten Ort bist du für Helfende leichter zu finden.",
+      "steps": [
+        "Suche unmittelbar vor Ort Schutz vor Gefahren.",
+        "Rufe in Deutschland 112 und beschreibe deine Lage.",
+        "Bleibe dort und halte dich für Rückfragen bereit."
+      ],
+      "source": "lost",
+      "art": [
+        "stop",
+        "phone",
+        "clock"
+      ],
+      "urgent": true,
+      "warn": "Wechsle den Ort nur bei unmittelbarer Gefahr oder auf Anweisung."
+    },
+    {
+      "id": "n22",
+      "topic": "Verirrt",
+      "title": "Dich für Suchende kenntlich machen",
+      "tip": "Eine Pfeife schont die Stimme auf längere Zeit.",
+      "steps": [
+        "Lege ein auffälliges Kleidungsstück gut sichtbar aus.",
+        "Pfeife wiederholt und lausche dazwischen.",
+        "Nutze bei Dunkelheit kurze Lichtsignale."
+      ],
+      "source": "lost",
+      "art": [
+        "coat",
+        "whistle",
+        "light"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n23",
+      "topic": "Verirrt",
+      "title": "Was Kinder beim Verirren tun können",
+      "tip": "Übt den Ablauf vor dem ersten Waldweg gemeinsam.",
+      "steps": [
+        "Vereinbart, dass das Kind am sicheren Ort stehen bleibt.",
+        "Zeigt, wie es mit der Pfeife auf sich aufmerksam macht.",
+        "Lasst es die Schritte mit eigenen Worten wiederholen."
+      ],
+      "source": "lost",
+      "art": [
+        "stop",
+        "whistle",
+        "people"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n24",
+      "topic": "Verirrt",
+      "title": "Jemand fehlt beim Durchzählen",
+      "tip": "Eine ungeordnete Suche kann weitere Menschen gefährden.",
+      "steps": [
+        "Halte die Gruppe zusammen. Kläre, wo und wann ihr die Person zuletzt gesehen habt.",
+        "Melde ein vermisstes Kind oder eine gefährdete vermisste Person sofort der Polizei unter 110. Bei einem akuten Berg- oder Rettungsnotfall rufe 112.",
+        "Beschreibe Aussehen, Kleidung, letzten sicheren Ort und die geplante Strecke."
+      ],
+      "source": "vermisst",
+      "art": [
+        "people",
+        "phone",
+        "coat"
+      ],
+      "urgent": true,
+      "warn": "Verliere bei einem vermissten Kind keine Zeit. Suche nicht auf eigene Faust in gefährlichem Gelände.",
+      "police": true
+    },
+    {
+      "id": "n25",
+      "topic": "Verirrt",
+      "title": "Suchteams bei der Ortung helfen",
+      "tip": "Markante Einzelheiten erleichtern die Zuordnung.",
+      "steps": [
+        "Nenne Farbe von Jacke und Rucksack.",
+        "Beschreibe auffällige Punkte im Sichtfeld.",
+        "Sage, welche Ausrüstung zum Warten vorhanden ist."
+      ],
+      "source": "lost",
+      "art": [
+        "coat",
+        "eye",
+        "bag"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n26",
+      "topic": "Verirrt",
+      "title": "Auf Hilfe warten",
+      "tip": "Ein fester Platz spart Kraft und erleichtert die Suche.",
+      "steps": [
+        "Schütze dich am gemeldeten Ort vor Wind und Nässe.",
+        "Nutze eine isolierende Unterlage.",
+        "Halte Pfeife und Telefon griffbereit."
+      ],
+      "source": "lost",
+      "art": [
+        "coat",
+        "bed",
+        "phone"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n27",
+      "topic": "Ausrüstung",
+      "title": "Wanderschuhe passend anprobieren",
+      "tip": "Am Nachmittag sind die Füße oft etwas größer.",
+      "steps": [
+        "Nimm deine üblichen Wandersocken zur Anprobe mit.",
+        "Teste beide Schuhe auf einer geneigten Probefläche.",
+        "Achte bergab auf Zehenfreiheit und bergauf auf Fersenhalt."
+      ],
+      "source": "schuh",
+      "art": [
+        "shoe",
+        "stairs",
+        "check"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n28",
+      "topic": "Ausrüstung",
+      "title": "Sohlen vor dem Start prüfen",
+      "tip": "Im Profil eingeklemmte Steinchen können den Halt mindern.",
+      "steps": [
+        "Drehe beide Schuhe um und prüfe das Profil.",
+        "Entferne lose Steinchen und groben Schmutz.",
+        "Tausche Schuhe mit abgelöster Sohle vor der Tour aus."
+      ],
+      "source": "dav",
+      "art": [
+        "shoe",
+        "hands",
+        "stop"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n29",
+      "topic": "Ausrüstung",
+      "title": "Regenzeug ohne Auspacken finden",
+      "tip": "Die Regenjacke gehört über die Dinge für die Nacht.",
+      "steps": [
+        "Ordne das Gepäck nach der Reihenfolge des Gebrauchs.",
+        "Lege den Nässeschutz nach oben.",
+        "Teste, ob du ihn mit einer Hand herausbekommst."
+      ],
+      "source": "ruck",
+      "art": [
+        "bag",
+        "rain",
+        "hands"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n30",
+      "topic": "Ausrüstung",
+      "title": "Licht für beide Hände",
+      "tip": "Mit einer Stirnlampe hast du beim Kartenlesen beide Hände frei.",
+      "steps": [
+        "Setze die Lampe über deiner Mütze auf.",
+        "Prüfe Schalter und Leuchtstufen.",
+        "Verstaue passende Ersatzbatterien trocken im Gepäck."
+      ],
+      "source": "pack",
+      "art": [
+        "light",
+        "check",
+        "battery"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n31",
+      "topic": "Ausrüstung",
+      "title": "Das Erste-Hilfe-Set griffbereit halten",
+      "tip": "Jeder in der Gruppe sollte den Aufbewahrungsort kennen.",
+      "steps": [
+        "Kontrolliere Vollständigkeit und Verfallsdaten.",
+        "Lege das Set in ein leicht erreichbares Fach.",
+        "Zeige den anderen das Fach vor dem Start."
+      ],
+      "source": "pack",
+      "art": [
+        "firstaid",
+        "bag",
+        "people"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n32",
+      "topic": "Ausrüstung",
+      "title": "Kleine Defekte unterwegs",
+      "tip": "Übe einfache Reparaturen vor der Tour bei Tageslicht.",
+      "steps": [
+        "Prüfe Schnallen, Reißverschlüsse und Schnürsenkel.",
+        "Packe passende Ersatzteile und Reparaturband ein.",
+        "Brich ab, wenn beschädigte Ausrüstung den Halt gefährdet."
+      ],
+      "source": "pack",
+      "art": [
+        "eye",
+        "tools",
+        "stop"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n33",
+      "topic": "Ausrüstung",
+      "title": "Persönliche Medikamente einplanen",
+      "tip": "Plane auch eine unerwartet späte Rückkehr ein.",
+      "steps": [
+        "Prüfe, was du während der Tour laut deinem Plan benötigst.",
+        "Beachte die Lagerhinweise der Packung.",
+        "Verstaue die Mittel zugänglich in deinem eigenen Gepäck."
+      ],
+      "source": "pack",
+      "art": [
+        "medicine",
+        "book",
+        "bag"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n34",
+      "topic": "Ausrüstung",
+      "title": "Neue Ausrüstung erproben",
+      "tip": "Ein Probelauf in Wohnortnähe zeigt Probleme rechtzeitig.",
+      "steps": [
+        "Packe den Rucksack wie für die geplante Tour.",
+        "Gehe eine kurze bekannte Runde damit.",
+        "Passe Gurte an, die drücken oder scheuern."
+      ],
+      "source": "plan",
+      "art": [
+        "bag",
+        "shoe",
+        "check"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n35",
+      "topic": "Ausrüstung",
+      "title": "Wetterschutz zum Warten",
+      "tip": "Auch tagsüber kann ein ungeplanter Aufenthalt im Freien nötig werden.",
+      "steps": [
+        "Wähle einen leichten Notunterstand für die Gruppengröße.",
+        "Übe das Entfalten des Biwaksacks im Trockenen.",
+        "Packe ihn so ein, dass er bei Regen schnell erreichbar ist."
+      ],
+      "source": "pack",
+      "art": [
+        "people",
+        "tent",
+        "bag"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n36",
+      "topic": "Unterwegs",
+      "title": "Pausen vor dem Leistungstief",
+      "tip": "Wer erst bei Erschöpfung stoppt, verliert leicht die Konzentration.",
+      "steps": [
+        "Lege vor längeren Anstiegen eine Rast fest.",
+        "Iss eine Kleinigkeit und trinke.",
+        "Prüfe vor dem Weitergehen, ob alle erholt sind."
+      ],
+      "source": "dav",
+      "art": [
+        "clock",
+        "food",
+        "people"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n37",
+      "topic": "Unterwegs",
+      "title": "Plötzlich unsicherer Gang und Schwindel",
+      "tip": "Auch bei einer kurzen Besserung bleibt eine sofortige Abklärung erforderlich.",
+      "steps": [
+        "Halte sofort an und sichere dich vor einem Sturz.",
+        "Rufe bei plötzlich auftretendem Schwindel mit unsicherem Gang, einer Sprachstörung oder Lähmung sofort 112.",
+        "Nenne deinen Standort und wann die Beschwerden begonnen haben. Folge den Anweisungen der Leitstelle."
+      ],
+      "source": "schlaganfall",
+      "art": [
+        "stop",
+        "phone",
+        "clock"
+      ],
+      "urgent": true,
+      "warn": "Das können Anzeichen eines Schlaganfalls sein. Warte nicht ab, auch wenn sie nachlassen."
+    },
+    {
+      "id": "n38",
+      "topic": "Unterwegs",
+      "title": "Nasses Laub im Abstieg",
+      "tip": "Unter Blättern können glatte Wurzeln und Löcher liegen.",
+      "steps": [
+        "Reduziere das Tempo vor dem Laubteppich.",
+        "Suche auf dem Weg gut erkennbare Trittflächen.",
+        "Kehre um, wenn der Untergrund zu unsicher ist."
+      ],
+      "source": "herbst",
+      "art": [
+        "shoe",
+        "eye",
+        "leave"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n39",
+      "topic": "Unterwegs",
+      "title": "Serpentinen vollständig gehen",
+      "tip": "Die direkte Linie bergab kann andere durch lose Steine gefährden.",
+      "steps": [
+        "Suche den nächsten markierten Wegbogen.",
+        "Bleibe auch bei kurzen Kehren auf dem Weg.",
+        "Setze die Füße so auf, dass du keine Steine lostrittst."
+      ],
+      "source": "dav",
+      "art": [
+        "map",
+        "shoe",
+        "mountain"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n40",
+      "topic": "Unterwegs",
+      "title": "Fotos ohne Fehltritt",
+      "tip": "Bildschirm und Fußweg brauchen getrennte Aufmerksamkeit.",
+      "steps": [
+        "Suche einen ebenen Platz abseits der Absturzkante.",
+        "Bleibe für die Aufnahme stehen.",
+        "Verstaue das Handy vor dem Weitergehen."
+      ],
+      "source": "tritt",
+      "art": [
+        "eye",
+        "stop",
+        "phone"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n41",
+      "topic": "Unterwegs",
+      "title": "Warnschilder unterwegs ernst nehmen",
+      "tip": "Eine als leicht bewertete Wanderung kann vor Ort schwerer sein.",
+      "steps": [
+        "Lies, vor welcher Passage gewarnt wird.",
+        "Vergleiche die Anforderungen mit eurer tatsächlichen Erfahrung.",
+        "Verzichte im Zweifel auf diesen Wegabschnitt."
+      ],
+      "source": "app",
+      "art": [
+        "book",
+        "people",
+        "leave"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n42",
+      "topic": "Unterwegs",
+      "title": "Pläne unterwegs ändern",
+      "tip": "Ein Umweg kann eine geplante Rückmeldung unmöglich machen.",
+      "steps": [
+        "Schätze Wegzeit und verbleibendes Tageslicht neu.",
+        "Informiere deinen Kontakt über die neue Route.",
+        "Bleibe ohne Verbindung möglichst beim bekannten sicheren Plan."
+      ],
+      "source": "plan",
+      "art": [
+        "clock",
+        "phone",
+        "map"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n43",
+      "topic": "Gruppen",
+      "title": "Unterschiedliche Ziele klären",
+      "tip": "Ein Gipfelwunsch kann andere in Zugzwang bringen.",
+      "steps": [
+        "Lass jeden das eigene Wunschziel nennen.",
+        "Frage ausdrücklich nach Abschnitten, die jemand meiden möchte.",
+        "Vereinbart ein gemeinsames Ziel und klare Gründe für die Umkehr."
+      ],
+      "source": "reden",
+      "art": [
+        "people",
+        "mountain",
+        "map"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n44",
+      "topic": "Gruppen",
+      "title": "Wenn Gespräche vom Weg ablenken",
+      "tip": "Auch ohne offizielle Führung braucht die Gruppe einen Blick für den Weg.",
+      "steps": [
+        "Vereinbart, wer auf Abzweigungen und Wetter achtet.",
+        "Unterbrecht Gespräche an anspruchsvollen Stellen.",
+        "Sprecht einen übersehenen Hinweis gleich an."
+      ],
+      "source": "blick",
+      "art": [
+        "map",
+        "stop",
+        "people"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n45",
+      "topic": "Gruppen",
+      "title": "Mit festen Partnern gehen",
+      "tip": "Ein Zweierteam bemerkt schneller, wenn jemand zurückbleibt.",
+      "steps": [
+        "Bildet vor dem Start feste Paare.",
+        "Bleibt auch bei kurzen Unterbrechungen in Sichtweite.",
+        "Prüft nach jeder Rast, ob alle Paare da sind."
+      ],
+      "source": "plan",
+      "art": [
+        "people",
+        "eye",
+        "check"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n46",
+      "topic": "Gruppen",
+      "title": "Tempo für die ganze Gruppe",
+      "tip": "Die langsamste Person braucht ebenfalls eine echte Pause.",
+      "steps": [
+        "Lass die langsamste Person vorne das Tempo bestimmen.",
+        "Warte an jeder unklaren Abzweigung.",
+        "Beginne die gemeinsame Pause erst, wenn alle da sind."
+      ],
+      "source": "hike",
+      "art": [
+        "people",
+        "map",
+        "clock"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n47",
+      "topic": "Gruppen",
+      "title": "Kinder an der Planung beteiligen",
+      "tip": "Eine kleine Entdeckung kann ein besseres Ziel sein als ein Gipfel.",
+      "steps": [
+        "Zeigt zwei geeignete Ziele auf der Karte.",
+        "Lasst das Kind ein Ziel aussuchen.",
+        "Plant auf dem Weg genügend Zeit zum Erkunden ein."
+      ],
+      "source": "kind",
+      "art": [
+        "map",
+        "baby",
+        "clock"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n48",
+      "topic": "Gruppen",
+      "title": "Pausenplätze für Kinder",
+      "tip": "Ein guter Spielort liegt weit weg von Absturzkanten und Verkehr.",
+      "steps": [
+        "Suche eine übersichtliche freie Fläche.",
+        "Vereinbart sichtbare Grenzen für das Spielen.",
+        "Lass eine erwachsene Person den Überblick behalten."
+      ],
+      "source": "kind",
+      "art": [
+        "eye",
+        "tree",
+        "people"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n49",
+      "topic": "Gruppen",
+      "title": "Wenn die Betreuung knapp wird",
+      "tip": "An ausgesetzten Stellen braucht jedes Kind eigene Begleitung.",
+      "steps": [
+        "Prüfe den Weg vor dem schwierigen Abschnitt.",
+        "Ordne jedem Kind eine erwachsene Begleitperson zu.",
+        "Kehre bei fehlender Betreuung oder Überforderung um."
+      ],
+      "source": "kind",
+      "art": [
+        "mountain",
+        "people",
+        "leave"
+      ],
+      "urgent": false,
+      "warn": "Meide lange ausgesetzte Passagen mit Kindern."
+    },
+    {
+      "id": "n50",
+      "topic": "Gruppen",
+      "title": "Kind in der Kraxe",
+      "tip": "Ein getragenes Kind bewegt sich wenig und kühlt schneller aus.",
+      "steps": [
+        "Prüfe regelmäßig, ob das Kind warm und trocken ist.",
+        "Schirme es gegen Wind und Sonne ab.",
+        "Lege eine Pause ein, damit es sich bewegen kann."
+      ],
+      "source": "kind",
+      "art": [
+        "hands",
+        "coat",
+        "baby"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n51",
+      "topic": "Gruppen",
+      "title": "Durst beim Spielen vermeiden",
+      "tip": "Kinder vergessen beim Erkunden leicht das Trinken.",
+      "steps": [
+        "Fülle die eigene Flasche des Kindes vor dem Start.",
+        "Biete bei jeder kurzen Rast ein Getränk an.",
+        "Prüfe frühzeitig, ob der Vorrat bis zum Ziel reicht."
+      ],
+      "source": "kind",
+      "art": [
+        "bottle",
+        "water",
+        "check"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n52",
+      "topic": "Gruppen",
+      "title": "Wenn jemand früher heimwill",
+      "tip": "Allein zurückzubleiben kann aus einem kleinen Problem ein großes machen.",
+      "steps": [
+        "Besprecht den Grund an einem sicheren Ort.",
+        "Wählt möglichst gemeinsam einen kürzeren Heimweg.",
+        "Lasst bei nötiger Trennung niemanden allein gehen."
+      ],
+      "source": "plan",
+      "art": [
+        "people",
+        "map",
+        "neighbor"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n53",
+      "topic": "Bergwege",
+      "title": "Spuren von Steinschlag erkennen",
+      "tip": "Helle Bruchflächen können auf frischen Felsabbruch hinweisen.",
+      "steps": [
+        "Prüfe den Weg unter Felswänden aus sicherer Entfernung.",
+        "Achte auf frische Splitter und beschädigte Pflanzen.",
+        "Wähle bei aktuellen Steinschlagzeichen einen anderen Weg."
+      ],
+      "source": "stein",
+      "art": [
+        "mountain",
+        "eye",
+        "leave"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n54",
+      "topic": "Bergwege",
+      "title": "Rastplatz abseits von Steinschlag",
+      "tip": "Unter einer Rinne sammeln sich fallende Steine.",
+      "steps": [
+        "Betrachte das Gelände oberhalb des Rastplatzes.",
+        "Meide den Fuß von Felswänden und Schuttrinnen.",
+        "Raste erst außerhalb des möglichen Fallbereichs."
+      ],
+      "source": "stein",
+      "art": [
+        "eye",
+        "mountain",
+        "food"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n55",
+      "topic": "Bergwege",
+      "title": "Altschnee vor einer Querung",
+      "tip": "Über hartem Schnee kann ein kurzer Ausrutscher weit führen.",
+      "steps": [
+        "Halte noch auf festem Weg vor dem Schneefeld an.",
+        "Betrachte das Gelände unterhalb der Querung.",
+        "Kehre bei steiler, harter oder unklarer Passage um."
+      ],
+      "source": "schnee",
+      "art": [
+        "stop",
+        "snow",
+        "leave"
+      ],
+      "urgent": false,
+      "warn": "Vorhandene Fußspuren sind keine Sicherheitsgarantie."
+    },
+    {
+      "id": "n56",
+      "topic": "Bergwege",
+      "title": "Wenn Schnee den Weg verdeckt",
+      "tip": "Schneeränder können hohl sein und einbrechen.",
+      "steps": [
+        "Suche vom sicheren Boden aus die nächste Markierung.",
+        "Halte Abstand zu ausgewaschenen Schneerändern.",
+        "Drehe bei fehlender Orientierung auf dem bekannten Weg um."
+      ],
+      "source": "herbst",
+      "art": [
+        "eye",
+        "snow",
+        "map"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n57",
+      "topic": "Bergwege",
+      "title": "Vom sonnigen Gipfel in den Schatten",
+      "tip": "Am Nordhang können ganz andere Bedingungen herrschen.",
+      "steps": [
+        "Ziehe vor dem Abstieg eine trockene Schicht an.",
+        "Prüfe schattige Wegstellen auf Eis.",
+        "Plane für einen rutschigen Rückweg mehr Zeit ein."
+      ],
+      "source": "herbst",
+      "art": [
+        "coat",
+        "snow",
+        "clock"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n58",
+      "topic": "Bergwege",
+      "title": "Steinschlagrisiko vorab klären",
+      "tip": "Auch ein Talweg kann unter einer brüchigen Wand verlaufen.",
+      "steps": [
+        "Suche in der Tourenbeschreibung nach Gefahrenstellen.",
+        "Frage vor Ort nach aktueller Steinschlaggefahr.",
+        "Wähle ohne passende Ausrüstung eine andere Strecke."
+      ],
+      "source": "ruck",
+      "art": [
+        "book",
+        "neighbor",
+        "map"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n59",
+      "topic": "Wetter",
+      "title": "Wenn die Wolken tiefer sinken",
+      "tip": "Ein klarer Morgen verspricht keine freie Sicht am Nachmittag.",
+      "steps": [
+        "Achte darauf, ob bekannte Gipfel in Wolken verschwinden.",
+        "Prüfe, wie weit der nächste sichere Ausstieg entfernt ist.",
+        "Verkürze die Tour, solange du den Weg noch klar erkennst."
+      ],
+      "source": "nebel",
+      "art": [
+        "eye",
+        "map",
+        "leave"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n60",
+      "topic": "Wetter",
+      "title": "Nebel an einer Weggabelung",
+      "tip": "Bei schlechter Sicht können sich Wege zum Verwechseln ähneln.",
+      "steps": [
+        "Stoppe vor dem Abzweig und halte alle zusammen.",
+        "Prüfe Wegnummer, Karte und letzte sichere Position.",
+        "Gehe nur auf eindeutig bestätigter Strecke weiter."
+      ],
+      "source": "nebel",
+      "art": [
+        "stop",
+        "map",
+        "people"
+      ],
+      "urgent": false,
+      "warn": "Halte Abstand zu möglichen Absturzkanten. Bei Bergnot 112 versuchen."
+    },
+    {
+      "id": "n61",
+      "topic": "Wetter",
+      "title": "Gewitterschutz vorab planen",
+      "tip": "Ein Zelt oder offener Unterstand schützt nicht vor Blitzen.",
+      "steps": [
+        "Prüfe vor dem Start die Gewitterprognose.",
+        "Markiere feste Gebäude oder erreichbare geschlossene Autos.",
+        "Streiche freie Höhenwege bei knapper Zeitreserve."
+      ],
+      "source": "wetter",
+      "art": [
+        "rain",
+        "home",
+        "mountain"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n62",
+      "topic": "Wetter",
+      "title": "Donner auf dem Wanderweg",
+      "tip": "Suche schon beim ersten Donner sicheren Schutz.",
+      "steps": [
+        "Verlasse freie Höhen und Gewässer auf sicherem Weg.",
+        "Meide einzeln stehende hohe Bäume.",
+        "Suche ein festes Gebäude oder ein Auto mit festem Dach und geschlossenen Fenstern auf."
+      ],
+      "source": "wetter",
+      "art": [
+        "leave",
+        "tree",
+        "home"
+      ],
+      "urgent": true,
+      "warn": "Im Freien gibt es keinen sicheren Blitzschutz."
+    },
+    {
+      "id": "n63",
+      "topic": "Wetter",
+      "title": "Sturmböen am Waldrand",
+      "tip": "Fallende Äste können auch auf breiten Wegen treffen.",
+      "steps": [
+        "Verzichte bei Sturmwarnung auf die Waldrunde.",
+        "Halte dich von Bäumen und herabfallenden Teilen fern.",
+        "Bleibe bis zum Ende des Unwetters im festen Gebäude."
+      ],
+      "source": "sturm",
+      "art": [
+        "wind",
+        "tree",
+        "home"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n64",
+      "topic": "Wetter",
+      "title": "Regen weit oberhalb der Schlucht",
+      "tip": "Ein trockener Talboden kann sich sehr schnell mit Wasser füllen.",
+      "steps": [
+        "Prüfe das Wetter auch weiter oben am Bach.",
+        "Meide bei Starkregengefahr enge Täler und Bachrinnen.",
+        "Wähle einen Weg außerhalb möglicher Abflussbahnen."
+      ],
+      "source": "wetter",
+      "art": [
+        "rain",
+        "flood",
+        "map"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n65",
+      "topic": "Wetter",
+      "title": "Der Bach steigt am Lagerplatz",
+      "tip": "Schon ein kleiner Pegelanstieg kann eine Sturzflut ankündigen.",
+      "steps": [
+        "Warne die Menschen direkt neben dir.",
+        "Verlasse das Ufer sofort in Richtung sicheren höheren Geländes.",
+        "Rufe bei Gefahr 112, sobald du sicher bist."
+      ],
+      "source": "wetter",
+      "art": [
+        "people",
+        "mountain",
+        "phone"
+      ],
+      "urgent": true,
+      "warn": "Lass die Ausrüstung zurück. Quere keinen Hochwasserstrom."
+    },
+    {
+      "id": "n66",
+      "topic": "Wetter",
+      "title": "Ein Weg am Hochwasserufer",
+      "tip": "Die Uferkante kann von unten ausgespült sein.",
+      "steps": [
+        "Bleibe deutlich vom Ufer zurück.",
+        "Beachte Absperrungen auch an vertrauten Wegen.",
+        "Kehre über einen trockenen, freigegebenen Weg um."
+      ],
+      "source": "flut",
+      "art": [
+        "flood",
+        "stop",
+        "leave"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n67",
+      "topic": "Wetter",
+      "title": "Die Zufahrt ist überflutet",
+      "tip": "Unter Wasser erkennst du Schäden an der Fahrbahn kaum.",
+      "steps": [
+        "Halte vor der überfluteten Strecke an.",
+        "Fahre selbst bei flach wirkendem Wasser nicht hinein.",
+        "Folge nur einer freigegebenen Umleitung."
+      ],
+      "source": "flut",
+      "art": [
+        "car",
+        "flood",
+        "map"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n68",
+      "topic": "Kälte",
+      "title": "Vereiste Gewässer umgehen",
+      "tip": "Schnee kann dünne Eisflächen über Bächen vollständig verdecken.",
+      "steps": [
+        "Prüfe auf der Karte, wo der Weg Wasser kreuzt.",
+        "Nutze nur erkennbare, sichere Übergänge an Land oder auf Brücken.",
+        "Kehre um, wenn der Weg über ungesichertes Eis führen würde."
+      ],
+      "source": "winter",
+      "art": [
+        "map",
+        "water",
+        "stop"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n69",
+      "topic": "Kälte",
+      "title": "Drei Schichten für Wintertage",
+      "tip": "Jede Lage erfüllt eine andere Aufgabe.",
+      "steps": [
+        "Trage direkt auf der Haut feuchtigkeitsleitende Kleidung.",
+        "Ergänze eine isolierende Zwischenschicht.",
+        "Ziehe außen eine windabweisende, belüftbare Jacke an."
+      ],
+      "source": "lage",
+      "art": [
+        "coat",
+        "coat",
+        "wind"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n70",
+      "topic": "Kälte",
+      "title": "Schwitzen vor dem Anstieg begrenzen",
+      "tip": "Ein feuchtes Oberteil kühlt dich in der nächsten Pause aus.",
+      "steps": [
+        "Öffne vor dem Aufstieg die Lüftung der Jacke.",
+        "Nimm bei Bedarf eine Wärmeschicht ab.",
+        "Ziehe sie vor einer längeren Rast wieder an."
+      ],
+      "source": "eis",
+      "art": [
+        "mountain",
+        "coat",
+        "clock"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n71",
+      "topic": "Kälte",
+      "title": "Kalte Füße nach einer Pfütze",
+      "tip": "Bewahre Ersatzsocken getrennt von nasser Ausrüstung auf.",
+      "steps": [
+        "Halte im Rucksack ein trockenes Paar griffbereit.",
+        "Suche für den Wechsel eine geschützte Stelle.",
+        "Tausche durchnässte Socken gegen trockene Woll- oder Funktionssocken."
+      ],
+      "source": "lage",
+      "art": [
+        "bag",
+        "rain",
+        "shoe"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n72",
+      "topic": "Kälte",
+      "title": "Kalte Finger, sperrige Verschlüsse",
+      "tip": "Kümmere dich um deine Hände, bevor du den Reißverschluss kaum noch greifen kannst.",
+      "steps": [
+        "Lege Handschuhe schon vor der windigen Passage bereit.",
+        "Prüfe, ob sich Taschen damit öffnen lassen.",
+        "Wärme kalte Hände rechtzeitig geschützt am Körper."
+      ],
+      "source": "eis",
+      "art": [
+        "wind",
+        "bag",
+        "hands"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n73",
+      "topic": "Kälte",
+      "title": "Winterspuren richtig einordnen",
+      "tip": "Eine fremde Spur kann zu einem ganz anderen Ziel führen.",
+      "steps": [
+        "Erkundige dich nach markierten Winterwegen.",
+        "Prüfe die Richtung auch an verschneiten Abzweigen.",
+        "Folge bei unklarem Weg keiner fremden Spur in freies Gelände."
+      ],
+      "source": "winter",
+      "art": [
+        "book",
+        "compass",
+        "snow"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n74",
+      "topic": "Kälte",
+      "title": "Kraftreserven im Schnee",
+      "tip": "Im tiefen Schnee schrumpft die Tagesreichweite erheblich.",
+      "steps": [
+        "Wähle eine kürzere Strecke als im Sommer.",
+        "Vergleiche nach dem ersten Abschnitt Zeit und Fortschritt.",
+        "Kehre mit Reserve für den anstrengenden Rückweg um."
+      ],
+      "source": "eis",
+      "art": [
+        "map",
+        "clock",
+        "leave"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n75",
+      "topic": "Kälte",
+      "title": "Akkus bei Frost",
+      "tip": "Kälte kann die verfügbare Akkuleistung verringern.",
+      "steps": [
+        "Lade die Geräte vor der Tour vollständig.",
+        "Schütze Ersatzakkus vor Nässe und Kälte.",
+        "Sichere die Orientierung zusätzlich mit Papierkarte und Kompass."
+      ],
+      "source": "eis",
+      "art": [
+        "battery",
+        "bag",
+        "compass"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n76",
+      "topic": "Kälte",
+      "title": "Verdacht auf Unterkühlung",
+      "tip": "Verlangsamte Reaktionen und Verwirrung in der Kälte sind Alarmzeichen.",
+      "steps": [
+        "Rufe 112 und vermeide unnötige Bewegungen der Person.",
+        "Schirme sie behutsam von Bodenkälte und Wind ab.",
+        "Kontrolliere Bewusstsein und Atmung nach Anweisung der Leitstelle."
+      ],
+      "source": "kalt",
+      "art": [
+        "phone",
+        "bed",
+        "eye"
+      ],
+      "urgent": true,
+      "warn": "Kein Reiben, kein Alkohol und keine direkte Hitze."
+    },
+    {
+      "id": "n77",
+      "topic": "Hitze",
+      "title": "Wanderzeit bei Hitze verschieben",
+      "tip": "Die kühleren Morgenstunden eignen sich besser für Anstrengung.",
+      "steps": [
+        "Prüfe die örtliche Hitzewarnung.",
+        "Lege anstrengende Abschnitte möglichst in den frühen Morgen.",
+        "Streiche lange Anstiege bei großer Hitze."
+      ],
+      "source": "hitze",
+      "art": [
+        "heat",
+        "clock",
+        "mountain"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n78",
+      "topic": "Hitze",
+      "title": "UV-Index statt Temperatur",
+      "tip": "Auch kühle Luft kann mit starker UV-Strahlung einhergehen.",
+      "steps": [
+        "Prüfe den UV-Index für das Zielgebiet.",
+        "Plane bei hohen Werten eine Pause im Schatten.",
+        "Meide bei sehr hoher Belastung die Mittagssonne ganz."
+      ],
+      "source": "uv",
+      "art": [
+        "sun",
+        "tree",
+        "home"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n79",
+      "topic": "Hitze",
+      "title": "Sonnenschutz lückenlos auftragen",
+      "tip": "Ohren, Nacken und Handrücken werden leicht übersehen.",
+      "steps": [
+        "Bedecke möglichst viel Haut mit geeigneter Kleidung.",
+        "Setze Hut und UV-Schutzbrille auf.",
+        "Schütze freie Stellen großzügig mit hohem Lichtschutzfaktor."
+      ],
+      "source": "uv",
+      "art": [
+        "coat",
+        "eye",
+        "hands"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n80",
+      "topic": "Hitze",
+      "title": "Trinken, bevor der Durst groß wird",
+      "tip": "Eine erreichbare Flasche erinnert unterwegs ans Trinken.",
+      "steps": [
+        "Lege Wasser griffbereit in die Seitentasche.",
+        "Trinke über den Weg verteilt regelmäßig kleine Mengen.",
+        "Prüfe vor langen sonnigen Passagen den Restvorrat."
+      ],
+      "source": "hitze",
+      "art": [
+        "bottle",
+        "water",
+        "sun"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n81",
+      "topic": "Hitze",
+      "title": "Eine Hitzepause einlegen",
+      "tip": "Ein schattiger Pausenplatz kann die Belastung spürbar senken.",
+      "steps": [
+        "Suche vor dem nächsten Anstieg einen schattigen Ort.",
+        "Lockere unnötig warme Kleidung.",
+        "Erhole dich mit ausreichend Wasser und Zeit."
+      ],
+      "source": "wetter",
+      "art": [
+        "tree",
+        "coat",
+        "water"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n82",
+      "topic": "Hitze",
+      "title": "Verwirrtheit an einem heißen Tag",
+      "tip": "Bei Verdacht auf Hitzschlag ist sofortige Hilfe nötig.",
+      "steps": [
+        "Rufe sofort 112 und nenne die Hitzeeinwirkung.",
+        "Bringe die Person möglichst sicher in den Schatten und kühle mit feuchten Tüchern.",
+        "Überwache Bewusstsein und Atmung nach Anweisung der Leitstelle."
+      ],
+      "source": "heiss",
+      "art": [
+        "phone",
+        "water",
+        "eye"
+      ],
+      "urgent": true,
+      "warn": "Bei Bewusstseinsstörung nichts zu trinken geben."
+    },
+    {
+      "id": "n83",
+      "topic": "Wald und Weide",
+      "title": "Rettungswege am Wald freihalten",
+      "tip": "Auch hinter einer geschlossenen Schranke kann eine wichtige Zufahrt liegen.",
+      "steps": [
+        "Nutze einen ausgeschilderten Parkplatz.",
+        "Lass Schranken und Zufahrten vollständig frei.",
+        "Prüfe vor dem Weggehen, ob große Fahrzeuge passieren können."
+      ],
+      "source": "wald",
+      "art": [
+        "car",
+        "stop",
+        "eye"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n84",
+      "topic": "Wald und Weide",
+      "title": "Wildtiere ungestört beobachten",
+      "tip": "In der Aufzuchtzeit brauchen Tiere besonders viel Ruhe.",
+      "steps": [
+        "Bleibe auf dem Weg und halte Abstand.",
+        "Beobachte aus der Ferne und sprich leise.",
+        "Lass Jungtiere am Fundort in Ruhe."
+      ],
+      "source": "wald",
+      "art": [
+        "tree",
+        "eye",
+        "pet"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n85",
+      "topic": "Wald und Weide",
+      "title": "Waldbrandgefahr vor dem Ausflug",
+      "tip": "Auch ein freigegebener Grillplatz kann kurzfristig gesperrt sein.",
+      "steps": [
+        "Prüfe die örtliche Warnstufe und mögliche Betretungsverbote.",
+        "Packe bei Trockenheit eine kalte Mahlzeit ein.",
+        "Verzichte im Wald auf Rauchen und offene Flammen."
+      ],
+      "source": "brand",
+      "art": [
+        "radio",
+        "food",
+        "fire"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n86",
+      "topic": "Wald und Weide",
+      "title": "Rauch zwischen den Bäumen",
+      "tip": "Melde einen möglichen Waldbrand von einem sicheren Ort aus.",
+      "steps": [
+        "Entferne dich aus dem Gefahrenbereich und warne andere.",
+        "Wähle 112 und nenne den nächstgelegenen markanten Punkt.",
+        "Beschreibe Rauch, sichtbare Flammen und gefährdete Personen."
+      ],
+      "source": "brand",
+      "art": [
+        "leave",
+        "phone",
+        "smoke"
+      ],
+      "urgent": true,
+      "warn": "Gehe zur Erkundung nicht näher heran."
+    },
+    {
+      "id": "n87",
+      "topic": "Wald und Weide",
+      "title": "Kühe versperren den Wanderweg",
+      "tip": "Zwischen Muttertier und Kalb ist kein Durchgang.",
+      "steps": [
+        "Halte mit der Gruppe frühzeitig Abstand.",
+        "Gib den Tieren Zeit und lasse die Kälber in Ruhe.",
+        "Kehre um, wenn kein sicherer Abstand möglich ist."
+      ],
+      "source": "tor",
+      "art": [
+        "people",
+        "pet",
+        "leave"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n88",
+      "topic": "Wald und Weide",
+      "title": "Mit Hund an einer Weide",
+      "tip": "Rinder können Hunde als Bedrohung wahrnehmen.",
+      "steps": [
+        "Informiere dich vor der Tour über Weiden auf der Strecke.",
+        "Führe den Hund in Weidenähe kurz an der Leine.",
+        "Wähle mit Hund möglichst eine Route ohne Mutterkühe."
+      ],
+      "source": "tor",
+      "art": [
+        "map",
+        "pet",
+        "mountain"
+      ],
+      "urgent": false,
+      "warn": "Werden Rinder aggressiv, lass den Hund sofort los und bring dich selbst in Sicherheit."
+    },
+    {
+      "id": "n89",
+      "topic": "Wald und Weide",
+      "title": "Zeckenschutz im Unterholz",
+      "tip": "Auf heller Kleidung fallen krabbelnde Zecken leichter auf.",
+      "steps": [
+        "Wähle lange helle Kleidung und geschlossene Schuhe.",
+        "Ziehe die Socken über die Hosenbeine.",
+        "Bleibe möglichst außerhalb von hohem Gras und Gestrüpp."
+      ],
+      "source": "zeck",
+      "art": [
+        "coat",
+        "shoe",
+        "tree"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n90",
+      "topic": "Wald und Weide",
+      "title": "Nach dem Waldgang absuchen",
+      "tip": "Zecken sitzen gern an geschützten Hautstellen.",
+      "steps": [
+        "Untersuche den ganzen Körper bei gutem Licht.",
+        "Prüfe Haaransatz, Ohren, Achseln, Leisten und Kniekehlen.",
+        "Nutze für schwer sichtbare Stellen einen Spiegel."
+      ],
+      "source": "zeck",
+      "art": [
+        "light",
+        "eye",
+        "check"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n91",
+      "topic": "Wald und Weide",
+      "title": "Eine festgesogene Zecke",
+      "tip": "Entferne die Zecke möglichst früh, ohne ihren Körper zu quetschen.",
+      "steps": [
+        "Greife sie mit einer feinen Pinzette unmittelbar an der Haut.",
+        "Ziehe sie langsam heraus und reinige die Stelle.",
+        "Beobachte die Haut in den folgenden Wochen."
+      ],
+      "source": "zeck",
+      "art": [
+        "tools",
+        "hands",
+        "calendar"
+      ],
+      "urgent": false,
+      "warn": "Bei ringförmiger Rötung, Fieber oder unvollständiger Entfernung ärztlich abklären lassen."
+    },
+    {
+      "id": "n92",
+      "topic": "Übernachten",
+      "title": "Nachts auf dem Zeltplatz zurechtfinden",
+      "tip": "Der erste Rundgang gehört ins Tageslicht.",
+      "steps": [
+        "Merke dir den Weg vom Zelt zu den Sanitäranlagen.",
+        "Lege die Stirnlampe an den Zelteingang.",
+        "Bleibt nachts zu zweit auf den bekannten Wegen."
+      ],
+      "source": "zelt",
+      "art": [
+        "toilet",
+        "light",
+        "people"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n93",
+      "topic": "Übernachten",
+      "title": "Ein Kopfkissen aus Wechselkleidung",
+      "tip": "Ein leerer sauberer Bezug nimmt kaum Platz weg.",
+      "steps": [
+        "Lege trockene weiche Kleidung beiseite.",
+        "Falte Reißverschlüsse und Knöpfe nach innen.",
+        "Fülle den Bezug so locker, dass der Nacken bequem liegt."
+      ],
+      "source": "zeug",
+      "art": [
+        "coat",
+        "hands",
+        "bed"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n94",
+      "topic": "Übernachten",
+      "title": "Einen legalen Schlafplatz finden",
+      "tip": "Ein Trekkingplatz kann eine einfache Übernachtung abseits großer Campingplätze ermöglichen.",
+      "steps": [
+        "Suche ausgewiesene Plätze entlang der Route.",
+        "Prüfe Saison, Buchungspflicht und örtliche Regeln.",
+        "Speichere Bestätigung und Wegbeschreibung offline."
+      ],
+      "source": "platz",
+      "art": [
+        "map",
+        "calendar",
+        "document"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n95",
+      "topic": "Übernachten",
+      "title": "Gefährliche Äste über dem Zelt",
+      "tip": "Ein ebener Boden allein macht einen Zeltplatz noch nicht sicher.",
+      "steps": [
+        "Schau vor dem Auspacken in die Baumkronen.",
+        "Achte auf tote Äste und schräg hängende Stämme.",
+        "Wähle bei Gefahr einen anderen zugelassenen Stellplatz."
+      ],
+      "source": "zelt",
+      "art": [
+        "eye",
+        "tree",
+        "tent"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n96",
+      "topic": "Übernachten",
+      "title": "Regenwasser vom Zelt fernhalten",
+      "tip": "Eine Mulde sammelt Wasser, auch wenn sie bei der Ankunft trocken ist.",
+      "steps": [
+        "Suche eine ebene Fläche oberhalb von Senken.",
+        "Entferne lose spitze Zweige vom Zeltboden.",
+        "Falte überstehende Ränder der Bodenplane unter das Zelt."
+      ],
+      "source": "zelt",
+      "art": [
+        "rain",
+        "tree",
+        "tent"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n97",
+      "topic": "Übernachten",
+      "title": "Zeltleinen aus dem Laufweg halten",
+      "tip": "Denke beim Aufbau bereits an den nächtlichen Weg zur Toilette.",
+      "steps": [
+        "Gehe den Weg zwischen Zelt und Ausgang ab.",
+        "Führe Abspannleinen außerhalb dieses Wegs.",
+        "Prüfe die Stolperstellen noch einmal mit der Lampe."
+      ],
+      "source": "zelt",
+      "art": [
+        "shoe",
+        "tent",
+        "light"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n98",
+      "topic": "Übernachten",
+      "title": "Das Lager in Bereiche teilen",
+      "tip": "Kochstelle und Schlafplatz brauchen Abstand voneinander.",
+      "steps": [
+        "Lokalisiere die vorgesehene Kochfläche.",
+        "Stelle das Zelt abseits von Hitze und Funken auf.",
+        "Richte einen separaten Platz zum Essen ein."
+      ],
+      "source": "zelt",
+      "art": [
+        "fire",
+        "tent",
+        "bowl"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n99",
+      "topic": "Übernachten",
+      "title": "Schlafsack für die Nacht wählen",
+      "tip": "Entscheidend ist die erwartete Nachttemperatur am Lagerort.",
+      "steps": [
+        "Prüfe die Tiefsttemperatur für die richtige Höhenlage.",
+        "Vergleiche sie mit dem Komfortbereich des Schlafsacks.",
+        "Ergänze eine gegen Bodenkälte isolierende Matte."
+      ],
+      "source": "zeug",
+      "art": [
+        "mountain",
+        "bed",
+        "check"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n100",
+      "topic": "Übernachten",
+      "title": "Trocken in den Schlafsack",
+      "tip": "Ein trockenes Oberteil macht die Nacht deutlich angenehmer.",
+      "steps": [
+        "Halte einen trockenen Satz Schlafkleidung getrennt bereit.",
+        "Wechsle vor dem Schlafen Oberteil und Socken.",
+        "Bewahre nasse Sachen getrennt vom Schlafsack auf."
+      ],
+      "source": "zeug",
+      "art": [
+        "bag",
+        "coat",
+        "bed"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n101",
+      "topic": "Übernachten",
+      "title": "Kochen bei Regen",
+      "tip": "Auch ein offener Zelteingang macht einen Kocher im Vorzelt nicht sicher.",
+      "steps": [
+        "Lass Grill und Campingkocher grundsätzlich im Freien.",
+        "Nutze nur erlaubte, gut belüftete Kochstellen.",
+        "Iss kalt, wenn draußen kein sicherer Betrieb möglich ist."
+      ],
+      "source": "grill",
+      "art": [
+        "tent",
+        "wind",
+        "food"
+      ],
+      "urgent": false,
+      "warn": "Schwelende Kohlen geben geruchloses Kohlenmonoxid ab."
+    },
+    {
+      "id": "n102",
+      "topic": "Übernachten",
+      "title": "Rücksicht in der Nacht",
+      "tip": "Zeltwände halten Stimmen und Musik kaum zurück.",
+      "steps": [
+        "Lies die Ruhezeiten des Platzes.",
+        "Schalte Lautsprecher aus und sprich leise.",
+        "Richte das Licht auf deinen eigenen Weg."
+      ],
+      "source": "respekt",
+      "art": [
+        "clock",
+        "radio",
+        "light"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n103",
+      "topic": "Übernachten",
+      "title": "Den Lagerplatz sauber verlassen",
+      "tip": "Auch Obstschalen und kleine Verpackungsreste gehören wieder mit.",
+      "steps": [
+        "Sammle Abfälle und benutzte Papiere in einem Beutel.",
+        "Prüfe nach dem Abbau die Stellfläche und den Essplatz.",
+        "Nimm den Beutel bis zur geeigneten Entsorgung mit."
+      ],
+      "source": "natur",
+      "art": [
+        "bag",
+        "eye",
+        "leave"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n104",
+      "topic": "Wasser und Essen",
+      "title": "Trinkwasser bis zur nächsten sicheren Quelle",
+      "tip": "Eine eingezeichnete Quelle kann trocken oder ungenießbar sein.",
+      "steps": [
+        "Markiere verlässlich verfügbare Trinkwasserstellen.",
+        "Plane den Bedarf auch für den Rückweg und Verzögerungen.",
+        "Fülle vor dem Start genügend saubere Flaschen."
+      ],
+      "source": "pack",
+      "art": [
+        "map",
+        "clock",
+        "bottle"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n105",
+      "topic": "Wasser und Essen",
+      "title": "Klares Bachwasser beurteilen",
+      "tip": "Krankheitserreger sind mit bloßem Auge nicht erkennbar.",
+      "steps": [
+        "Prüfe, ob die Entnahmestelle als Trinkwasser bestätigt ist.",
+        "Trinke unbehandeltes Bachwasser auch bei klarer Sicht nicht.",
+        "Nutze mitgebrachtes Wasser oder eine bestätigte Trinkwasserstelle."
+      ],
+      "source": "bach",
+      "art": [
+        "eye",
+        "stop",
+        "bottle"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n106",
+      "topic": "Wasser und Essen",
+      "title": "Grenzen eines Wasserfilters",
+      "tip": "Ein tragbarer Filter hält nicht automatisch alle Erreger zurück.",
+      "steps": [
+        "Lies, gegen welche Erreger dein Modell geprüft ist.",
+        "Prüfe ausdrücklich die Angaben zu Bakterien und Viren.",
+        "Nutze bei unklarer Eignung eine sichere andere Wasserquelle."
+      ],
+      "source": "bach",
+      "art": [
+        "book",
+        "check",
+        "water"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n107",
+      "topic": "Wasser und Essen",
+      "title": "Verdacht auf Chemikalien im Wasser",
+      "tip": "Abkochen beseitigt keine gefährlichen chemischen Verunreinigungen.",
+      "steps": [
+        "Verzichte bei Verdacht auf die Wasserentnahme.",
+        "Nutze das Wasser auch nicht zum Kochen oder Zähneputzen.",
+        "Wechsle zu unbedenklichem abgefülltem Trinkwasser."
+      ],
+      "source": "bach",
+      "art": [
+        "stop",
+        "hygiene",
+        "bottle"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n108",
+      "topic": "Wasser und Essen",
+      "title": "Verpflegung ohne Kühlbox",
+      "tip": "Für eine lange, warme Tour eignen sich haltbare Lebensmittel.",
+      "steps": [
+        "Streiche Speisen, die durchgehend gekühlt werden müssen.",
+        "Wähle kleine, direkt essbare Portionen.",
+        "Lies vor dem Einpacken die Hinweise für angebrochene Packungen."
+      ],
+      "source": "essen",
+      "art": [
+        "heat",
+        "food",
+        "book"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n109",
+      "topic": "Wasser und Essen",
+      "title": "Reserve für eine Verzögerung",
+      "tip": "Eine getrennte Portion bleibt auch nach dem Mittagessen verfügbar.",
+      "steps": [
+        "Wähle haltbare, vertraute Snacks ohne Kochbedarf.",
+        "Packe sie getrennt vom Tagesproviant ein.",
+        "Ersetze verbrauchte Reserven vor der nächsten Tour."
+      ],
+      "source": "pack",
+      "art": [
+        "food",
+        "bag",
+        "check"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n110",
+      "topic": "Wasser und Essen",
+      "title": "Saubere Hände am Essplatz",
+      "tip": "Plane Wasser für die Handhygiene ein.",
+      "steps": [
+        "Stelle sauberes Wasser und Seife bereit.",
+        "Wasche die Hände vor dem Anfassen der Lebensmittel.",
+        "Reinige sie nach dem Umgang mit rohem Fleisch erneut."
+      ],
+      "source": "essen",
+      "art": [
+        "water",
+        "hygiene",
+        "hands"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n111",
+      "topic": "Wasser und Essen",
+      "title": "Keine nächtlichen Futtergäste",
+      "tip": "Ein einzelner Müsliriegel im Zelt genügt als Lockmittel.",
+      "steps": [
+        "Prüfe vor der Nacht auch Jacken- und Rucksacktaschen.",
+        "Verstaue Essen verschlossen am vorgesehenen Lagerort.",
+        "Entferne Krümel und Verpackungen vom Platz."
+      ],
+      "source": "camp",
+      "art": [
+        "bag",
+        "food",
+        "hygiene"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n112",
+      "topic": "Notfälle",
+      "title": "Ein Unfall am Hang",
+      "tip": "Hilf von einer Stelle aus, an der du selbst sicher stehst.",
+      "steps": [
+        "Prüfe Absturzgefahr und möglichen Steinschlag.",
+        "Warne die übrige Gruppe und halte den Gefahrenbereich frei.",
+        "Rufe 112 und beschreibe den Zugang zur Unfallstelle."
+      ],
+      "source": "hilfe",
+      "art": [
+        "mountain",
+        "people",
+        "phone"
+      ],
+      "urgent": true,
+      "warn": "Steige einer abgestürzten Person nicht ungesichert nach."
+    },
+    {
+      "id": "n113",
+      "topic": "Notfälle",
+      "title": "Notruf in den Bergen absetzen",
+      "tip": "Nenne den Unfallort früh, falls die Verbindung abbricht.",
+      "steps": [
+        "Wähle 112 und beschreibe den Ort so genau wie möglich.",
+        "Erkläre das Geschehen und die Zahl der Betroffenen.",
+        "Beantworte die Fragen und warte, bis die Leitstelle das Gespräch beendet."
+      ],
+      "source": "funk",
+      "art": [
+        "phone",
+        "people",
+        "help"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n114",
+      "topic": "Notfälle",
+      "title": "Koordinaten verständlich durchgeben",
+      "tip": "Ein Kartenmittelpunkt ist nicht automatisch dein Standort.",
+      "steps": [
+        "Öffne die Anzeige deiner aktuellen GPS-Position.",
+        "Lies beide Werte samt Format und Himmelsrichtungen vor.",
+        "Ergänze Wegnummer und nahe Geländepunkte."
+      ],
+      "source": "funk",
+      "art": [
+        "phone",
+        "compass",
+        "map"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n115",
+      "topic": "Notfälle",
+      "title": "Nach dem Notruf erreichbar bleiben",
+      "tip": "Ein Rückruf kann von einer unbekannten Nummer kommen.",
+      "steps": [
+        "Nenne der Leitstelle deine Rückrufnummer.",
+        "Halte die Telefonleitung für die Rettung frei.",
+        "Bleibe am sicheren Ort mit Empfang erreichbar."
+      ],
+      "source": "funk",
+      "art": [
+        "phone",
+        "stop",
+        "clock"
+      ],
+      "urgent": false
+    },
+    {
+      "id": "n116",
+      "topic": "Notfälle",
+      "title": "Funkloch an der Unfallstelle",
+      "tip": "Ein fehlgeschlagener Anruf ist keine Alarmierung.",
+      "steps": [
+        "Versuche den Notruf 112 auch bei fehlendem eigenen Netz.",
+        "Bitte vorbeikommende Wandernde, von einer erreichbaren Hütte Hilfe zu rufen.",
+        "Sorge dafür, dass jemand bei der verletzten Person bleibt."
+      ],
+      "source": "funk",
+      "art": [
+        "phone",
+        "neighbor",
+        "firstaid"
+      ],
+      "urgent": false,
+      "warn": "Keine riskante Suche nach Empfang an Felskanten."
+    },
+    {
+      "id": "n117",
+      "topic": "Notfälle",
+      "title": "Alpines Notsignal geben",
+      "tip": "Das alpine Hilfesignal funktioniert mit Pfeife oder Licht.",
+      "steps": [
+        "Gib innerhalb einer Minute sechs gleichmäßig verteilte Zeichen.",
+        "Pausiere eine Minute und lausche auf eine Antwort.",
+        "Wiederhole den Wechsel aus Signalen und Pause."
+      ],
+      "source": "hilfe",
+      "art": [
+        "whistle",
+        "clock",
+        "light"
+      ],
+      "urgent": false,
+      "warn": "Das Signal ergänzt den Notruf, wenn keine Verbindung zustande kommt."
+    },
+    {
+      "id": "n118",
+      "topic": "Notfälle",
+      "title": "Ein alpines Hilfesignal beantworten",
+      "tip": "Die Antwort hat einen anderen Takt als der Hilferuf.",
+      "steps": [
+        "Rufe 112 und melde Richtung und Art des Signals.",
+        "Antworte mit drei gleichmäßig verteilten Zeichen pro Minute.",
+        "Lass eine Minute Pause und wiederhole die Antwort."
+      ],
+      "source": "hilfe",
+      "art": [
+        "phone",
+        "whistle",
+        "clock"
+      ],
+      "urgent": false,
+      "warn": "Bleibe selbst auf sicherem Gelände. Ein Antwortsignal ersetzt den Notruf nicht."
+    },
+    {
+      "id": "n119",
+      "topic": "Notfälle",
+      "title": "Ein Rettungshubschrauber nähert sich",
+      "tip": "Zwei erhobene Arme in Y-Form bedeuten, dass Hilfe gebraucht wird.",
+      "steps": [
+        "Sichere lose Kleidung und Ausrüstung gegen den Luftstrom.",
+        "Zeige bei Hilfebedarf an sicherer Stelle das Y-Zeichen.",
+        "Bleibe stehen und folge den Anweisungen der Besatzung."
+      ],
+      "source": "hilfe",
+      "art": [
+        "bag",
+        "hands",
+        "stop"
+      ],
+      "urgent": false,
+      "warn": "Nähere dich dem Hubschrauber niemals eigenmächtig."
+    },
+    {
+      "id": "n120",
+      "topic": "Notfälle",
+      "title": "Wärme nach einem Unfall erhalten",
+      "tip": "Auch an milden Tagen kann eine verletzte Person auskühlen.",
+      "steps": [
+        "Schirme den Liegeplatz gegen Wind und Regen ab.",
+        "Isoliere vorsichtig gegen den Boden, wenn das ohne Umlagern geht.",
+        "Decke die Person zu und halte das Gesicht frei."
+      ],
+      "source": "kalt",
+      "art": [
+        "wind",
+        "bed",
+        "coat"
+      ],
+      "urgent": false
+    }
+  ]
+}

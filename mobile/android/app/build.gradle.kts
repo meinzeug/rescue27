@@ -46,6 +46,12 @@ android {
             applicationIdSuffix = ".demo"
             versionNameSuffix = "-demo"
         }
+        create("dorf") {
+            dimension = "environment"
+            signingConfig = signingConfigs.getByName("debug")
+            applicationIdSuffix = ".dorf"
+            versionNameSuffix = "-dorf"
+        }
         create("emulator") {
             dimension = "environment"
             applicationIdSuffix = ".emulator"

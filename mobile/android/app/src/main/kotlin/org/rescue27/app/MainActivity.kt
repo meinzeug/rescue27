@@ -55,6 +55,9 @@ class MainActivity : FlutterActivity() {
     private var visible = false
     internal fun userVisible() = visible && !isDestroyed && !isFinishing
     private var locationShare: LocationShareBridge? = null
+    private var callAudio: CallAudioBridge? = null
+    private var callCamera: CallCameraBridge? = null
+    private val mediaPermission get() = callAudio?.asking == true || callCamera?.asking == true
     private var background = false
     private var pendingBackground: MethodChannel.Result? = null
     private val startTimeout = Runnable {
@@ -71,8 +74,23 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        callAudio?.resume()
+        callCamera?.resume()
+    }
+
+    override fun onPause() {
+        val ownDialog = mediaPermission
+        callAudio?.pause(ownDialog)
+        callCamera?.pause(ownDialog)
+        super.onPause()
+    }
+
     override fun onStop() {
         visible = false
+        callAudio?.stop()
+        callCamera?.stop()
         if (!background) suspendRadios()
         super.onStop()
     }
@@ -128,7 +146,7 @@ class MainActivity : FlutterActivity() {
             reply(false, "Öffne die App und aktiviere zuerst den lokalen Funk.")
             return
         }
-        if (prompting || pendingBackground != null || locationShare?.pending == true) {
+        if (mediaPermission || prompting || pendingBackground != null || locationShare?.pending == true) {
             reply(false,"Bestätige zuerst die laufende Freigabe.")
             return
         }
@@ -162,8 +180,14 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        locationShare = LocationShareBridge(this, flutterEngine.dartExecutor.binaryMessenger) {
-            !prompting && pendingBackground == null
+        val messenger = flutterEngine.dartExecutor.binaryMessenger
+        val mayRequestMedia = {
+            !prompting && !mediaPermission && pendingBackground == null && locationShare?.pending != true
+        }
+        callAudio = CallAudioBridge(this, messenger, mayRequestMedia)
+        callCamera = CallCameraBridge(this, messenger, mayRequestMedia)
+        locationShare = LocationShareBridge(this, messenger) {
+            !prompting && !mediaPermission && pendingBackground == null
         }
         channel=MethodChannel(flutterEngine.dartExecutor.binaryMessenger,"org.rescue27.app/radio")
         channel.setMethodCallHandler { call,result ->
@@ -275,7 +299,7 @@ class MainActivity : FlutterActivity() {
         val required=if(Build.VERSION.SDK_INT>=31)listOf(BLUETOOTH_SCAN,BLUETOOTH_CONNECT,BLUETOOTH_ADVERTISE) else listOf(ACCESS_FINE_LOCATION)
         val all=if(supportsAware())required+NEARBY_WIFI_DEVICES else required
         val needed=all.filter{checkSelfPermission(it)!=PackageManager.PERMISSION_GRANTED}
-        if(needed.isNotEmpty() && prompt && !prompting){
+        if(needed.isNotEmpty() && prompt && !prompting && !mediaPermission){
             prompting=true
             runCatching{requestPermissions(needed.toTypedArray(),2727)}.onFailure{prompting=false}
         }
@@ -316,6 +340,11 @@ class MainActivity : FlutterActivity() {
             }else promoteRadio()
         }
         if(code==LocationShareBridge.REQUEST) locationShare?.permissionResult()
+        if (code == CallAudioBridge.REQUEST || code == CallCameraBridge.REQUEST) {
+            val accepted = results.firstOrNull() == PackageManager.PERMISSION_GRANTED
+            if (code == CallAudioBridge.REQUEST) callAudio?.permissionResult(accepted)
+            else callCamera?.permissionResult(accepted)
+        }
     }
 
     /** Bounded queues. Only one GATT write or notification is in flight per link. */
@@ -603,5 +632,11 @@ class MainActivity : FlutterActivity() {
         discovery?.let{runCatching{nsd.stopServiceDiscovery(it)}};discovery=null
         pending.clear();resolving=false;alias=""
     }
-    override fun onDestroy(){locationShare?.dispose();shutdown();super.onDestroy()}
+    override fun onDestroy() {
+        callAudio?.dispose()
+        callCamera?.dispose()
+        locationShare?.dispose()
+        shutdown()
+        super.onDestroy()
+    }
 }

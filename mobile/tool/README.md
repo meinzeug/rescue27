@@ -2,6 +2,15 @@
 
 Alle Beispiele starten im Verzeichnis `mobile`. Die Skripte benötigen Bash, Python 3.9 oder neuer und Flutter im `PATH`. Android benötigt das JDK und `ANDROID_HOME` mit Build Tools. Für iOS sind macOS, Xcode und die von Flutter benötigten Apple-Werkzeuge erforderlich. Die Skripte laden keine App hoch und führen kein Firebase-Deployment aus.
 
+## Android mit Dorfspy
+
+```bash
+flutter pub get
+./tool/build_android.sh dorf
+```
+
+Die Variante `org.rescue27.app.dorf` verbindet sich über HTTPS und WSS mit [rescue.dorfspy.de](https://rescue.dorfspy.de). Die [Anrufe](../../docs/anrufe.md) benötigen für Sprache ein Mikrofon und für Video zusätzlich eine Frontkamera. Der Build setzt `--flavor dorf --dart-define=DORF=true` und erzeugt `build/app/outputs/flutter-apk/app-dorf-release.apk`. Diese Testvariante nutzt den lokalen Android-Debugschlüssel. Ein Firebase-Projekt ist dafür nicht erforderlich. Der Modus `live` weiter unten bezeichnet ausschließlich die alternative Firebase-Konfiguration.
+
 ## Lokale Varianten
 
 ```bash

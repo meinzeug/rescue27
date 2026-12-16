@@ -1,5 +1,8 @@
 import 'dart:async';
 import 'dart:math';
+import 'dart:io' show Platform;
+import 'calls/service.dart';
+import 'calls/view.dart';
 import 'package:app_links/app_links.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -7,6 +10,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/services.dart';
 import 'auth.dart';
+import 'preparedness/sync.dart';
+import 'preparedness/handbook.dart';
 import 'team/desk.dart';
 import 'cloud.dart';
 import 'lending/lending.dart';
@@ -21,6 +26,9 @@ Future<void> launch({FirebaseOptions? options}) async {
   WidgetsFlutterBinding.ensureInitialized();
   var connected = false;
   try {
+    if ((appFlavor == 'dorf') != dorf || dorf && (demo || localBackend)) {
+      throw StateError('Die Dorf-Variante benötigt ausschließlich DORF=true.');
+    }
     if (appFlavor == 'live' && (demo || localBackend)) {
       throw StateError('Testdaten in Live-App gesperrt');
     }
@@ -118,14 +126,22 @@ class _RescueAppState extends State<RescueApp> {
   User? user;
   StreamSubscription<User?>? auth;
   StreamSubscription<Uri>? links;
+  void _serverChanged() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void initState() {
     super.initState();
     if (widget.connected) {
-      user = FirebaseAuth.instance.currentUser;
-      auth = FirebaseAuth.instance.authStateChanges().listen((u) {
-        if (mounted) setState(() => user = u);
-      });
+      if (dorf) {
+        dorfServer.addListener(_serverChanged);
+      } else {
+        user = FirebaseAuth.instance.currentUser;
+        auth = FirebaseAuth.instance.authStateChanges().listen((u) {
+          if (mounted) setState(() => user = u);
+        });
+      }
       if (const bool.fromEnvironment('INVITE_DOMAIN_VERIFIED')) {
         links = AppLinks().uriLinkStream.listen((uri) {
           if (uri.scheme == 'https' &&
@@ -148,6 +164,7 @@ class _RescueAppState extends State<RescueApp> {
 
   @override
   void dispose() {
+    if (dorf) dorfServer.removeListener(_serverChanged);
     auth?.cancel();
     links?.cancel();
     super.dispose();
@@ -155,11 +172,12 @@ class _RescueAppState extends State<RescueApp> {
 
   @override
   Widget build(BuildContext context) {
+    final serverUser = dorf && widget.connected ? dorfServer.user : null;
     final id = guest
         ? 'guest'
         : demo
         ? 'demo'
-        : user?.uid;
+        : serverUser?.uid ?? user?.uid;
     return MaterialApp(
       key: ValueKey(id),
       debugShowCheckedModeBanner: false,
@@ -176,6 +194,7 @@ class _RescueAppState extends State<RescueApp> {
           : Home(
               profile: id,
               user: user,
+              serverUser: guest ? null : serverUser,
               guest: guest,
               exitGuest: () => setState(() => guest = false),
             ),
@@ -188,11 +207,13 @@ class Home extends StatefulWidget {
     super.key,
     required this.profile,
     this.user,
+    this.serverUser,
     required this.guest,
     required this.exitGuest,
   });
   final String profile;
   final User? user;
+  final DorfUser? serverUser;
   final bool guest;
   final VoidCallback exitGuest;
   @override
@@ -210,6 +231,11 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   );
   MeshService? mesh;
   Mailbox? mail;
+  late final Gateway gateway = gatewayFor(widget.profile);
+  PantrySync? pantry;
+  CallService? calls;
+  Future<void>? _pantryWork;
+  bool _verified = false;
   VillageSession? session;
   Timer? timer;
   List<String> inventory = [];
@@ -227,7 +253,10 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
 
   Future<void> open() async {
     try {
-      displayName = widget.user?.displayName ?? (demo ? 'Alex' : 'Gast');
+      displayName =
+          widget.serverUser?.name ??
+          widget.user?.displayName ??
+          (demo ? 'Alex' : 'Gast');
       alias =
           await vault.read(key: '${pref}alias') ??
           (local
@@ -238,6 +267,11 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
           widget.guest || await vault.read(key: '${pref}manual') == 'yes';
       mode.automatic =
           !mode.manual && await vault.read(key: '${pref}auto') == 'yes';
+      // A broken pantry snapshot must never prevent access to the village.
+      try {
+        await PantryStore.read(widget.profile);
+      } catch (_) {}
+      if (!mounted) return;
       final service = await MeshService.open(
         profile: widget.profile,
         name: alias,
@@ -247,8 +281,17 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
         return;
       }
       if (!local) {
-        mail = Mailbox(widget.profile, service, callCloud);
+        mail = Mailbox(widget.profile, service, gateway);
         await mail!.read();
+        if (!mounted) {
+          service.dispose();
+          return;
+        }
+        if (dorf && widget.serverUser != null) {
+          pantry?.dispose();
+          pantry = PantrySync(widget.profile, gateway);
+          unawaited(_syncPantry());
+        }
       }
       final s = VillageSession(
         profile: widget.profile,
@@ -256,7 +299,10 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
         mesh: service,
         mail: mail,
         mode: mode,
-        inventory: () => inventory,
+        inventory: () => [
+          ...inventory,
+          ...PantryStore.equipment(widget.profile),
+        ],
         showCatalog: catalog,
         leave: leave,
         guest: widget.guest,
@@ -267,12 +313,29 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
         service.dispose();
         return;
       }
+      if (Platform.isAndroid) {
+        calls?.dispose();
+        final remote = dorf && widget.serverUser != null && !local;
+        final phone = CallService(
+          service,
+          gateway: remote ? gateway : null,
+          socketFactory: remote
+              ? () => dorfServer.connectCalls(widget.profile)
+              : null,
+        );
+        calls = phone;
+        phone.present = (call) {
+          if (!mounted || calls != phone) return;
+          unawaited(showCall(context, phone, call));
+        };
+      }
       setState(() {
         mesh = service;
         session = s;
         failure = null;
       });
       await s.resumeRadio();
+      if (!mounted) return;
       timer = Timer.periodic(const Duration(seconds: 10), (_) => tick());
       await tick();
     } catch (_) {
@@ -289,6 +352,12 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     foreground = state == AppLifecycleState.resumed;
     if (foreground) {
+      calls?.foreground(true);
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached) {
+      calls?.foreground(false);
+    }
+    if (foreground) {
       tick();
     } else {
       mode.resetWindow();
@@ -299,11 +368,24 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     timer?.cancel();
+    calls?.dispose();
+    pantry?.dispose();
     mail?.bridge.close();
     if (mail != null) mail!.closed = true;
     if (mesh != null) LocationSharing.detach(mesh!);
     mesh?.dispose();
     super.dispose();
+  }
+
+  Future<void> _syncPantry() =>
+      _pantryWork ??= _syncOnce().whenComplete(() => _pantryWork = null);
+
+  Future<void> _syncOnce() async {
+    try {
+      await pantry?.sync();
+    } catch (_) {
+      // Offline changes remain in the local pantry for the next successful poll.
+    }
   }
 
   void refresh() {
@@ -313,7 +395,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   }
 
   Future<void> tick() async {
-    if (checking || mesh == null || leaving) return;
+    if (checking || mesh == null || leaving || calls?.busy == true) return;
     if (!foreground) {
       if (mesh!.backgroundActive && mail != null) {
         unawaited(mail!.sync());
@@ -322,8 +404,20 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     }
     checking = true;
     try {
-      final ok = local ? !exercise : await probe(callCloud);
+      final ok = local ? !exercise : await probe(gateway);
       if (!mounted || !foreground || leaving) return;
+      if (!ok) _verified = false;
+      if (dorf && !local && ok && !_verified) {
+        try {
+          await dorfServer.verify(widget.profile);
+          _verified = true;
+        } on ServerFailure {
+          // A lost connection preserves the cached profile. An authoritative
+          // rejection invalidates the session and rebuilds the login screen.
+          return;
+        }
+        if (!mounted || !foreground || leaving) return;
+      }
       final was = mode.village;
       final wasAutomatic = mode.automatic;
       if (!local || exercise || mode.reachable != null || mode.automatic) {
@@ -345,6 +439,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
       }
       await session!.resumeRadio();
       if (ok && mail != null) {
+        if (pantry != null) unawaited(_syncPantry());
         await mail!.sync();
         if (mounted) setState(() {});
       }
@@ -393,30 +488,64 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     }
   }
 
+  Future<void> _eraseLocal() async {
+    leaving = true;
+    timer?.cancel();
+    calls?.dispose();
+    calls = null;
+    pantry?.dispose();
+    pantry = null;
+    if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
+    LocationSharing.detach(mesh!);
+    await mail?.erase();
+    if (mounted) setState(() => session = null);
+    await mesh!.erase();
+    await TeamDesk.erase(widget.profile);
+    await LendingController.erase(widget.profile);
+    await PlacesPage.erase(widget.profile);
+    await PantryStore.erase(widget.profile);
+    await HandbookScreen.erase(widget.profile);
+    for (final k in ['alias', 'manual', 'auto', 'radio']) {
+      await vault.delete(key: '$pref$k');
+    }
+  }
+
   Future<void> delete() async {
+    if (leaving) return;
     try {
-      if (!await deleteRemote(context, widget.user!)) return;
-      leaving = true;
-      timer?.cancel();
-      if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
-      await mail?.erase();
-      if (mounted) setState(() => session = null);
-      LocationSharing.detach(mesh!);
-      await mesh!.erase();
-      await TeamDesk.erase(widget.profile);
-      await LendingController.erase(widget.profile);
-      await PlacesPage.erase(widget.profile);
-      for (final k in ['alias', 'manual', 'auto', 'radio']) {
-        await vault.delete(key: '$pref$k');
-      }
-      await FirebaseAuth.instance.signOut();
-    } catch (_) {
+      await deleteRemote(context, widget.user, _eraseLocal);
+    } catch (e) {
       if (mounted) {
         notice(
           context,
-          'Löschen nicht abgeschlossen. Prüfe Verbindung und Passwort.',
+          e is ServerFailure
+              ? e.message
+              : 'Löschen nicht abgeschlossen. Prüfe Verbindung und Passwort.',
         );
       }
+    }
+  }
+
+  Future<void> signOut() async {
+    if (leaving) return;
+    leaving = true;
+    try {
+      await session?.end();
+    } catch (_) {
+      // A failing storage or network operation must not block local logout.
+    }
+    try {
+      if (dorf) {
+        await dorfServer.signOut();
+      } else {
+        await FirebaseAuth.instance.signOut();
+      }
+    } catch (_) {
+      if (mounted) {
+        notice(context, 'Abmeldung fehlgeschlagen. Bitte erneut versuchen.');
+      }
+    } finally {
+      leaving = false;
     }
   }
 
@@ -439,6 +568,8 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                 subtitle: Text(
                   demo
                       ? 'Lokale Demo · Beispielgeräte'
+                      : widget.serverUser != null
+                      ? '${widget.serverUser!.username} · rescue.dorfspy.de'
                       : widget.user?.email ?? '',
                 ),
               ),
@@ -483,8 +614,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                   title: const Text('Abmelden'),
                   onTap: () async {
                     Navigator.pop(c);
-                    await session!.end();
-                    await FirebaseAuth.instance.signOut();
+                    await signOut();
                   },
                 ),
                 ListTile(
@@ -512,11 +642,15 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
           child: ListView(
             padding: const EdgeInsets.all(24),
             children: [
+              PreparednessLinks(widget.profile),
+              const SizedBox(height: 18),
               Text(failure!),
               FilledButton(
                 onPressed: open,
                 child: const Text('Erneut versuchen'),
               ),
+              if (!local)
+                TextButton(onPressed: signOut, child: const Text('Abmelden')),
               TextButton(
                 onPressed: () => openGuide(context, widget.profile),
                 child: const Text('Offline-Hilfekarten'),
@@ -529,27 +663,30 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     if (session == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
-    return IndexedStack(
-      index: mode.village ? 1 : 0,
-      children: [
-        if (!widget.guest)
-          LendingHome(
-            userId: widget.profile,
-            name: displayName,
-            demo: demo,
-            openVillage: village,
-            openProfile: profile,
-            callBackend: callCloud,
-            onInventory: (v) => inventory = v,
-            onDemoName: (v) => displayName = v,
-          )
-        else
-          const SizedBox.shrink(),
-        if (mode.village)
-          Village(session: session!)
-        else
-          const SizedBox.shrink(),
-      ],
+    return CallAccess(
+      service: calls,
+      child: IndexedStack(
+        index: mode.village ? 1 : 0,
+        children: [
+          if (!widget.guest)
+            LendingHome(
+              userId: widget.profile,
+              name: displayName,
+              demo: demo,
+              openVillage: village,
+              openProfile: profile,
+              callBackend: gateway,
+              onInventory: (v) => inventory = v,
+              onDemoName: (v) => displayName = v,
+            )
+          else
+            const SizedBox.shrink(),
+          if (mode.village)
+            Village(session: session!)
+          else
+            const SizedBox.shrink(),
+        ],
+      ),
     );
   }
 }

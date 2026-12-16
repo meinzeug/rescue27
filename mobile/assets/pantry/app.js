@@ -69,7 +69,7 @@ function home() {
     ['Essen', 'utensils', (s.foodDays > 999 ? '999+' : s.foodDays) + ' / ' + state.days + ' Tage', 'food'],
     ['Ausrüstung', 'backpack', s.ready + ' / ' + s.equipment + ' Artikel', 'gear'],
   ];
-  return `<header class="between topbar">${logo}<div class="inline">${btn('settings', icon('users-round', 17) + people() + icon('chevron-down', 14), 'people')}${ib('settings', 'settings', 'Einstellungen', '', 'plain')}</div></header>
+  return `<header class="between topbar">${embedded ? '<strong class="pantry-heading">Mein Haushalt</strong>' : logo}<div class="inline">${btn('settings', icon('users-round', 17) + people() + icon('chevron-down', 14), 'people')}${ib('settings', 'settings', 'Einstellungen', '', 'plain')}</div></header>
     <section class="summary">
       <div class="hero">
         <img src="img/pantry.webp" alt="" class="pantry-art">
@@ -149,7 +149,7 @@ function settingsPage() {
     <p class="fine">Der Plan rechnet mit Erwachsenen-Richtwerten. Passe die Auswahl an Kinder, Allergien und besondere Bedürfnisse an. Änderungen lassen deine Vorräte und die Einkaufsliste unberührt.</p>
     ${submit('Speichern')}</form>
     <div class="panel mt">${linkRow('calculations', 'info', 'So rechnet rescue27')}${linkRow('guide', 'shield-check', 'Sicher aufbewahren')}</div>
-    <p class="fine">rescue27 · Version 1.0<br>Alle Eingaben bleiben auf diesem Gerät. Beim Löschen der App-Daten oder Deinstallieren gehen sie verloren. Externe Links öffnen sich im Browser.</p>`
+    <p class="fine">RESCUE27 · Vorräte<br>Alle Eingaben bleiben auf diesem Gerät. Beim Löschen der App-Daten oder Deinstallieren gehen sie verloren. Externe Links öffnen sich im Browser.</p>`
   );
 }
 function calcsPage() {
@@ -214,9 +214,20 @@ forms.settings = (d) => {
   back();
   toast('Haushalt gespeichert');
 };
-render(0);
-if (readError) toast('Gespeicherte Daten waren nicht lesbar.');
-else save();
+if (embedded) {
+  // Start only once, after the correct profile has been read successfully.
+  window.startPantry = (saved, page) => {
+    if (saved !== null) Object.assign(state, saved);
+    view = { page: ['home', 'plan', 'stock', 'shop', 'recipes', 'guide'].includes(page) ? page : 'home' };
+    render(0);
+    delete window.startPantry;
+    return document.getElementById('main').children.length > 0;
+  };
+} else {
+  render(0);
+  if (readError) toast('Gespeicherte Daten waren nicht lesbar.');
+  else save();
+}
 let lastDate = M.localDate();
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && lastDate !== M.localDate() && !sheet.open) {

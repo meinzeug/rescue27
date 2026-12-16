@@ -5,6 +5,8 @@
 </p>
 
 <p align="center">
+  <a href="https://rescue.dorfspy.de">Dashboard</a> &nbsp;·&nbsp;
+  <a href="docs/anrufe.md">Telefonieren</a> &nbsp;·&nbsp;
   <a href="docs/einstieg.md">Erste Schritte</a> &nbsp;·&nbsp;
   <a href="docs/funkpruefung.md">Funkprobe</a> &nbsp;·&nbsp;
   <a href="docs/netz.md">Verschlüsselung</a> &nbsp;·&nbsp;
@@ -15,7 +17,7 @@
 
 Wer in der Nähe hat eine geladene Powerbank? Wer kann der Nachbarin einen Kanister Wasser bringen? Wie kommt eine Nachricht an, wenn zwei Handys zu unterschiedlichen Zeiten am selben Ort sind?
 
-RESCUE27 verbindet **Vorräte, ein bebildertes Handbuch, Geräteverleih und einen Dorfmodus für gegenseitige Hilfe**. Das Android-Testpaket 2.1 bündelt diese Bereiche. Die 350 Anleitungen für Wohnung, Haus und Wildnis liegen samt den Bildern direkt auf dem Handy.
+RESCUE27 verbindet **Vorräte, ein bebildertes Handbuch, Geräteverleih und einen Dorfmodus für gegenseitige Hilfe**. Das Android-Testpaket 2.2 bündelt diese Bereiche und ermöglicht Sprach- und Videoanrufe. Die 350 Anleitungen für Wohnung, Haus und Wildnis liegen samt den Bildern direkt auf dem Handy.
 
 ## Ein Haushalt, zwei Wege zur Verbindung
 
@@ -34,17 +36,39 @@ flowchart TD
     G -->|Später abgleichen| B
 ```
 
-| Situation | Vorgesehenes Verhalten |
+| Situation | Verhalten |
 | --- | --- |
 | Internet vorhanden | Nach der Anmeldung werden der eigene Vorrat und Geräteänderungen abgeglichen. Der Server prüft Freigaben und entscheidet konkurrierende Ausleihen. |
 | WLAN ohne Internet | Der letzte lokale Stand bleibt zugänglich. Eigene Änderungen warten auf den Abgleich. Bestätigte Kontakte können sich lokal erreichen. |
 | Mobilfunk und Router ausgefallen | Das bebilderte Handbuch bleibt lesbar. Unterstützte Handys suchen nach aktivierter Freigabe über Bluetooth und verfügbare lokale Funkwege nach weiteren Teilnehmern. |
-| Verbindung kehrt zurück | Der Client überträgt ausstehende Änderungen. Wiederholungen sollen keine doppelte Buchung erzeugen. Bei widersprüchlichen Änderungen bleibt die Entscheidung beim Nutzer. |
+| Verbindung kehrt zurück | Der Client überträgt ausstehende Änderungen. Vorgangskennungen schützen vor Doppelbuchungen. Bei widersprüchlichen Änderungen bleibt die Entscheidung beim Nutzer. |
 
 Ein erreichbares WLAN allein belegt keine Verbindung zum Server. Ein abgelaufener Zugang muss getrennt von einem Netzausfall behandelt werden. Auch bei Internet dürfen Zwischenstationen keine privaten Dorfmeldungen lesen. Der persönliche Vorrat bleibt auf den eigenen Zugang beschränkt. Für eine Standortfreigabe sind Empfänger, Genauigkeit und Dauer weiterhin ausdrücklich auszuwählen.
 
 > [!IMPORTANT]
 > Die App ist ein privater Teststand. Bei akuter Gefahr zuerst auf die eigene Sicherheit achten und in Deutschland bei Brand oder medizinischem Notfall sofort **112** versuchen. Auf eine Antwort aus dem Dorf zu warten kann gefährlich sein.
+
+## Vier Wochen für den eigenen Haushalt
+
+Stelle Personen, Ziel und bevorzugten Markt ein. Der [Vorratsplan](docs/vorrat.md) verteilt Fehlmengen und Aufgaben auf vier Wochen. Das Ziel lässt sich zwischen 7 und 90 Tagen wählen. Du kannst direkt mit dem beginnen, was bereits im Haus ist. Die Einkaufsliste führt Netto, NP und Kaufland getrennt. Preise gibst du selbst ein. Die App ruft keine aktuellen Filialpreise ab.
+
+Im Kochkalender lassen sich 28 Abende planen. Zwölf Rezepte rechnen die Zutaten pro Portion hoch. Kühl- und Tiefkühlvorrat erscheinen getrennt von Wasser und ungekühlt verzehrfertigem Essen. Der Ratgeber erklärt, warum sich Fleischgerichte und säurearmes Gemüse aus dem üblichen Wasserbad nicht als sicherer Langzeitvorrat anrechnen lassen.
+
+<p align="center"><img src="docs/bilder/RESCUE27-Dashboard.png" width="100%" alt="Privater Beispielhaushalt im Web-Dashboard mit Reichweite, Einkauf, Geräten und Lagezentrum"></p>
+
+Im Browser und der Android-App gilt dasselbe Konto. Bei einem Konflikt zeigt die App beide Stände. Du entscheidest, welcher gesamte Haushalt übernommen wird. Android speichert Änderungen auch ohne Internet. Der Browser benötigt den Dienst. Der Inhalt des Vorratsschranks wird nicht an Freunde im Dorf verteilt.
+
+## Das Handbuch ohne Netz
+
+<img src="docs/bilder/RESCUE27-Handbuch.png" width="188" align="right" alt="Start des Offline-Handbuchs mit 350 Anleitungen">
+
+**113 Anleitungen für die Wohnung, 117 für das Haus und 120 für die Wildnis** sind direkt im Android-Paket enthalten. Die Suche, die Ansicht für akute Situationen und persönliche Lesezeichen funktionieren auch im Gastprofil.
+
+Jede Anleitung hat drei Schritte, einen Tipp und einen Quellenhinweis. 54 wiederverwendbare [Illustrationen](docs/handbuch-bildquellen.md) begleiten die Schritte. Die Illustrationen dienen zur Orientierung. Für das Öffnen externer Quellen ist Internet notwendig. Die Sammlung wurde nicht unabhängig fachlich freigegeben.
+
+Teste den Ernstfall schon vorher. Schalte WLAN und mobile Daten aus, öffne das Handbuch und suche nach „Stromausfall“. Speichere die relevanten Anleitungen und bespreche die Aufgaben mit den Personen in deinem Haushalt.
+
+<br clear="right">
 
 ## Ein Blick in die App
 
@@ -65,7 +89,7 @@ Die [ausführliche Anleitung](docs/einstieg.md) führt auch durch den ersten Ver
 
 ## Sprach- und Videoanrufe
 
-**Konzept der nächsten Android-Version.** Im Freundeskreis wählst du zuerst die Person und dann **Sprachanruf** oder **Videoanruf**. Der Empfänger kann annehmen, nur mit Ton beitreten oder ablehnen. Die Kamera bleibt bis zur Zustimmung aus. Während des Gesprächs lassen sich Mikrofon, Kamera und Lautsprecher steuern.
+Über das **Hörersymbol** in der Android-App erreichst du das [Anrufmenü](docs/anrufe.md). Im Freundeskreis wählst du zuerst die Person und dann **Sprachanruf** oder **Videoanruf**. Der Empfänger kann annehmen, nur mit Ton beitreten oder ablehnen. Die Kamera bleibt bis zur Zustimmung aus. Während des Gesprächs lassen sich Mikrofon, Kamera und Lautsprecher steuern.
 
 ```mermaid
 flowchart LR
@@ -83,10 +107,10 @@ flowchart LR
 | --- | --- |
 | Internet erreichbar | Der Dorfspy-Server vermittelt zwischen angemeldeten Freunden. Die Handys verschlüsseln Bild und Ton vor der Übertragung. |
 | WLAN ohne Internet | Persönlich bestätigte Kontakte nutzen eine bestehende direkte Verbindung für Ton und bei ausreichender Bandbreite auch für Video. |
-| Nur Bluetooth | Das Gespräch priorisiert Sprache. Durchsatz und Laufzeit hängen von den beteiligten Handys ab. Für Video ist eine schnellere Verbindung vorgesehen. |
-| Kein gemeinsamer Live-Weg | Die App bietet eine verschlüsselte Nachricht an. Freiwillige Zwischenstationen können sie später weitertragen. |
+| Nur Bluetooth | Bluetooth LE und der Wi-Fi-Aware-Entdeckungskanal unterstützen nur Sprache. Der Durchsatz beider Handys muss dafür ausreichen. |
+| Kein gemeinsamer Live-Weg | Für bestätigte Kontakte vor Ort bietet die App eine verschlüsselte Nachricht an. Freiwillige Zwischenstationen können sie später weitertragen. |
 
-Bei Anrufen müssen beide Handys gleichzeitig erreichbar und die Apps geöffnet sein. Für Gespräche sind weder Aufzeichnung noch ein späteres Weiterreichen von Bild und Ton vorgesehen. Ein abgelehnter Videozugriff soll ein reines Sprachgespräch erlauben. Die erste Version verspricht keine Anrufe bei gesperrtem Bildschirm, über Funkrelais oder an öffentliche Rufnummern. **Die Funktion ersetzt keinen Notruf.**
+Bei Anrufen müssen beide Handys gleichzeitig erreichbar und die Apps geöffnet sein. RESCUE27 zeichnet Bild und Ton nicht auf und reicht sie nicht zeitversetzt weiter. Wenn du den Kamerazugriff ablehnst, kannst du mit Ton weiterreden. Anrufe erfordern eine App im Vordergrund und eine durchgehende Verbindung. Funkrelais und öffentliche Rufnummern sind für Gespräche nicht verfügbar. **Die Funktion ersetzt keinen Notruf.**
 
 ## Wenn sich die Handys nicht direkt erreichen
 
@@ -105,26 +129,29 @@ sequenceDiagram
 
 Alex und Carla bestätigen sich persönlich. Das Zwischenhandy kann eine verschlossene Kopie freiwillig weitertragen, ohne die beiden zu kennen. Es sieht keine Nachrichtentexte. Zeit und Größe der Übertragung können sichtbar bleiben. Die [Netzdokumentation](docs/netz.md) erläutert Speichergrenzen, Schlüssel und die optionale Internetbrücke.
 
-## Geprüfter Ausgangsstand · Demo 2.0
+## Teststand 2.2 und Grenzen
 
-| Bereich | Stand |
+| Bereich | Geprüft und noch offen |
 | --- | --- |
-| Android | Signierte Demo, Installation und Offline-Neustart im Android-15-Emulator geprüft |
-| Funk | Verschlüsselte Weitergabe und Rückquittung in Software mit sechs Instanzen geprüft. Reichweite, Akkulaufzeit und Hintergrundbetrieb auf echten Geräten sind offen. |
-| Krisenstab | Persönliche Gerätecodes und Rollentrennung. Im Onlinesystem sind Aufgaben und Journal für das Backend lesbar. |
-| Backend | Tests in der Firebase Emulator Suite. Kein öffentlicher Server, keine verifizierte Einladungsdomain. |
-| iOS | Quellcode und Buildskript vorhanden. Build, Signierung und Gerätetest auf Apple-Hardware stehen aus. |
-| Vorräte | [Vierwochenplan, Rezepte und Einkauf](docs/vorrat.md) sind in diesem Stand noch eine eigene Android-App. |
+| Android | Testsignatur, Android ab 8.0. Vor öffentlicher Verteilung eigenen dauerhaften Schlüssel einrichten. |
+| Server | HTTPS, Anmeldung, private Vorräte, Verleih mit Rückgabe, Rollen und Kontolöschung. Auf dem eigenen Server laufen Node.js und SQLite. |
+| Gespräche | Live-Vermittlung mit Testkonten, verschlüsselte Testpakete im lokalen Netzwerk und simulierte Android-Mediengeräte. Verständlichkeit, Bildrate, Stromverbrauch und Funkreichweite mit zwei echten Handys bleiben zu prüfen. |
+| Krisenstab | Persönliche Codes für die lokale Rollenansicht. Die Webverwaltung nutzt Konten und serverseitige Teamrollen. Sie hat keinen zentralen Zugriff auf alle Standorte. |
+| Datenschutz | Der Server kann Haushaltsdaten, Verleih, Aufgaben und Journal lesen. Ausschließlich fiktive Testdaten verwenden. [Datenschutzhinweise](https://rescue.dorfspy.de/datenschutz.html) |
+| iOS | Grundprojekt vorhanden. Die neuen Kamera- und Audiotreiber sind Android-spezifisch. Auf iPhones wurde diese Version nicht geprüft. |
 
 ## Lokal starten
 
-Für die Demo genügen Flutter, ein eingerichtetes Android-SDK und ein Emulator oder Testhandy. Die Demo benötigt kein Firebase-Projekt. Die [Buildanleitung](mobile/tool/README.md) beschreibt die getrennten Varianten für lokale Übungen, die Emulator-Suite und den Livebetrieb.
+Für die verbundene Android-Version Flutter, JDK und Android-SDK einrichten. Das Skript prüft die Testsignatur und Paketkennung. Die [Buildanleitung](mobile/tool/README.md) beschreibt weitere Varianten.
 
 ```bash
 cd mobile
 flutter pub get
-flutter run --flavor demo --dart-define=DEMO=true
+flutter run --flavor dorf --dart-define=DORF=true
+./tool/build_android.sh dorf
 ```
+
+Die APK liegt unter `build/app/outputs/flutter-apk/app-dorf-release.apk`. Für den Gastzugang direkt „Dorfmodus ohne Anmeldung“, „Vorräte“ oder „Handbuch“ wählen. Zum Synchronisieren dasselbe Konto wie im Web-Dashboard verwenden. Die getrennte Übungsvariante startest du mit `flutter run --flavor demo --dart-define=DEMO=true`.
 
 <details>
 <summary><strong>Tests und signierte Android-Testdatei</strong></summary>
@@ -147,8 +174,8 @@ Für den Integrationstest `DEVICE_ID` durch die Kennung aus `flutter devices` er
 | Pfad | Inhalt |
 | --- | --- |
 | [mobile](mobile/) | Flutter-App, Android- und iOS-Anbindung, Tests und Offlinekarte |
-| [backend](backend/) | Firebase-Funktionen, Regeln, Indizes und [Testprotokoll](backend/TESTS.md) |
-| [app](app/) | Ursprüngliche Android-Vorratsplanung mit lokalen Illustrationen |
+| [backend](backend/) | [Eigener Dienst](backend/standalone/), [Dashboard](backend/dashboard/), SQLite, WebSocket und optionale Firebase-Variante |
+| [app](app/) | Ursprüngliche Android-Hülle mit denselben [Vorratsdateien](mobile/assets/pantry/) wie die integrierte App |
 | [docs](docs/) | Anleitungen, Grenzen und [Versuchsplan für zwei oder drei Handys](docs/funkpruefung.md) |
 
 Die Offlinekarte verwendet [Natural Earth und GeoNames](mobile/assets/maps/QUELLEN.txt). Die Orientierungshilfen für Deutschland beziehen sich auf das BBK, unter anderem auf [Stromausfall](https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Stromausfall/stromausfall_node.html) und [Information in der Krise](https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/In-der-Krise-informiert-sein/in-der-krise-informiert-sein_node.html).

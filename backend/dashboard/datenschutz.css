@@ -1,0 +1,9 @@
+@font-face{font-family:Manrope;src:url(/manrope.woff2) format("woff2");font-display:swap}
+body{margin:0;background:#f6f7f1;color:#172f28;font:1rem/1.7 Manrope,system-ui,sans-serif}
+main{max-width:44rem;margin:auto;padding:3rem clamp(1.2rem,4vw,3rem) 6rem}
+.brand{display:inline-flex;align-items:center;gap:.7rem;font-weight:800;text-decoration:none}
+a{color:#165744;font-weight:700}
+h1,h2{line-height:1.2;letter-spacing:-.03em}
+h1{font-size:clamp(2rem,6vw,3rem)}h2{margin-top:2rem;font-size:1.35rem}
+.notice{background:#ffead9;padding:1.3rem;border-radius:1rem}
+:focus-visible{outline:3px solid #bd560d;outline-offset:3px}
