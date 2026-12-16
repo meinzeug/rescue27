@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/bilder/rescue27.svg" width="100%" alt="RESCUE27 – Gemeinsam vorbereitet. Auch ohne Internet."></p>
 
 <p align="center">
-  <strong>Android ab 8.0</strong> &nbsp;·&nbsp; Flutter &nbsp;·&nbsp; Deutsch &nbsp;·&nbsp; <strong>Lokale Demo 2.0</strong>
+  <strong>Android ab 8.0</strong> &nbsp;·&nbsp; Flutter &nbsp;·&nbsp; Deutsch &nbsp;·&nbsp; <strong>Online und offline</strong>
 </p>
 
 <p align="center">
@@ -15,7 +15,33 @@
 
 Wer in der Nähe hat eine geladene Powerbank? Wer kann der Nachbarin einen Kanister Wasser bringen? Wie kommt eine Nachricht an, wenn zwei Handys zu unterschiedlichen Zeiten am selben Ort sind?
 
-RESCUE27 verbindet **Geräteverleih im Freundeskreis** mit einem **Dorfmodus für gegenseitige Hilfe**. Die Android-Demo startet ohne Konto. Kontakte lassen sich vor Ort per QR-Code bestätigen. Ein gemeinsamer Router ohne Internet kann für den Austausch genügen. Bluetooth und freiwillige Zwischenstationen bieten weitere Wege.
+RESCUE27 verbindet **Vorräte, ein bebildertes Handbuch, Geräteverleih und einen Dorfmodus für gegenseitige Hilfe**. Die nächste Version bündelt diese Bereiche in einer App. Das Handbuch soll mit 350 Anleitungen für Wohnung, Haus und Wildnis samt Bildern direkt auf dem Handy liegen.
+
+## Ein Haushalt, zwei Wege zur Verbindung
+
+**Ziel für den Onlinebetrieb** ist ein eigener RESCUE27-Dienst unter `rescue.dorfspy.de` mit Web-Dashboard, API und Datenbank. Die Einrichtung und Prüfung laufen noch. Die bisherige Demo 2.0 verbindet sich nicht mit diesem Server.
+
+```mermaid
+flowchart TD
+    A["Handy · Vorräte, Geräte, Handbuch"] --- B["Lokaler Speicher und offene Änderungen"]
+    B --> C{"Dienst über HTTPS erreichbar?"}
+    C -->|Ja| D["rescue.dorfspy.de · API"]
+    D <--> E[("Private Datenbank")]
+    F["Web-Dashboard mit Anmeldung"] <--> D
+    C -->|Nein| G["Offline weiterarbeiten"]
+    G --> H["Bluetooth und lokales WLAN"]
+    H <--> I["Weitere freiwillige Handys"]
+    G -->|Später abgleichen| B
+```
+
+| Situation | Vorgesehenes Verhalten |
+| --- | --- |
+| Internet vorhanden | Nach der Anmeldung werden der eigene Vorrat und Geräteänderungen abgeglichen. Der Server prüft Freigaben und entscheidet konkurrierende Ausleihen. |
+| WLAN ohne Internet | Der letzte lokale Stand bleibt zugänglich. Eigene Änderungen warten auf den Abgleich. Bestätigte Kontakte können sich lokal erreichen. |
+| Mobilfunk und Router ausgefallen | Das bebilderte Handbuch bleibt lesbar. Unterstützte Handys suchen nach aktivierter Freigabe über Bluetooth und verfügbare lokale Funkwege nach weiteren Teilnehmern. |
+| Verbindung kehrt zurück | Der Client überträgt ausstehende Änderungen. Wiederholungen sollen keine doppelte Buchung erzeugen. Bei widersprüchlichen Änderungen bleibt die Entscheidung beim Nutzer. |
+
+Ein erreichbares WLAN allein belegt keine Verbindung zum Server. Ein abgelaufener Zugang muss getrennt von einem Netzausfall behandelt werden. Auch bei Internet dürfen Zwischenstationen keine privaten Dorfmeldungen lesen. Der persönliche Vorrat bleibt auf den eigenen Zugang beschränkt. Für eine Standortfreigabe sind Empfänger, Genauigkeit und Dauer weiterhin ausdrücklich auszuwählen.
 
 > [!IMPORTANT]
 > Die App ist ein privater Teststand. Bei akuter Gefahr zuerst auf die eigene Sicherheit achten und in Deutschland bei Brand oder medizinischem Notfall sofort **112** versuchen. Auf eine Antwort aus dem Dorf zu warten kann gefährlich sein.
@@ -54,7 +80,7 @@ sequenceDiagram
 
 Alex und Carla bestätigen sich persönlich. Das Zwischenhandy kann eine verschlossene Kopie freiwillig weitertragen, ohne die beiden zu kennen. Es sieht keine Nachrichtentexte. Zeit und Größe der Übertragung können sichtbar bleiben. Die [Netzdokumentation](docs/netz.md) erläutert Speichergrenzen, Schlüssel und die optionale Internetbrücke.
 
-## Was heute prüfbar ist
+## Geprüfter Ausgangsstand · Demo 2.0
 
 | Bereich | Stand |
 | --- | --- |
