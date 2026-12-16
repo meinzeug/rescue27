@@ -11,7 +11,7 @@ files = set(filter(None,subprocess.check_output(
 files.update(['mobile/android/gradlew','mobile/android/gradlew.bat',
               'mobile/android/gradle/wrapper/gradle-wrapper.jar'])
 forbidden = re.compile(r'(^|/)(node_modules|\.firebase[^/]*|\.env[^/]*|\.gradle|\.dart_tool|__pycache__|\.git|build|dist|\.emulator-cache)(/|$)|\.(pem|jks|keystore|apk|aab|p12|p8|log|pyc|sqlite(?:-wal|-shm)?|db)$|/(google-services\.json|GoogleService-Info.plist|main_live.dart|firebase_options.dart|key.properties|local.properties)$',re.I)
-dest = root/'dist'/'RESCUE27-2.6.0-Quellcode.zip'
+dest = root/'dist'/'RESCUE27-2.7.0-Quellcode.zip'
 dest.parent.mkdir(exist_ok=True)
 with zipfile.ZipFile(dest,'w',zipfile.ZIP_DEFLATED,compresslevel=7) as bundle:
     for name in sorted(files):
@@ -29,6 +29,11 @@ with zipfile.ZipFile(dest) as bundle:
         assert 'rescue27/'+name in bundle.namelist()
     for name in ('backend/dashboard/navigation.css', 'backend/dashboard/stock-links.css',
                  'mobile/assets/pantry/routes.js', 'mobile/lib/lending/contact.dart',
+                 'mobile/lib/quick_access.dart', 'mobile/lib/quick_catalog.dart',
+                 'mobile/test/quick_access_test.dart', 'mobile/test/pantry_jump_test.dart',
+                 'mobile/assets/handbook/vorsorge.json', 'mobile/assets/handbook/touren.json',
+                 'mobile/assets/handbook/kueche.json', 'mobile/tool/handbook_meals.py',
+                 'mobile/tool/handbook_house.py', 'mobile/tool/handbook_tours.py',
                  'tests/pantry_navigation.cjs', 'tests/dashboard_navigation.cjs'):
         assert 'rescue27/'+name in bundle.namelist()
     print(len(bundle.namelist()),'Dateien,',dest.stat().st_size,'Bytes, Integrität geprüft')

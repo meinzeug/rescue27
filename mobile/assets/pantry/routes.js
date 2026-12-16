@@ -48,6 +48,7 @@ function cartMatches(r) {
   }
 }
 function stockMatches(r) {
+  if (view.scope === 'own') return !r.product && !r.recipe;
   if (!view.bbkItem) return true;
   const entry = bbk.item(view.bbkItem);
   return !!entry && M.bbkStatus({stock:[r],cart:[]},entry).have > 0;
@@ -144,3 +145,74 @@ Object.assign(actions,{
     $('#bbk-query')?.scrollIntoView({block:'start'});
   },
 });
+
+// The Flutter shortcut accepts destinations, never arbitrary UI actions or saved state.
+const pantryTargets = new Map([
+  ...['home','stock','gear','plan','recipes','guide','settings','calcs'].map(page => [page,{page}]),
+  ...Object.entries({
+    water:'Wasser', food:'Essen', due:'Bald fällig', cooked:'Gekocht',
+    equipment:'Ausrüstung', hygiene:'Hygiene', health:'Gesundheit',
+  }).map(([key,filter]) => [key,{page:'stock',filter}]),
+  ['own',{page:'stock',scope:'own'}],
+  ['addStock',{page:'stock',dialog:'addStock'}],
+  ['custom',{page:'stock',dialog:'custom'}],
+  ['newCart',{page:'shop',market:'Alle',dialog:'newCart'}],
+  ['shop',{page:'shop',market:'Alle'}],
+  ...Object.keys(M.markets).map(market => ['shop'+market,{page:'shop',market}]),
+  ...Object.entries({
+    shopOpen:'open', shopChecked:'checked', shopMissing:'missing', shopPriced:'priced',
+  }).map(([key,scope]) => [key,{page:'shop',market:'Alle',scope}]),
+  ...Object.entries({
+    favorites:'Favoriten', noCook:'Ohne Kochen', stews:'Eintopf', oven:'Ofen', pan:'Pfanne',
+  }).map(([key,filter]) => [key,{page:'recipes',filter}]),
+  ...R.map(({id}) => ['recipe:'+id,{page:'recipe',id}]),
+  ...[1,2,3,4].flatMap(week => [
+    ['week'+week,{page:'plan',week}], ['calendar'+week,{page:'calendar',week}],
+  ]),
+  ...Object.entries({bbk:'Alle',bbkOpen:'Offen',bbkPlanned:'Geplant',bbkStock:'Vorhanden'})
+    .map(([key,filter]) => [key,{page:'bbk',filter}]),
+  ...window.BBK_DATA.groups.map(({id}) => ['bbk:'+id,{page:'bbk',group:id}]),
+  ...Object.entries({jars:1,botulism:2,canning:4})
+    .map(([key,section]) => [key,{page:'guide',section}]),
+]);
+function pantryTarget(key) {
+  if (key === 'calendar') return {page:'calendar',week:M.currentWeek(state)};
+  if (key === 'cook') {
+    const c=state.cook;
+    return c && recipe(c.id)?.steps[c.index] ? {page:'cook'} : {page:'recipes',chooseCook:true};
+  }
+  return pantryTargets.get(key);
+}
+function pantryDraftOpen() {
+  if (sheet.open) return true;
+  const form = app.querySelector('form[data-form="settings"]');
+  return !!form && Array.from(form.elements).some(el => el.name && el.value !== String(state[el.name]));
+}
+function openPantryTarget(key, initial=false) {
+  const target = pantryTarget(key) || (initial ? {page:'home'} : null);
+  if (!target || (!initial && pantryDraftOpen())) return false;
+  const {page, dialog, section, group, ...props} = target;
+  if (page === 'bbk') {
+    const option = bbk.initial();
+    // Carry a pending selection across shortcuts into other checklist sections.
+    const previous = view.page === 'bbk' ? view :
+      historyStack.slice().reverse().find(entry => entry.view.page === 'bbk')?.view;
+    if (previous) {
+      option.chosen = previous.chosen;
+      option.horizon = previous.horizon;
+    }
+    if (group) option.expanded.add(group);
+    Object.assign(props,option);
+  }
+  const same = view.page === page && !view.bbkItem && view.slot == null && !query &&
+    filter === (props.filter || 'Alle') && view.scope === props.scope && view.id === props.id &&
+    view.week === props.week && view.chooseCook === props.chooseCook &&
+    (page !== 'shop' || marketFilter === props.market) && section == null && !group;
+  if (initial || !same) go(page,props,initial);
+  else if (!dialog) window.scrollTo(0,0);
+  if (dialog) actions[dialog]();
+  if (section != null) actions.guideJump(String(section));
+  if (group) app.querySelector('.bbk-group[data-group="'+group+'"]')?.scrollIntoView({block:'start'});
+  else if (page === 'bbk' && filter !== 'Alle') $('#bbk-query')?.scrollIntoView({block:'start'});
+  return true;
+}

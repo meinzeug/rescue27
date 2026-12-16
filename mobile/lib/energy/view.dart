@@ -30,6 +30,20 @@ IconData _icon(EnergyKind kind) => switch (kind) {
   EnergyKind.news => Icons.newspaper_outlined,
 };
 
+Future<void> showEnergy(
+  BuildContext context, {
+  String? profile,
+  String? tab,
+  EnergyFeed? feed,
+}) async {
+  if (!context.mounted) return;
+  await Navigator.of(context).push<void>(
+    MaterialPageRoute(
+      builder: (_) => EnergyPage(profile: profile, initialTab: tab, feed: feed),
+    ),
+  );
+}
+
 class EnergyLink extends StatelessWidget {
   const EnergyLink({super.key, this.profile});
   final String? profile;
@@ -42,10 +56,7 @@ class EnergyLink extends StatelessWidget {
     ),
     child: InkWell(
       borderRadius: _radius,
-      onTap: () => Navigator.push<void>(
-        context,
-        MaterialPageRoute(builder: (_) => EnergyPage(profile: profile)),
-      ),
+      onTap: () => showEnergy(context, profile: profile),
       child: const Padding(
         padding: EdgeInsets.fromLTRB(13, 10, 12, 10),
         child: Row(
@@ -74,9 +85,10 @@ class EnergyLink extends StatelessWidget {
 }
 
 class EnergyPage extends StatefulWidget {
-  const EnergyPage({super.key, this.feed, this.profile});
+  const EnergyPage({super.key, this.feed, this.profile, this.initialTab});
   final String? profile;
   final EnergyFeed? feed;
+  final String? initialTab;
 
   @override
   State<EnergyPage> createState() => _EnergyPageState();
@@ -95,7 +107,9 @@ class _EnergyPageState extends State<EnergyPage> {
   }
 
   final _expanded = <String>{};
-  EnergyKind? _filter;
+  late EnergyKind? _filter = EnergyKind.values
+      .where((kind) => kind.name == widget.initialTab)
+      .firstOrNull;
   bool _top = false;
 
   @override

@@ -61,11 +61,16 @@ class FieldArt extends StatelessWidget {
   }
 }
 
-Future<void> showHandbook(BuildContext context, String profile) =>
-    Navigator.push<void>(
-      context,
-      MaterialPageRoute(builder: (_) => HandbookScreen(profile: profile)),
-    );
+Future<void> showHandbook(
+  BuildContext context,
+  String profile, {
+  String destination = 'home',
+}) => Navigator.push<void>(
+  context,
+  MaterialPageRoute(
+    builder: (_) => HandbookScreen(profile: profile, destination: destination),
+  ),
+);
 
 class PreparednessLinks extends StatelessWidget {
   const PreparednessLinks(this.profile, {super.key});
@@ -131,8 +136,12 @@ class PreparednessLinks extends StatelessWidget {
 }
 
 class HandbookScreen extends StatefulWidget {
-  const HandbookScreen({super.key, required this.profile});
-  final String profile;
+  const HandbookScreen({
+    super.key,
+    required this.profile,
+    this.destination = 'home',
+  });
+  final String profile, destination;
   static String bookmarkKey(String profile) => 'r27.bookmarks.1.$profile';
   static Future<void> erase(String profile) =>
       vault.delete(key: bookmarkKey(profile));
@@ -140,16 +149,67 @@ class HandbookScreen extends StatefulWidget {
   State<HandbookScreen> createState() => _HandbookScreenState();
 }
 
+/// A search can open another handbook above an existing article. All open
+/// views of this profile share marks until the last view is closed.
+class _Marks extends ChangeNotifier {
+  static final _open = <String, _Marks>{};
+  static _Marks acquire(String key) {
+    final marks = _open.putIfAbsent(key, () => _Marks(key));
+    marks.readers++;
+    return marks;
+  }
+
+  _Marks(this.key);
+  final String key;
+  int readers = 0;
+  bool writing = false;
+  final saved = <String>{};
+  late final Future<void> ready = _read();
+
+  Future<void> _read() async {
+    final raw = await vault.read(key: key);
+    if (raw != null) {
+      saved.addAll((jsonDecode(raw) as List).whereType<String>());
+    }
+    if (readers > 0) notifyListeners();
+  }
+
+  Future<void> toggle(String id) async {
+    if (writing) return;
+    writing = true;
+    try {
+      await ready;
+      final next = Set.of(saved);
+      if (!next.remove(id)) next.add(id);
+      await vault.write(key: key, value: jsonEncode(next.toList()));
+      saved
+        ..clear()
+        ..addAll(next);
+      if (readers > 0) notifyListeners();
+    } finally {
+      writing = false;
+      if (readers == 0) _close();
+    }
+  }
+
+  void release() {
+    if (--readers == 0 && !writing) _close();
+  }
+
+  void _close() {
+    _open.remove(key);
+    dispose();
+  }
+}
+
 class _HandbookScreenState extends State<HandbookScreen> {
   final search = TextEditingController();
   late Future<GuideLibrary> data = GuideLibrary.load();
-  final saved = <String>{};
-  String? area, topic;
-  bool bookmarks = false,
-      emergencies = false,
-      all = false,
-      writing = false,
-      loadingMarks = true;
+  late final marks = _Marks.acquire(key);
+  Set<String> get saved => marks.saved;
+  void _changed() => setState(() {});
+  String? area, topic, collection;
+  bool bookmarks = false, emergencies = false, all = false;
   bool get browsing =>
       all ||
       area != null ||
@@ -161,13 +221,37 @@ class _HandbookScreenState extends State<HandbookScreen> {
   @override
   void initState() {
     super.initState();
+    marks.addListener(_changed);
     unawaited(_restore());
+    final dest = widget.destination;
+    if (areaLabels.containsKey(dest)) area = dest;
+    if (collectionLabels.containsKey(dest)) {
+      collection = dest;
+      all = true;
+    }
+    emergencies = dest == 'urgent';
+    bookmarks = dest == 'saved';
+    if (dest.startsWith('find:')) search.text = dest.substring(5);
+    if (dest.startsWith('entry:')) unawaited(_openCard(dest.substring(6)));
+  }
+
+  Future<void> _openCard(String id) async {
+    GuideLibrary lib;
+    try {
+      lib = await data;
+    } catch (_) {
+      return;
+    }
+    final card = lib.cards.where((c) => c.id == id).firstOrNull;
+    if (card == null || !mounted) return;
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+    detail(card, lib);
   }
 
   Future<void> _restore() async {
     try {
-      final v = await vault.read(key: key);
-      if (v != null) saved.addAll((jsonDecode(v) as List).whereType<String>());
+      await marks.ready;
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -178,25 +262,12 @@ class _HandbookScreenState extends State<HandbookScreen> {
           ),
         );
       }
-    } finally {
-      if (mounted) setState(() => loadingMarks = false);
     }
   }
 
   Future<void> toggle(String id) async {
-    if (writing || loadingMarks) return;
-    writing = true;
-    final next = Set.of(saved);
-    if (!next.remove(id)) next.add(id);
     try {
-      await vault.write(key: key, value: jsonEncode(next.toList()));
-      if (mounted) {
-        setState(() {
-          saved
-            ..clear()
-            ..addAll(next);
-        });
-      }
+      await marks.toggle(id);
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -205,13 +276,14 @@ class _HandbookScreenState extends State<HandbookScreen> {
           ),
         );
       }
-    } finally {
-      writing = false;
     }
   }
 
   @override
   void dispose() {
+    marks
+      ..removeListener(_changed)
+      ..release();
     search.dispose();
     super.dispose();
   }
@@ -222,14 +294,16 @@ class _HandbookScreenState extends State<HandbookScreen> {
     bool marks = false,
     bool urgent = false,
     bool list = false,
+    String? section,
   }) {
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
       area = group;
+      collection = section;
       topic = null;
       bookmarks = marks;
       emergencies = urgent;
-      all = list;
+      all = list || section != null;
       search.text = text;
     });
   }
@@ -239,21 +313,24 @@ class _HandbookScreenState extends State<HandbookScreen> {
     Navigator.push<void>(
       context,
       MaterialPageRoute(
-        builder: (_) => _Detail(
-          card: card,
-          related: library.cards
-              .where(
-                (other) =>
-                    other.id != card.id &&
-                    other.topic == card.topic &&
-                    other.area == card.area,
-              )
-              .take(3)
-              .toList(),
-          open: (other) => detail(other, library),
-          profile: widget.profile,
-          isMarked: () => saved.contains(card.id),
-          toggle: () => toggle(card.id),
+        builder: (_) => ListenableBuilder(
+          listenable: marks,
+          builder: (_, _) => _Detail(
+            card: card,
+            related: library.cards
+                .where(
+                  (other) =>
+                      other.id != card.id &&
+                      other.topic == card.topic &&
+                      other.area == card.area,
+                )
+                .take(3)
+                .toList(),
+            open: (other) => detail(other, library),
+            profile: widget.profile,
+            isMarked: () => saved.contains(card.id),
+            toggle: () => toggle(card.id),
+          ),
         ),
       ),
     );
@@ -378,7 +455,7 @@ class _HandbookScreenState extends State<HandbookScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              '${lib.cards.length} Anleitungen',
+              '${lib.cards.length} Wissenskarten',
               style: const TextStyle(
                 fontSize: 26,
                 fontWeight: FontWeight.w800,
@@ -435,6 +512,28 @@ class _HandbookScreenState extends State<HandbookScreen> {
           ),
         ),
       const SizedBox(height: 9),
+      const Text('Nach Art der Anleitung', style: _title),
+      for (final entry in collectionLabels.entries)
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: Icon(switch (entry.key) {
+            'meals' => Icons.soup_kitchen_outlined,
+            'practice' => Icons.checklist_rounded,
+            _ => Icons.menu_book_outlined,
+          }, color: _pine),
+          title: Text(entry.value, style: _title),
+          subtitle: Text(switch (entry.key) {
+            'meals' => 'Kombinationen aus Grundrezept und Ergänzung',
+            'practice' =>
+              'Übungen für konkrete Situationen zu Hause und unterwegs',
+            _ => 'Die ursprünglichen Anleitungen mit Quellen',
+          }, style: _small),
+          trailing: Text(
+            '${lib.cards.where((c) => c.collection == entry.key).length} ›',
+          ),
+          onTap: () => reset(section: entry.key),
+        ),
+      const SizedBox(height: 14),
       const Text('Häufig gesucht', style: _title),
       const SizedBox(height: 6),
       Wrap(
@@ -476,15 +575,22 @@ class _HandbookScreenState extends State<HandbookScreen> {
       topic: topic,
       marked: bookmarks ? saved : null,
       urgentOnly: emergencies,
+      collection: collection,
     );
     final topics =
         lib.cards
-            .where((c) => c.area == area)
+            .where(
+              (c) =>
+                  (area != null || collection != null) &&
+                  (area == null || c.area == area) &&
+                  (collection == null || c.collection == collection),
+            )
             .map((c) => c.topic)
             .toSet()
             .toList()
           ..sort();
     final selected =
+        collectionLabels[collection] ??
         areaLabels[area] ??
         (bookmarks
             ? 'Merkliste'
@@ -493,7 +599,14 @@ class _HandbookScreenState extends State<HandbookScreen> {
             : 'Alle Bereiche');
     return ListView.builder(
       key: ValueKey(
-        [area, topic, search.text, bookmarks, emergencies].join('/'),
+        [
+          area,
+          collection,
+          topic,
+          search.text,
+          bookmarks,
+          emergencies,
+        ].join('/'),
       ),
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 30),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -528,24 +641,29 @@ class _HandbookScreenState extends State<HandbookScreen> {
                   child: Row(
                     children: [
                       for (final e in areaLabels.entries)
-                        Padding(
-                          padding: const EdgeInsets.only(right: 6),
-                          child: ChoiceChip(
-                            label: Text(e.value),
-                            selected: area == e.key,
-                            onSelected: (v) => setState(() {
-                              area = v ? e.key : null;
-                              topic = null;
-                              all = true;
-                            }),
+                        if (collection == null ||
+                            lib.cards.any(
+                              (c) =>
+                                  c.area == e.key && c.collection == collection,
+                            ))
+                          Padding(
+                            padding: const EdgeInsets.only(right: 6),
+                            child: ChoiceChip(
+                              label: Text(e.value),
+                              selected: area == e.key,
+                              onSelected: (v) => setState(() {
+                                area = v ? e.key : null;
+                                topic = null;
+                                all = true;
+                              }),
+                            ),
                           ),
-                        ),
                     ],
                   ),
                 ),
               if (topics.isNotEmpty)
                 DropdownButtonFormField<String>(
-                  key: ValueKey(area),
+                  key: ValueKey((area, collection)),
                   isExpanded: true,
                   initialValue: topic ?? '',
                   decoration: const InputDecoration(
@@ -736,6 +854,34 @@ class _DetailState extends State<_Detail> {
                   ),
                 ),
                 const SizedBox(height: 14),
+                if (c.collection != 'basics') ...[
+                  _paper(
+                    color: _mint,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          c.collection == 'practice'
+                              ? Icons.checklist_rounded
+                              : Icons.soup_kitchen_outlined,
+                          color: _pine,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            c.collection == 'meals'
+                                ? 'Rezeptidee für den Vorrat. Prüfe Allergene, Zubereitung und Lagerung auf der Packung.'
+                                : c.area == 'wildnis'
+                                ? 'Übung mit Beispielsituation. Prüfe Weg, Wetter und Zeiten für deine tatsächliche Tour.'
+                                : 'Vorsorgeübung. Passe die Beispiele an deinen Haushalt und die örtlichen Gegebenheiten an.',
+                            style: _small,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 if (c.urgent || c.warn.isNotEmpty) ...[
                   _paper(
                     color: _cream,
@@ -946,6 +1092,13 @@ class _DetailState extends State<_Detail> {
                     label: const Text('BBK-Checkliste öffnen'),
                     onPressed: () =>
                         showPantry(context, widget.profile, page: 'bbk'),
+                  ),
+                if (c.collection == 'meals')
+                  TextButton.icon(
+                    onPressed: () =>
+                        showPantry(context, widget.profile, page: 'shop'),
+                    icon: const Icon(Icons.shopping_basket_outlined),
+                    label: const Text('Einkaufsliste prüfen'),
                   ),
                 if (!c.urgent && widget.related.isNotEmpty) ...[
                   const SizedBox(height: 18),

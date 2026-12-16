@@ -1,7 +1,8 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:app/lending/controller.dart';
-import 'package:app/lending/lending.dart' show LendingHome;
+import 'package:app/lending/lending.dart'
+    show LendingHome, LendingHomeState, LendingShortcut;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -16,6 +17,8 @@ void main() {
     double width = 390,
     double scale = 1,
     MemoryStore? storage,
+    GlobalKey<LendingHomeState>? navigation,
+    VoidCallback? profile,
   }) async {
     tester.view.physicalSize = Size(width, 840);
     tester.view.devicePixelRatio = 1;
@@ -50,12 +53,13 @@ void main() {
           child: RepaintBoundary(
             key: frame,
             child: LendingHome(
+              key: navigation,
               controller: c,
               userId: 'demo',
               demo: true,
               name: 'Alex',
               openVillage: () {},
-              openProfile: () {},
+              openProfile: profile ?? () {},
               callBackend: (_) async => {},
               onInventory: (_) {},
             ),
@@ -96,6 +100,62 @@ void main() {
     final icons = FontLoader('MaterialIcons')
       ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
     await icons.load();
+  });
+
+  testWidgets('Schnellzugriff öffnet nur Ansichten und erstellt keinen Code', (
+    t,
+  ) async {
+    final key = GlobalKey<LendingHomeState>();
+    var profileOpened = false;
+    final c = await open(
+      t,
+      navigation: key,
+      profile: () => profileOpened = true,
+      width: 320,
+    );
+    Future<void> jump(LendingShortcut target) async {
+      key.currentState!.openShortcut(target);
+      await t.pumpAndSettle();
+      expect(t.takeException(), isNull);
+    }
+
+    await jump(LendingShortcut.search);
+    expect(find.text('Was brauchst du?'), findsOneWidget);
+    expect(find.text('Anfragen'), findsNothing);
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(find.text('Anfragen'), findsOneWidget);
+    for (final (target, label) in [
+      (LendingShortcut.requests, 'Anfragen'),
+      (LendingShortcut.borrowed, 'Geliehen'),
+      (LendingShortcut.lent, 'Verliehen'),
+    ]) {
+      await jump(target);
+      expect(
+        t
+            .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, '$label · 0'))
+            .selected,
+        isTrue,
+      );
+    }
+    for (final (target, label) in [
+      (LendingShortcut.invite, 'Einladungscode erstellen'),
+      (LendingShortcut.scan, 'Kamera öffnen'),
+      (LendingShortcut.enterCode, 'Freundescode eingeben'),
+      (LendingShortcut.addDevice, 'Gerätename'),
+      (LendingShortcut.labels, 'Vorschau · 0 ausgewählt'),
+    ]) {
+      await jump(target);
+      expect(find.text(label), findsOneWidget);
+      await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
+    }
+    expect(c.practice!.data['invites'], isEmpty);
+    expect(c.requests, isEmpty);
+    expect(profileOpened, isFalse);
+    await jump(LendingShortcut.profile);
+    expect(profileOpened, isTrue);
+    await t.pumpWidget(const SizedBox.shrink());
   });
 
   testWidgets(

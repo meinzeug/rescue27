@@ -57,6 +57,31 @@ class _ComposeState extends State<_Compose> {
                 _ => '',
               },
   );
+  late final String initialText;
+  @override
+  void initState() {
+    super.initState();
+    initialText = text.text;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route != null) quickExitChecks[route] = _mayLeave;
+  }
+
+  Future<bool> _mayLeave() async {
+    if (!mounted || busy) return false;
+    if (text.text == initialText && source.text.trim().isEmpty) return true;
+    return confirmAction(
+      context,
+      'Entwurf verwerfen?',
+      'Beim Wechsel geht der ungesendete Text verloren.',
+      'Verwerfen',
+    );
+  }
+
   @override
   void dispose() {
     text.dispose();
@@ -82,7 +107,7 @@ class _ComposeState extends State<_Compose> {
           : text.text.trim();
       await m.send(
         recipients: targets,
-        kind: urgent ? 'urgent' : kind,
+        kind: urgent ? 'urgent' : (kind == 'urgent' ? 'help' : kind),
         data: {'text': body},
         id: old?.id,
         version: (old?.version ?? 0) + 1,

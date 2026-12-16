@@ -284,6 +284,51 @@ void main() {
     },
   );
 
+  testWidgets('Bei verweigertem Teamzugriff ist kein Schnellziel sichtbar', (
+    t,
+  ) async {
+    final mesh = await _phone('Test');
+    var requests = 0;
+    Future<JsonMap> denied(JsonMap data) async {
+      requests++;
+      throw FirebaseFunctionsException(
+        code: 'permission-denied',
+        message: 'Gesperrt',
+      );
+    }
+
+    await t.pumpWidget(const MaterialApp(home: Scaffold(body: Text('Start'))));
+    final origin = t.element(find.text('Start'));
+    void open(String tab) => unawaited(
+      showTeamDesk(
+        origin,
+        TeamDesk(
+          mesh: mesh,
+          profile: 'abc',
+          name: 'Test',
+          gateway: denied,
+          initialTab: tab,
+          openTasks: () {},
+          openPlaces: () {},
+        ),
+      ),
+    );
+    open('tasks');
+    open('members');
+    await t.pumpAndSettle();
+    open('map');
+    await t.pumpAndSettle();
+    expect(requests, 1);
+    expect(find.byType(TeamDesk, skipOffstage: false), findsOneWidget);
+    expect(find.text('Erneut prüfen'), findsOneWidget);
+    expect(find.byType(NavigationRail), findsNothing);
+    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.text('Neue Aufgabe'), findsNothing);
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(find.text('Start'), findsOneWidget);
+  });
+
   testWidgets(
     'Kleines Display, lokaler Code, Aufgabenboard, Journal und Sperre',
     (tester) async {
@@ -293,18 +338,31 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       final mesh = await _phone('Alex');
       await tester.pumpWidget(
-        MaterialApp(
-          home: TeamDesk(
+        const MaterialApp(home: Scaffold(body: Text('Start'))),
+      );
+      final origin = tester.element(find.text('Start'));
+      void open(String tab) => unawaited(
+        showTeamDesk(
+          origin,
+          TeamDesk(
             mesh: mesh,
             profile: 'sample',
             name: 'Alex',
             gateway: null,
+            initialTab: tab,
             openPlaces: () {},
             openTasks: () {},
           ),
         ),
       );
+      open('members');
+      open('tasks');
       await tester.pumpAndSettle();
+      expect(find.byType(TeamDesk, skipOffstage: false), findsOneWidget);
+      expect(find.text('Neue Aufgabe'), findsNothing);
+      open('journal');
+      await tester.pumpAndSettle();
+      expect(find.text('Neuer Eintrag'), findsNothing);
       expect(find.text('Zugang einrichten'), findsOneWidget);
       await tester.enterText(
         find.byKey(const ValueKey('Zugangscode')),
@@ -320,13 +378,45 @@ void main() {
       await tester.tap(find.text('Code festlegen'));
       for (var i = 0; i < 300; i++) {
         await tester.pump(const Duration(milliseconds: 50));
-        if (find.text('Übung Nachbarschaft').evaluate().isNotEmpty) break;
+        if (find.text('Neuer Eintrag').evaluate().isNotEmpty) break;
         // PBKDF2 runs on a real isolate, outside Flutter's simulated time.
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 90)),
         );
       }
       await tester.pumpAndSettle();
+      expect(find.text('Neuer Eintrag'), findsOneWidget);
+      for (final (target, label) in [
+        ('mine', 'Meine'),
+        ('late', 'Überfällig'),
+      ]) {
+        open(target);
+        await tester.pumpAndSettle();
+        expect(
+          tester
+              .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, label))
+              .selected,
+          isTrue,
+        );
+        expect(find.text('Rückmeldungen der Nachbarn bündeln'), findsNothing);
+        expect(find.byType(TeamDesk, skipOffstage: false), findsOneWidget);
+      }
+      for (final (tab, index) in [
+        ('members', 4),
+        ('tasks', 1),
+        ('map', 2),
+        ('overview', 0),
+      ]) {
+        open(tab);
+        await tester.pumpAndSettle();
+        expect(find.byType(TeamDesk, skipOffstage: false), findsOneWidget);
+        expect(
+          tester
+              .widget<NavigationBar>(find.byType(NavigationBar))
+              .selectedIndex,
+          index,
+        );
+      }
       expect(find.text('Übung Nachbarschaft'), findsOneWidget);
       await tester.tap(find.text('In Arbeit').first);
       await tester.pumpAndSettle();
@@ -383,6 +473,9 @@ void main() {
       expect(find.byType(NavigationRail), findsOneWidget);
       await tester.pump(DeskAccess.inactivity);
       await tester.pumpAndSettle();
+      open('journal');
+      await tester.pumpAndSettle();
+      expect(find.byType(TeamDesk, skipOffstage: false), findsOneWidget);
       expect(find.text('Entsperren'), findsOneWidget);
       expect(find.text('Lager geschlossen'), findsNothing);
       expect(tester.takeException(), isNull);

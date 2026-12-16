@@ -155,10 +155,18 @@ class HelpPoint extends StatelessWidget {
   );
 }
 
+enum PlaceView { map, location, meeting, helpPoint }
+
 class PlacesPage extends StatefulWidget {
-  const PlacesPage({super.key, required this.mesh, required this.profile});
+  const PlacesPage({
+    super.key,
+    required this.mesh,
+    required this.profile,
+    this.initialView = PlaceView.map,
+  });
   final MeshService mesh;
   final String profile;
+  final PlaceView initialView;
   static Future<void> prepareMap() async {
     await _Atlas.load();
   }
@@ -190,7 +198,22 @@ class _PlacesPageState extends State<PlacesPage> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     mesh.addListener(refresh);
-    restore();
+    _openInitialView();
+  }
+
+  Future<void> _openInitialView() async {
+    await restore();
+    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+    switch (widget.initialView) {
+      case PlaceView.map:
+        return;
+      case PlaceView.location:
+        await share(location: true);
+      case PlaceView.meeting:
+        await share();
+      case PlaceView.helpPoint:
+        await help();
+    }
   }
 
   Future<void> restore() async {
@@ -275,7 +298,7 @@ class _PlacesPageState extends State<PlacesPage> with WidgetsBindingObserver {
   Future<void> help() async {
     try {
       final current = await _read(keyFor('help'));
-      if (!mounted) return;
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
       final result = await showDialog<MeshMap>(
         context: context,
         builder: (_) => _PointDialog(current),
@@ -288,14 +311,15 @@ class _PlacesPageState extends State<PlacesPage> with WidgetsBindingObserver {
     }
   }
 
-  Future<void> share() async {
+  Future<void> share({bool location = false}) async {
     final result = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
-        builder: (_) => _SharePage(mesh: mesh, center: center),
+        builder: (_) =>
+            _SharePage(mesh: mesh, center: center, location: location),
       ),
     );
-    if (result == true) {
+    if (mounted && result == true) {
       notice('Freigabe vorgemerkt. Der Empfang hängt von der Verbindung ab.');
     }
   }
@@ -744,9 +768,14 @@ class _PointDialogState extends State<_PointDialog> {
 }
 
 class _SharePage extends StatefulWidget {
-  const _SharePage({required this.mesh, required this.center});
+  const _SharePage({
+    required this.mesh,
+    required this.center,
+    required this.location,
+  });
   final MeshService mesh;
   final Offset center;
+  final bool location;
   @override
   State<_SharePage> createState() => _SharePageState();
 }
@@ -754,7 +783,7 @@ class _SharePage extends StatefulWidget {
 class _SharePageState extends State<_SharePage> {
   final recipients = <String>{};
   final details = TextEditingController();
-  String mode = 'meeting';
+  late String mode = widget.location ? 'area' : 'meeting';
   int duration = 15;
   bool pin = false, locating = false, sending = false;
   bool desk = false, background = false;

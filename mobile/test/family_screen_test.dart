@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:app/cloud.dart' show JsonMap;
 import 'package:app/family/controller.dart';
+import 'package:app/family/access.dart';
 import 'package:app/family/view.dart';
 import 'package:app/mesh/mesh.dart';
 import 'package:app/preparedness/sync.dart';
@@ -119,6 +120,7 @@ class _Screen {
   Future<void> start({
     double scale = 1,
     Size size = const Size(390, 790),
+    String initialTab = 'plan',
   }) async {
     FlutterSecureStorage.setMockInitialValues({
       'r27.pantry.1.screen': jsonEncode({
@@ -165,7 +167,7 @@ class _Screen {
           ).copyWith(textScaler: TextScaler.linear(scale)),
           child: child!,
         ),
-        home: FamilyPage(c),
+        home: FamilyPage(c, initialTab: initialTab),
       ),
     );
     await tester.pumpAndSettle(
@@ -212,6 +214,103 @@ void main() {
   void exercise(String name, Future<void> Function(_Screen) check) {
     scenarios[name] = check;
   }
+
+  exercise('Schnellzugriff öffnet nur die gewählte Familienansicht', (s) async {
+    await s.start();
+    final t = s.tester;
+    await t.pumpWidget(
+      MaterialApp(
+        home: FamilyAccess(
+          family: s.c,
+          child: const Scaffold(body: Text('Einstieg')),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    final origin = t.element(find.text('Einstieg'));
+    for (final (tab, index) in [
+      ('cart', 2),
+      ('share', 3),
+      ('households', 1),
+      ('kit', 0),
+      ('custom', 0),
+      ('plan', 0),
+      ('unbekannt', 0),
+    ]) {
+      final closed = showFamily(origin, tab: tab);
+      await t.pumpAndSettle();
+      expect(
+        t.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+        index,
+      );
+      expect(find.text('Privater Artikel'), findsNothing);
+      if (tab == 'kit' || tab == 'custom') {
+        expect(find.text('Wer kommt zusammen?'), findsNothing);
+        expect(find.text('Gesamter Plan'), findsOneWidget);
+        expect(
+          find.text(tab == 'kit' ? 'Gemeinsame Ausstattung' : 'Eigene Artikel'),
+          findsOneWidget,
+        );
+      }
+      expect(s.shared, isEmpty);
+      expect(s.customIds, isEmpty);
+      await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
+      await closed;
+    }
+    expect(s.requests.where((r) => r['action'] != 'familyGet'), isEmpty);
+    await showFamily(t.element(find.byType(Navigator)), tab: 'share');
+    await t.pumpAndSettle();
+    expect(find.byType(FamilyPage), findsNothing);
+  });
+
+  exercise('Ausstattung zeigt Details und schützt fehlende Freigaben', (
+    s,
+  ) async {
+    await s.start(initialTab: 'kit');
+    final t = s.tester;
+    expect(find.text('Gemeinsame Ausstattung'), findsOneWidget);
+    expect(find.text('27 l'), findsNothing);
+    await s.hit('Taschenlampe');
+    expect(find.text('Taschenlampe nach Haushalt'), findsOneWidget);
+    expect(find.text('Nicht geteilt'), findsNWidgets(2));
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    // Both other households share food and water only.
+    await s.c.include({'a', 'b'});
+    await t.pumpAndSettle();
+    await s.visible(find.text('Taschenlampe'));
+    expect(find.text('Stand offen · Bedarf 2 Stück'), findsOneWidget);
+    expect(find.byTooltip('Taschenlampe einplanen'), findsNothing);
+    await t.drag(find.byType(ListView).first, const Offset(0, 800));
+    await t.pumpAndSettle();
+    await s.hit('Gesamter Plan');
+    expect(find.text('Wer kommt zusammen?'), findsOneWidget);
+    expect(s.requests.where((r) => r['action'] != 'familyGet'), isEmpty);
+  });
+
+  exercise('Eigene Artikel folgen der Auswahl und zeigen einen leeren Stand', (
+    s,
+  ) async {
+    await s.start(initialTab: 'custom');
+    final t = s.tester;
+    await s.visible(find.text('Katzenfutter'));
+    expect(find.text('5 Dose'), findsOneWidget);
+    expect(find.text('Privater Artikel'), findsNothing);
+    expect(find.text('Ausrüstung'), findsNothing);
+    await s.c.include({'b'});
+    await t.pumpAndSettle();
+    expect(find.text('Katzenfutter'), findsNothing);
+    expect(
+      find.textContaining('keine eigenen Artikel sichtbar'),
+      findsOneWidget,
+    );
+    await s.visible(find.text('Eigenen Artikel anlegen'));
+    await s.hit('Plan');
+    expect(find.text('Wer kommt zusammen?'), findsOneWidget);
+    expect(s.customIds, isEmpty);
+    expect(s.requests.where((r) => r['action'] != 'familyGet'), isEmpty);
+  });
 
   exercise(
     'open water contributions and follow shopping link without changing inventory',

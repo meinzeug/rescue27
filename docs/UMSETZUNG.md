@@ -1,4 +1,22 @@
-# RESCUE27 · Navigation in Web und Android 2.6.0
+# RESCUE27 · Android 2.7.0
+
+Am 16. Dezember 2026 wurden der [Schnellzugriff](../README.md#direkt-zur-passenden-ansicht), der Wechsel zwischen Normalbetrieb und Krise sowie das erweiterte Offline-Handbuch mit lokalen Testdaten geprüft. Die Android-Testversion trägt den Versionscode 27.
+
+| Bereich | Ergebnis |
+| --- | --- |
+| Navigation | 145 lokale Ziele in zehn Bereichen. Die Bezeichnungen aller 26 Web-Schnellzugriffe wurden auf passende Android-Treffer geprüft. Die feste Leiste lässt die Inhalte frei. Eine Suche im Gastprofil führte aus dem Handbuch direkt in die Detailansicht einer Mahlzeit. Das gesetzte Lesezeichen erschien nach dem Rückweg auch im zuvor geöffneten Handbuch. |
+| Moduswechsel | Die Wischgeste führte vom Anmeldebildschirm ins Dorf und zurück in den Normalbetrieb ohne Konto. Auch eine Unterseite und der geöffnete Schnellzugriff wurden geprüft. Kurze, senkrechte und mittig begonnene Bewegungen lösten keinen Wechsel aus. |
+| Eingaben und Berechtigungen | Alle 76 Vorratsziele haben eine Entsprechung in der eingebetteten Offline-Ansicht. Sie verwendet beim Sprung denselben Editor. Die simulierte Android-Schnittstelle und der Browsertest decken auch offene Eingaben ab. Dorfaktionen erfordern weiterhin Empfänger und Bestätigung. Der Einstieg ins Lagezentrum respektiert die Rollenprüfung. |
+| Wissen | 350 Grundanleitungen, 1.600 Vorsorgeübungen, 1.560 Tourenübungen und 1.600 Rezeptvarianten. Alle 5.110 Karten besitzen unterschiedliche Kennungen, normalisierte Titel und vollständige Schrittfolgen. Die 22 akuten Themen stammen aus dem Grundwissen. Alle sechs Bildtafeln mit 54 Motiven konnten lokal dekodiert werden. |
+| Reproduzierbarkeit | Die drei ergänzenden Dateien wurden in einem getrennten Verzeichnis [neu erzeugt](../mobile/tool/README.md#offline-handbuch-aktualisieren) und bytegenau verglichen. Die Strukturprüfung umfasst keine fachliche Freigabe und keine praktischen Kochtests. |
+| Flutter | Die Analyse von Anwendung und Tests meldete keine Befunde. Im Demo-Lauf bestanden 161 Tests, vier wurden konfigurationsbedingt ausgelassen. In der Dorfspy-Konfiguration bestanden 77 Tests einschließlich der Gastnavigation und der Anmeldewege. Die Durchläufe überschneiden sich. |
+| Browser und Server | 34 Tests der Vorratslogik bestanden. Browserprüfungen deckten 20 mobile Layouts und die Dashboard-Navigation bei 320, 360 und 1280 Pixeln ab. 63 Servertests bestanden. Der optionale Live-Abruf von BFE und Bundesnetzagentur wurde ausgelassen. |
+
+Die Dorfspy-APK für Android ab 8.0 umfasst 90.660.900 Byte und verwendet dasselbe Testzertifikat wie 2.6.0. Der SHA-256-Wert lautet `9fa21b98f3055a43b7fc0a7214c7b935102a1407a4fb8324754f0853007391fc`. Das Paket wurde für ARMv7, ARM64 und x86-64 geprüft. Die 30 eingebetteten Dateien aus Handbuch, Bildtafeln und Vorrat stimmen bytegenau mit den lokalen Dateien überein.
+
+Für Android mit Gestensteuerung ist der mittlere Abschnitt des linken Randes reserviert. Wie das Gerät die Geste mit seinem Systemmenü abgleicht, muss auf dem jeweiligen Handy überprüft werden. Auf dem Galaxy wurde für dieses Release kein manueller Bedienungstest durchgeführt.
+
+## Vorheriger Teststand mit Web- und Android-Navigation 2.6.0
 
 Am 16. Dezember 2026 wurden die [Direktlinks im Dashboard](../README.md#direkt-zur-passenden-ansicht) und die mobilen Detailansichten mit Testdaten geprüft. Die Android-Testversion trägt den Versionscode 26 und verwendet dasselbe Testzertifikat wie 2.5.0.
 

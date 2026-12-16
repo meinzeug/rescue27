@@ -5,6 +5,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../cloud.dart';
+import '../quick_access.dart' show quickExitChecks;
 import '../preparedness/handbook.dart';
 import '../calls/view.dart';
 import '../lending/contact.dart';
@@ -177,11 +178,12 @@ class VillageSession {
     safe = null;
   }
 
-  void desk(BuildContext c, VoidCallback tasks) {
+  void desk(BuildContext c, VoidCallback tasks, {String tab = 'overview'}) {
     if (guest) return;
-    _push(
+    showTeamDesk(
       c,
       TeamDesk(
+        initialTab: tab,
         mesh: mesh,
         profile: profile,
         name: alias,
@@ -199,20 +201,122 @@ class VillageSession {
       _push(c, PlacesPage(mesh: mesh, profile: profile));
 }
 
+enum VillageShortcut {
+  home,
+  friends,
+  reachable,
+  messages,
+  write,
+  tasks,
+  openTasks,
+  urgentTasks,
+  ownTasks,
+  doneTasks,
+  network,
+  pairing,
+  map,
+  locations,
+  meeting,
+  helpPoint,
+  guide,
+  help,
+  urgent,
+  offer,
+  safe,
+  role,
+  radio,
+  fieldTest,
+  testMessage,
+  desk,
+}
+
 class Village extends StatefulWidget {
   const Village({super.key, required this.session});
   final VillageSession session;
   @override
-  State<Village> createState() => _VillageState();
+  VillageState createState() => VillageState();
 }
 
-class _VillageState extends State<Village> {
+class VillageState extends State<Village> {
+  final _scroll = ScrollController();
   int tab = 0;
   VillageSession get s => widget.session;
   MeshService get m => s.mesh;
   String jobFilter = 'Alle';
   String? conversation, focusedJob;
   bool reachableOnly = false;
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Always opens a view or a draft. No recipient is selected, and opening
+  /// a shortcut cannot start the radio, disclose a location or send anything.
+  void openShortcut(VillageShortcut target) {
+    if (!mounted || !s.mode.village) return;
+    switch (target) {
+      case VillageShortcut.home:
+        jump(0);
+      case VillageShortcut.friends || VillageShortcut.reachable:
+        jump(1, reachable: target == VillageShortcut.reachable);
+      case VillageShortcut.messages:
+        jump(3);
+      case VillageShortcut.tasks:
+        jump(2);
+      case VillageShortcut.openTasks:
+        jump(2, status: 'Offen');
+      case VillageShortcut.urgentTasks:
+        jump(2, status: 'Dringend');
+      case VillageShortcut.ownTasks:
+        jump(2, status: 'Eigene');
+      case VillageShortcut.doneTasks:
+        jump(2, status: 'Erledigt');
+      case VillageShortcut.network:
+        return _push(context, _Settings(session: s, networkOnly: true));
+      case VillageShortcut.pairing:
+        return _pair(context, s);
+      case VillageShortcut.map:
+        return s.map(context);
+      case VillageShortcut.locations ||
+          VillageShortcut.meeting ||
+          VillageShortcut.helpPoint:
+        return _push(
+          context,
+          PlacesPage(
+            mesh: m,
+            profile: s.profile,
+            initialView: switch (target) {
+              VillageShortcut.locations => PlaceView.location,
+              VillageShortcut.meeting => PlaceView.meeting,
+              _ => PlaceView.helpPoint,
+            },
+          ),
+        );
+      case VillageShortcut.guide:
+        return openGuide(context, s.profile);
+      case VillageShortcut.fieldTest:
+        return _push(context, _FieldTest(s));
+      case VillageShortcut.desk:
+        return s.desk(context, () => jump(2));
+      case VillageShortcut.write:
+        return _compose(context, s, 'message');
+      case VillageShortcut.testMessage:
+        return _compose(context, s, 'test');
+      case VillageShortcut.help ||
+          VillageShortcut.urgent ||
+          VillageShortcut.offer ||
+          VillageShortcut.safe ||
+          VillageShortcut.role ||
+          VillageShortcut.radio:
+        return _compose(context, s, target.name);
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _scroll.hasClients) _scroll.jumpTo(0);
+    });
+  }
+
   void jump(
     int n, {
     String status = 'Alle',
@@ -525,6 +629,7 @@ class _VillageState extends State<Village> {
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 720),
                       child: ListView(
+                        controller: _scroll,
                         key: PageStorageKey(
                           'village/$tab/$reachableOnly/$jobFilter/$focusedJob/$conversation',
                         ),

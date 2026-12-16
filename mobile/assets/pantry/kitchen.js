@@ -33,6 +33,7 @@ function simpleRecipe(r) {
 function recipesPage() {
   return (
     pageTitle('Rezepte', ib('guide', 'book-open', 'Sicher aufbewahren')) +
+    (view.chooseCook ? block('Kochmodus', 'Wähle ein Rezept, passe die Portionen an und tippe auf „Kochen starten“.', 'chef-hat') : '') +
     rowLinks(quick('calendar','Kochkalender','','calendar-days'),quick('cooked','Vorgekocht','','snowflake')) +
     searchBox('Rezept oder Zutat suchen') +
     chips(['Alle', 'Favoriten', 'Eintopf', 'Ofen', 'Pfanne', 'Ohne Kochen']) +

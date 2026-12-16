@@ -145,6 +145,53 @@ void main() {
   );
 
   testWidgets(
+    'Direkteinstieg wählt den gewünschten Energiefilter und bleibt änderbar',
+    (t) async {
+      final api = Fixture();
+      final feed = EnergyFeed(repository: api, clock: () => now);
+      addTearDown(feed.dispose);
+      await t.pumpWidget(
+        const MaterialApp(home: Scaffold(body: Text('Einstieg'))),
+      );
+      final origin = t.element(find.text('Einstieg'));
+      for (final tab in [
+        ...EnergyKind.values.map((kind) => kind.name),
+        'unknown',
+      ]) {
+        final closed = showEnergy(
+          origin,
+          profile: 'guest',
+          tab: tab,
+          feed: feed,
+        );
+        await t.pumpAndSettle();
+        final kind = EnergyKind.values.where((k) => k.name == tab).firstOrNull;
+        final selected = t
+            .widgetList<ChoiceChip>(find.byType(ChoiceChip))
+            .singleWhere((c) => c.selected);
+        expect((selected.label as Text).data, kind?.title ?? 'Alle');
+        if (kind == EnergyKind.storage) {
+          expect(find.text('Netzüberblick'), findsNothing);
+          expect(find.text('Speicherübersicht'), findsOneWidget);
+        }
+        if (kind == EnergyKind.news || kind == EnergyKind.gas) {
+          expect(
+            find.text('Keine passenden Daten für diese Auswahl.'),
+            findsOneWidget,
+          );
+          await t.tap(find.text('Alle Quellen zeigen'));
+          await t.pumpAndSettle();
+          expect(find.text('Netzüberblick'), findsOneWidget);
+        }
+        await t.binding.handlePopRoute();
+        await t.pumpAndSettle();
+        await closed;
+      }
+      expect(api.fetches, 5);
+    },
+  );
+
+  testWidgets(
     'Foreground prefetch and active page share requests and survive closing the page',
     (t) async {
       final api = Fixture()..waiting = Completer<EnergyReport>();

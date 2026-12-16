@@ -235,8 +235,9 @@ Widget _button(
       );
 
 class FamilyPage extends StatefulWidget {
-  const FamilyPage(this.controller, {super.key});
+  const FamilyPage(this.controller, {super.key, this.initialTab = 'plan'});
   final FamilyController controller;
+  final String initialTab;
   @override
   State<FamilyPage> createState() => _FamilyPageState();
 }
@@ -244,7 +245,22 @@ class FamilyPage extends StatefulWidget {
 class _FamilyPageState extends State<FamilyPage> {
   FamilyController get c => widget.controller;
   bool working = false;
-  int tab = 0;
+  late int tab = switch (widget.initialTab) {
+    'households' => 1,
+    'cart' => 2,
+    'share' => 3,
+    _ => 0,
+  };
+  // Both shortcuts are filtered views of the selected plan. Keep them on
+  // this route so group changes and new consents use the same controller.
+  late String section = switch (widget.initialTab) {
+    'kit' || 'custom' => widget.initialTab,
+    _ => 'plan',
+  };
+  void _selectTab(int index) => setState(() {
+    tab = index;
+    if (index == 0) section = 'plan';
+  });
   bool get busy => working || c.busy;
   @override
   void initState() {
@@ -367,7 +383,7 @@ class _FamilyPageState extends State<FamilyPage> {
         ),
         bottomNavigationBar: NavigationBar(
           selectedIndex: tab,
-          onDestinationSelected: (i) => setState(() => tab = i),
+          onDestinationSelected: _selectTab,
           destinations: const [
             NavigationDestination(
               icon: Icon(Icons.donut_large_outlined),
@@ -395,7 +411,7 @@ class _FamilyPageState extends State<FamilyPage> {
                 child: RefreshIndicator(
                   onRefresh: _refresh,
                   child: ListView(
-                    key: ValueKey('${c.selectedId}.$tab'),
+                    key: ValueKey('${c.selectedId}.$tab.$section'),
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.fromLTRB(16, 6, 16, 30),
                     children: [
@@ -657,29 +673,50 @@ class _FamilyPageState extends State<FamilyPage> {
     final planned = p.total('water', pending: true) * 1.5;
     final stale = p.sources.where((h) => h.summary != null && h.old).length;
     return [
-      _panel([
-        Text('Wer kommt zusammen?', style: _strong),
-        const SizedBox(height: 5),
+      if (section != 'plan') ...[
+        _title(section == 'kit' ? 'Gemeinsame Ausstattung' : 'Eigene Artikel'),
         Text(
           '${_households(p.present.length)} · ${_people(n)}${p.unknown > 0 ? ' + ?' : ''} · ${_days(p.days)}',
+          style: _small,
         ),
-        if (p.present.isNotEmpty)
+        Wrap(
+          spacing: 8,
+          children: [
+            TextButton(
+              onPressed: busy ? null : () => _editPlan(p),
+              child: const Text('Auswahl & Szenarien'),
+            ),
+            TextButton(
+              onPressed: () => _selectTab(0),
+              child: const Text('Gesamter Plan'),
+            ),
+          ],
+        ),
+      ] else
+        _panel([
+          Text('Wer kommt zusammen?', style: _strong),
+          const SizedBox(height: 5),
           Text(
-            p.present
-                .map(
-                  (h) =>
-                      h.name + (p.sources.contains(h) ? '' : ' (ohne Vorräte)'),
-                )
-                .join(' · '),
-            style: _small,
+            '${_households(p.present.length)} · ${_people(n)}${p.unknown > 0 ? ' + ?' : ''} · ${_days(p.days)}',
           ),
-        const SizedBox(height: 12),
-        _button(
-          'Auswahl & Szenarien',
-          Icons.tune,
-          busy ? null : () => _editPlan(p),
-        ),
-      ], onTap: busy ? null : () => _editPlan(p)),
+          if (p.present.isNotEmpty)
+            Text(
+              p.present
+                  .map(
+                    (h) =>
+                        h.name +
+                        (p.sources.contains(h) ? '' : ' (ohne Vorräte)'),
+                  )
+                  .join(' · '),
+              style: _small,
+            ),
+          const SizedBox(height: 12),
+          _button(
+            'Auswahl & Szenarien',
+            Icons.tune,
+            busy ? null : () => _editPlan(p),
+          ),
+        ], onTap: busy ? null : () => _editPlan(p)),
       if (p.unknown > 0)
         _note(
           'Bei ${_dative(p.unknown)} fehlt die Personenzahl. Wähle eine Schätzung unter „Auswahl & Szenarien“. Der Bedarf gilt bisher nur für bekannte Personen.',
@@ -695,51 +732,59 @@ class _FamilyPageState extends State<FamilyPage> {
           '${_households(stale)} mit unbekanntem oder über sieben Tage altem Stand. Bitte vor dem Einkauf nachfragen.',
           warn: true,
         ),
-      _resource(p, 'Wasser', p.liters, p.waterTarget, 'l', [
-        for (final h in p.sources)
-          Padding(
-            padding: const EdgeInsets.only(top: 9),
-            child: Text(
-              '${h.display} · ${h.water == null ? _hidden(h, 'Wasser') : '${_fmt(h.water!)} l'}${h.amount('water', pending: true) > 0 ? ' · ${_fmt(h.amount('water', pending: true) * 1.5)} l geplant' : ''}',
-              style: const TextStyle(color: Colors.white, height: 1.35),
+      if (section == 'plan') ...[
+        _resource(p, 'Wasser', p.liters, p.waterTarget, 'l', [
+          for (final h in p.sources)
+            Padding(
+              padding: const EdgeInsets.only(top: 9),
+              child: Text(
+                '${h.display} · ${h.water == null ? _hidden(h, 'Wasser') : '${_fmt(h.water!)} l'}${h.amount('water', pending: true) > 0 ? ' · ${_fmt(h.amount('water', pending: true) * 1.5)} l geplant' : ''}',
+                style: const TextStyle(color: Colors.white, height: 1.35),
+              ),
             ),
-          ),
-        if (planned > 0) ...[
-          const Divider(color: Colors.white30, height: 24),
-          Text(
-            '${_fmt(planned)} l zugesagt. ${missing > planned ? 'Danach fehlen rechnerisch noch ${_fmt(missing - planned)} l.' : 'Wenn alle einkaufen, ist der bekannte Bedarf gedeckt.'}',
-            style: const TextStyle(color: Color(0xffffd6a5), height: 1.4),
-          ),
-        ],
-      ]),
-      _resource(p, 'Essen', p.kcal, p.kcalTarget, 'kcal', const []),
-      Text(
-        'Planwerte pro Person und Tag sind 2 l zum Trinken und Kochen sowie 2.200 kcal. Passt die Mengen an euren tatsächlichen Bedarf an. Gezählt werden Vorräte im Regal. Bei anderen Haushalten zählen eigene Lebensmittel und Getränke nur mit Artikel- und Kategorienfreigabe.',
-        style: _small,
-      ),
-      const SizedBox(height: 12),
-      _button(
-        'Einkäufe abstimmen',
-        Icons.shopping_basket_outlined,
-        () => setState(() => tab = 2),
-        primary: true,
-      ),
-      const SizedBox(height: 12),
-      for (final category in ['Ausrüstung', 'Hygiene']) ...[
-        _title(category),
-        _panel([
-          if (p.missingData(category) > 0)
+          if (planned > 0) ...[
+            const Divider(color: Colors.white30, height: 24),
             Text(
-              'Von ${_dative(p.missingData(category))} fehlen Angaben.',
-              style: _small.copyWith(color: _rust),
+              '${_fmt(planned)} l zugesagt. ${missing > planned ? 'Danach fehlen rechnerisch noch ${_fmt(missing - planned)} l.' : 'Wenn alle einkaufen, ist der bekannte Bedarf gedeckt.'}',
+              style: const TextStyle(color: Color(0xffffd6a5), height: 1.4),
             ),
-          for (final id in familyProducts.keys.where(
-            (id) => familyCategories[id] == category,
-          ))
-            _equipment(p, id),
+          ],
         ]),
+        _resource(p, 'Essen', p.kcal, p.kcalTarget, 'kcal', const []),
+        Text(
+          'Planwerte pro Person und Tag sind 2 l zum Trinken und Kochen sowie 2.200 kcal. Passt die Mengen an euren tatsächlichen Bedarf an. Gezählt werden Vorräte im Regal. Bei anderen Haushalten zählen eigene Lebensmittel und Getränke nur mit Artikel- und Kategorienfreigabe.',
+          style: _small,
+        ),
+        const SizedBox(height: 12),
+        _button(
+          'Einkäufe abstimmen',
+          Icons.shopping_basket_outlined,
+          () => setState(() => tab = 2),
+          primary: true,
+        ),
+        const SizedBox(height: 12),
       ],
-      ..._custom(p),
+      if (section == 'kit')
+        const Text(
+          'Hier zählen Ausrüstung und Hygiene aus dem Katalog. Tippe auf einen Artikel, um Bestand und geplante Einkäufe je Haushalt zu sehen.',
+          style: _small,
+        ),
+      if (section != 'custom')
+        for (final category in ['Ausrüstung', 'Hygiene']) ...[
+          _title(category),
+          _panel([
+            if (p.missingData(category) > 0)
+              Text(
+                'Von ${_dative(p.missingData(category))} fehlen Angaben.',
+                style: _small.copyWith(color: _rust),
+              ),
+            for (final id in familyProducts.keys.where(
+              (id) => familyCategories[id] == category,
+            ))
+              _equipment(p, id),
+          ]),
+        ],
+      if (section != 'kit') ..._custom(p),
       if (p.local && p.houses.length <= 1)
         _note(
           'Bestätige im Dorfmodus einen Kontakt per QR-Code, um vor Ort mit anderen Haushalten zu planen. Du entscheidest für jede Person, was sie erhält.',
@@ -937,6 +982,9 @@ class _FamilyPageState extends State<FamilyPage> {
     final qty = p.total(id), target = p.target(id);
     final pending = p.total(id, pending: true);
     final missing = math.max<num>(0, target - qty);
+    final hidden =
+        p.sources.isNotEmpty &&
+        p.missingData(familyCategories[id]!) == p.sources.length;
     return InkWell(
       onTap: () => _breakdown(p, familyCategories[id]!, product: id),
       child: Padding(
@@ -947,7 +995,11 @@ class _FamilyPageState extends State<FamilyPage> {
               target > 0 && missing == 0
                   ? Icons.check_circle_outline
                   : Icons.circle_outlined,
-              color: missing > 0 ? _rust : _green,
+              color: hidden
+                  ? _muted
+                  : missing > 0
+                  ? _rust
+                  : _green,
               size: 21,
             ),
             const SizedBox(width: 10),
@@ -960,13 +1012,15 @@ class _FamilyPageState extends State<FamilyPage> {
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                   Text(
-                    '${_fmt(qty)}${target > 0 ? ' von $target' : ''} ${familyUnits[id] ?? ''}${missing > 0 ? ' · ${_fmt(missing)} fehlen' : ''}${pending > 0 ? ' · ${_fmt(pending)} geplant' : ''}',
+                    hidden
+                        ? 'Stand offen${target > 0 ? ' · Bedarf $target ${familyUnits[id] ?? ''}' : ''}'
+                        : '${_fmt(qty)}${target > 0 ? ' von $target' : ''} ${familyUnits[id] ?? ''}${missing > 0 ? ' · ${_fmt(missing)} fehlen' : ''}${pending > 0 ? ' · ${_fmt(pending)} geplant' : ''}',
                     style: _small,
                   ),
                 ],
               ),
             ),
-            if (missing > pending)
+            if (!hidden && missing > pending)
               IconButton(
                 tooltip: '${familyProducts[id]} einplanen',
                 onPressed: busy ? null : () => _buy(id, missing - pending),
@@ -1249,12 +1303,16 @@ class _FamilyPageState extends State<FamilyPage> {
     }
 
     return [
-      _title('Eigene Artikel'),
+      if (section != 'custom') _title('Eigene Artikel'),
       const Text(
         'Gleiche Namen und Einheiten werden zusammengezählt. Ziele gelten nur für diesen Verbund auf deinem Handy.',
         style: _small,
       ),
       const SizedBox(height: 10),
+      if (labels.isEmpty)
+        _note(
+          'Für diese Auswahl sind keine eigenen Artikel sichtbar. Andere Haushalte entscheiden für jeden Artikel einzeln über die Freigabe.',
+        ),
       for (final key in labels.keys) entry(key),
       _button(
         'Eigenen Artikel anlegen',

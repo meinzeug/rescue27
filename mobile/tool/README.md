@@ -11,6 +11,20 @@ flutter pub get
 
 Die Variante `org.rescue27.app.dorf` verbindet sich über HTTPS und WSS mit [rescue.dorfspy.de](https://rescue.dorfspy.de). Die [Anrufe](../../docs/anrufe.md) benötigen für Sprache ein Mikrofon und für Video zusätzlich eine Frontkamera. Der Build setzt `--flavor dorf --dart-define=DORF=true` und erzeugt `build/app/outputs/flutter-apk/app-dorf-release.apk`. Diese Testvariante nutzt den lokalen Android-Debugschlüssel. Ein Firebase-Projekt ist dafür nicht erforderlich. Der Modus `live` weiter unten bezeichnet ausschließlich die alternative Firebase-Konfiguration.
 
+## Offline-Handbuch aktualisieren
+
+Die APK enthält alle sechs JSON-Dateien aus `assets/handbook` sowie die sechs Bildtafeln aus `assets/fieldart`. Beim ersten Zugriff bereitet die App die Suche in einem eigenen Isolat auf. Die drei ursprünglichen Sammlungen bleiben als Grundwissen erhalten. Die drei ergänzenden Dateien lassen sich ohne Netz mit Python erzeugen.
+
+```bash
+python3 tool/handbook_house.py
+python3 tool/handbook_tours.py
+python3 tool/handbook_meals.py
+git diff --exit-code -- assets/handbook
+flutter test --dart-define=DORF=true test/quick_access_test.dart test/preparedness_test.dart test/pantry_jump_test.dart
+```
+
+Bearbeite die Übungen und Rezepte in den Generatoren. Bestehende IDs müssen beim Hinzufügen von Beispielen stabil bleiben, damit persönliche Lesezeichen weiter zum richtigen Inhalt führen. Die Tests prüfen unter anderem Titel, Schrittfolgen, Bildverweise, Direktaufrufe und den Rückweg. Hintergrundquellen und Übungsannahmen müssen bei fachlichen Änderungen separat überprüft werden.
+
 ## Lokale Varianten
 
 ```bash

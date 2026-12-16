@@ -359,10 +359,12 @@ extension _Sections on _TeamDeskState {
             .where(
               (t) =>
                   (assignee == null || assignee == t['uid']) &&
-                  (filter == null ||
-                      (filter == 'Überfällig'
-                          ? _late(t)
-                          : filter == t['status'])),
+                  switch (filter) {
+                    null => true,
+                    'Überfällig' => _late(t),
+                    'Meine' => t['uid'] == repo.uid,
+                    _ => filter == t['status'],
+                  },
             )
             .toList()
           ..sort((a, b) {
@@ -397,7 +399,7 @@ extension _Sections on _TeamDeskState {
       Wrap(
         spacing: 7,
         children: [
-          for (final s in <String?>[null, ...teamStates, 'Überfällig'])
+          for (final s in <String?>[null, 'Meine', ...teamStates, 'Überfällig'])
             ChoiceChip(
               label: Text(s ?? 'Alle'),
               selected: filter == s,

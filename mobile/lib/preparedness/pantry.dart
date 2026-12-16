@@ -9,16 +9,50 @@ import '../server.dart' show dorf, dorfServer;
 import 'barcode.dart';
 export 'sync.dart' show PantryStore;
 
+// A second WebView would own an independent snapshot of the same household.
+// Reserve the profile immediately, including the frame before initState runs.
+final _opening = <String>{};
+final _editors = <String, _PantryScreenState>{};
+
+bool isPantryOpen(String profile) =>
+    _opening.contains(profile) || _editors.containsKey(profile);
+
+/// True means an existing editor handled the request, even if an unfinished
+/// form prevented navigation. Only false permits opening a new editor.
+Future<bool> jumpInPantry(String profile, String page) async {
+  final editor = _editors[profile];
+  if (editor == null) return _opening.contains(profile);
+  await editor._jump(page);
+  return true;
+}
+
+/// Never pop a covering route, e.g. a barcode scanner or sync confirmation.
+Future<bool> closeActivePantry(String profile) async {
+  final editor = _editors[profile];
+  if (editor == null) return !_opening.contains(profile);
+  return editor._back(close: true);
+}
+
 Future<void> showPantry(
   BuildContext context,
   String profile, {
   String page = 'home',
-}) => Navigator.push<void>(
-  context,
-  MaterialPageRoute(
-    builder: (_) => PantryScreen(profile: profile, page: page),
-  ),
-);
+}) async {
+  final editor = _editors[profile];
+  if (editor != null) return editor._jump(page);
+  if (!_opening.add(profile)) return;
+  try {
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(
+        settings: const RouteSettings(name: 'rescue/pantry'),
+        builder: (_) => PantryScreen(profile: profile, page: page),
+      ),
+    );
+  } finally {
+    _opening.remove(profile);
+  }
+}
 
 class PantryScreen extends StatefulWidget {
   const PantryScreen({super.key, required this.profile, this.page = 'home'});
@@ -31,7 +65,7 @@ class _PantryScreenState extends State<PantryScreen> {
   static const asset = 'assets/pantry/index.html';
   WebViewController? web;
   Timer? timeout;
-  bool scanning = false;
+  bool scanning = false, jumping = false;
   bool ready = false, backBusy = false, saving = false;
   String? failure, unsaved;
   int revision = 0;
@@ -39,15 +73,59 @@ class _PantryScreenState extends State<PantryScreen> {
   @override
   void initState() {
     super.initState();
+    _opening.remove(widget.profile);
+    _editors[widget.profile] = this;
     sync?.enter();
     unawaited(_open());
   }
 
   @override
   void dispose() {
+    if (_editors[widget.profile] == this) _editors.remove(widget.profile);
     timeout?.cancel();
     sync?.leave();
     super.dispose();
+  }
+
+  bool get _current => mounted && ModalRoute.of(context)?.isCurrent == true;
+
+  void _hint(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _jump(String page) async {
+    if (!_current || scanning || backBusy || jumping) {
+      _hint('Bitte zuerst die aktuelle Ansicht schließen.');
+      return;
+    }
+    if (!ready || saving || unsaved != null || failure != null) {
+      _hint(
+        unsaved == null
+            ? 'Bitte warte, bis der Vorrat bereit ist.'
+            : 'Bitte speichere zuerst die letzte Änderung.',
+      );
+      return;
+    }
+    jumping = true;
+    try {
+      final result = await web!.runJavaScriptReturningResult(
+        'window.jumpPantry(${jsonEncode(page)})',
+      );
+      if (result.toString() != 'true' && result != 1) {
+        _hint(
+          'Bitte zuerst die aktuelle Eingabe abschließen oder den Dialog schließen.',
+        );
+      }
+    } catch (_) {
+      _hint(
+        'Das Ziel konnte nicht geöffnet werden. Dein Vorrat bleibt geöffnet.',
+      );
+    } finally {
+      jumping = false;
+    }
   }
 
   void _error() {
@@ -260,24 +338,30 @@ class _PantryScreenState extends State<PantryScreen> {
     }
   }
 
-  Future<void> _back({bool close = false}) async {
-    if (backBusy || saving) return;
+  Future<bool> _back({bool close = false}) async {
+    if (!_current || backBusy || saving || scanning || jumping) return false;
     backBusy = true;
+    final before = revision;
     try {
       if (!close && ready) {
         final handled = await web!.runJavaScriptReturningResult(
           'window.rescueBack()',
         );
-        if (handled.toString() == 'true' || handled == 1) return;
+        if (handled.toString() == 'true' || handled == 1) return false;
       }
-      if (!mounted) return;
-      if (unsaved != null) {
+      final draft = close && ready
+          ? await web!.runJavaScriptReturningResult('window.pantryHasDraft()')
+          : false;
+      if (!mounted || !_current || saving || before != revision) return false;
+      if (unsaved != null || draft.toString() == 'true' || draft == 1) {
         final discard = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Text('Änderungen nicht gespeichert'),
-            content: const Text(
-              'Wenn du den Vorrat jetzt schließt, gehen die letzten Änderungen verloren.',
+            title: const Text('Vorrat schließen?'),
+            content: Text(
+              unsaved != null
+                  ? 'Wenn du den Vorrat jetzt schließt, gehen die letzten Änderungen verloren.'
+                  : 'Offene Eingaben und eine noch nicht übernommene Auswahl gehen beim Schließen verloren.',
             ),
             actions: [
               TextButton(
@@ -291,9 +375,22 @@ class _PantryScreenState extends State<PantryScreen> {
             ],
           ),
         );
-        if (discard != true || !mounted) return;
+        if (discard != true ||
+            !mounted ||
+            !_current ||
+            saving ||
+            before != revision) {
+          return false;
+        }
       }
       Navigator.pop(context);
+      if (_editors[widget.profile] == this) _editors.remove(widget.profile);
+      return true;
+    } catch (_) {
+      _hint(
+        'Der Eingabestand konnte nicht geprüft werden. Der Vorrat bleibt geöffnet.',
+      );
+      return false;
     } finally {
       backBusy = false;
     }

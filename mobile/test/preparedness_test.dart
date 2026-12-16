@@ -20,7 +20,7 @@ void main() {
   test(
     'Alle Bereiche, eindeutige Titel, vollständige Anleitungen und Quellen',
     () {
-      expect(library.cards.length, greaterThanOrEqualTo(300));
+      expect(library.cards.length, greaterThanOrEqualTo(5000));
       final ids = <String>{}, titles = <String>{}, bodies = <String>{};
       for (final c in library.cards) {
         expect(ids.add(c.id), isTrue, reason: c.id);
@@ -43,6 +43,68 @@ void main() {
     },
   );
 
+  test('Praxis, Grundwissen und Rezeptideen bleiben getrennt durchsuchbar', () {
+    expect(
+      library.find(collection: 'basics').length,
+      greaterThanOrEqualTo(350),
+    );
+    expect(
+      library.find(collection: 'meals').length,
+      greaterThanOrEqualTo(1500),
+    );
+    expect(
+      library.find(collection: 'practice', area: 'haus').length,
+      greaterThanOrEqualTo(1500),
+    );
+    expect(
+      library.find(collection: 'practice', area: 'wildnis').length,
+      greaterThanOrEqualTo(1500),
+    );
+    expect(
+      library
+          .find(urgentOnly: true)
+          .every((card) => card.collection == 'basics'),
+      isTrue,
+    );
+    for (final kind in collectionLabels.keys) {
+      final c = library.find(collection: kind).last;
+      expect(library.find(query: c.title, limit: 4).first.id, c.id);
+      expect(library.find(marked: {c.id}).single.title, c.title);
+    }
+    expect(library.find(query: 'Wasser', limit: 4), hasLength(4));
+    expect(
+      library.find(query: 'Wasser', limit: 4).toList(),
+      library.find(query: 'Wasser').take(4).toList(),
+    );
+  });
+  testWidgets(
+    'Schnellzugriff öffnet den gewählten Artikel aus dem lokalen Handbuch',
+    (t) async {
+      final card = library.find(collection: 'practice', area: 'wildnis').first;
+      await t.pumpWidget(
+        MaterialApp(
+          theme: rescueTheme(),
+          home: HandbookScreen(
+            profile: 'offline',
+            destination: 'entry:${card.id}',
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(find.text(card.title), findsOneWidget);
+      expect(
+        find.textContaining('Übung mit Beispielsituation'),
+        findsOneWidget,
+      );
+      expect(find.text(card.steps.first), findsOneWidget);
+      await t.pageBack();
+      await t.pumpAndSettle();
+      expect(
+        find.text('${library.cards.length} Wissenskarten'),
+        findsOneWidget,
+      );
+    },
+  );
   test(
     'Alle 54 Motive lassen sich offline aus sechs quadratischen Bildtafeln lesen',
     () async {
@@ -176,7 +238,10 @@ void main() {
       await start();
       expect(find.text('Wohnung'), findsOneWidget);
       final c = library.cards.first;
-      await t.enterText(find.byType(TextField), c.title.substring(0,c.title.length-1));
+      await t.enterText(
+        find.byType(TextField),
+        c.title.substring(0, c.title.length - 1),
+      );
       await t.pumpAndSettle();
       expect(find.text(c.title), findsOneWidget);
       await t.tap(find.text(c.title));

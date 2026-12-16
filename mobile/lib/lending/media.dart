@@ -246,23 +246,32 @@ class _BatchLabelsState extends State<_BatchLabels> {
                 'Wähle die Geräte für deinen A4-Bogen. Die Nummer unterscheidet gleichnamige Geräte.',
                 style: _body,
               ),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton(
-                  onPressed: () => setState(() {
-                    if (selected.length == items.length) {
-                      chosen.clear();
-                    } else {
-                      chosen.addAll(items.map((e) => e['id'] as String));
-                    }
-                  }),
+              if (items.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 20),
                   child: Text(
-                    selected.length == items.length
-                        ? 'Auswahl aufheben'
-                        : 'Alle angezeigten auswählen',
+                    'Noch keine Geräte mit druckbarem Etikett. Trage unter „Meine Geräte“ ein Gerät ein.',
+                    style: _body,
+                  ),
+                )
+              else
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    onPressed: () => setState(() {
+                      if (selected.length == items.length) {
+                        chosen.clear();
+                      } else {
+                        chosen.addAll(items.map((e) => e['id'] as String));
+                      }
+                    }),
+                    child: Text(
+                      selected.length == items.length
+                          ? 'Auswahl aufheben'
+                          : 'Alle angezeigten auswählen',
+                    ),
                   ),
                 ),
-              ),
               for (final item in items)
                 _Plate(
                   padding: 2,

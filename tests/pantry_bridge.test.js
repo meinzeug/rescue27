@@ -39,6 +39,7 @@ function element() {
     get children() { return /<[a-z]/i.test(this.innerHTML) ? [{}] : []; },
     addEventListener() {},
     querySelector() { return null; },
+    querySelectorAll() { return []; },
     classList: { add() {}, remove() {} },
     showModal() { this.open = true; },
     close() { this.open = false; },
@@ -188,6 +189,54 @@ test('a failed native save never falls back to browser storage', () => {
   ui.click('task', ui.context.SUPPLIES.weeks[0].tasks[0].id);
   assert.match(ui.notice.textContent, /Speicher nicht verfügbar/);
   assert.deepEqual(storage.accesses, []);
+});
+
+test('all native pantry keys resolve offline, without saving or reinjecting household data', () => {
+  const storage = browserStorage();
+  const ui = load({storage});
+  assert.equal(ui.context.jumpPantry, undefined);
+  ui.start(household('Eigene Nudeln', 3, 5), 'home');
+  const targets = vm.runInContext('[...pantryTargets.keys(),"calendar","cook"]',ui.context);
+  assert.ok(targets.length >= 70);
+  for (const key of targets) {
+    assert.equal(ui.context.jumpPantry(key),true,key);
+    assert.ok(ui.main.children.length,key);
+    if (ui.sheet.open) assert.equal(ui.context.rescueBack(),true,key);
+    assert.equal(ui.context.rescueBack(),key!=='home',key);
+    assert.match(ui.main.innerHTML,/Mein Haushalt/,key);
+  }
+  for (const key of ['constructor','__proto__','confirmCheckout','newCook','recipe:bad','calendar5']) {
+    assert.equal(ui.context.jumpPantry(key),false,key);
+  }
+  assert.deepEqual(ui.messages,[]);
+  assert.deepEqual(storage.accesses,[]);
+});
+
+test('cold starts and in-place jumps preserve the right step, drafts and filters', () => {
+  const ui=load({storage:browserStorage()});
+  const data=household('Nudeln',3,5);
+  data.cook = {id:'paprika',qty:6,index:2};
+  ui.start(data,'cook');
+  assert.match(ui.main.innerHTML,/Schritt 3 von/);
+  assert.equal(ui.context.jumpPantry('week4'),true);
+  assert.match(ui.main.innerHTML,/class="on" data-action="week" data-id="4"/);
+  ui.context.jumpPantry('own');
+  assert.match(ui.main.innerHTML,/Eigene Artikel/);
+  assert.match(ui.main.innerHTML,/Nudeln/);
+  ui.context.jumpPantry('custom');
+  assert.equal(ui.context.pantryHasDraft(),true);
+  const form=ui.sheet.innerHTML;
+  assert.equal(ui.context.jumpPantry('food'),false);
+  assert.equal(ui.sheet.innerHTML,form);
+  assert.equal(ui.context.rescueBack(),true);
+  assert.equal(ui.context.pantryHasDraft(),false);
+  ui.context.rescueBack();
+  assert.match(ui.main.innerHTML,/Eigene Artikel/);
+  ui.context.rescueBack();
+  assert.match(ui.main.innerHTML,/class="on" data-action="week" data-id="4"/);
+  ui.context.rescueBack();
+  assert.match(ui.main.innerHTML,/Schritt 3 von/);
+  assert.deepEqual(ui.messages,[]);
 });
 
 test('standalone mode loads the original browser key, persists edits and restores them on reload', () => {

@@ -98,6 +98,60 @@ Widget _hint(IconData icon, String message, {bool warn = false}) => _panel([
   ),
 ], color: warn ? _apricot : _mint);
 
+int _deskIndex(String tab) => switch (tab) {
+  'tasks' || 'mine' || 'late' => 1,
+  'map' => 2,
+  'journal' => 3,
+  'members' => 4,
+  _ => 0,
+};
+
+String? _deskFilter(String tab) => switch (tab) {
+  'mine' => 'Meine',
+  'late' => 'Überfällig',
+  _ => null,
+};
+
+// Keep the route, not a second repository or an independent unlock flag.
+// Register synchronously so even a second tap before the first frame reuses it.
+final _desks = Expando<_DeskRoute>();
+
+class _DeskRoute extends MaterialPageRoute<void> {
+  _DeskRoute(this.desk) : target = desk.initialTab, super(builder: (_) => desk);
+
+  final TeamDesk desk;
+  String target;
+  _TeamDeskState? page;
+}
+
+Future<void> showTeamDesk(BuildContext context, TeamDesk desk) async {
+  if (!context.mounted) return;
+  final navigator = Navigator.of(context);
+  final current = _desks[navigator];
+  if (current != null && current.isActive) {
+    // Never switch an existing route between accounts or exercise/live modes.
+    if (current.desk.profile != desk.profile ||
+        !identical(current.desk.mesh, desk.mesh) ||
+        current.desk.gateway != desk.gateway) {
+      return;
+    }
+    if (!current.isCurrent) {
+      navigator.popUntil((r) => identical(r, current) || r.isFirst);
+    }
+    if (!current.isCurrent) return;
+    current.target = desk.initialTab;
+    current.page?._requestTab(current.target);
+    return;
+  }
+  final route = _DeskRoute(desk);
+  _desks[navigator] = route;
+  try {
+    await navigator.push<void>(route);
+  } finally {
+    if (identical(_desks[navigator], route)) _desks[navigator] = null;
+  }
+}
+
 class TeamDesk extends StatefulWidget {
   const TeamDesk({
     super.key,
@@ -107,11 +161,13 @@ class TeamDesk extends StatefulWidget {
     required this.gateway,
     required this.openPlaces,
     required this.openTasks,
+    this.initialTab = 'overview',
   });
   final MeshService mesh;
   final String profile, name;
   final Gateway? gateway;
   final VoidCallback openPlaces, openTasks;
+  final String initialTab;
   static Future<void> erase(String profile) => DeskAccess(profile).erase();
 
   @override
@@ -124,6 +180,8 @@ class _TeamDeskState extends State<TeamDesk> with WidgetsBindingObserver {
   final scroll = ScrollController();
   final mapKey = GlobalKey();
   int tab = 0, generation = 0;
+  late String _pendingTab = widget.initialTab;
+  _DeskRoute? _route;
   bool busy = false, loading = true, unlocked = false, setup = false;
   String? issue, filter, assignee;
   Offset center = const Offset(10.3, 51.25);
@@ -156,6 +214,27 @@ class _TeamDeskState extends State<TeamDesk> with WidgetsBindingObserver {
     });
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route is _DeskRoute && _route == null) {
+      _route = route;
+      route.page = this;
+      _pendingTab = route.target;
+    }
+  }
+
+  void _requestTab(String target) {
+    if (!mounted) return;
+    if (!allowed) {
+      _pendingTab = target;
+      return;
+    }
+    go(_deskIndex(target), status: _deskFilter(target));
+    _activity();
+  }
+
   void _eventsChanged() {
     if (mounted && allowed) setState(() {});
   }
@@ -172,6 +251,7 @@ class _TeamDeskState extends State<TeamDesk> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _route?.page = null;
     generation++;
     idle?.cancel();
     poll?.cancel();
@@ -298,6 +378,11 @@ class _TeamDeskState extends State<TeamDesk> with WidgetsBindingObserver {
       setup = false;
       if (epoch != generation || !repo.canRead) return;
       unlocked = true;
+      // Only a successful PIN and the existing membership checks can consume
+      // a launcher request. An ordinary re-lock still resets to the overview.
+      tab = _deskIndex(_pendingTab);
+      filter = _deskFilter(_pendingTab);
+      _pendingTab = 'overview';
       if (scroll.hasClients) scroll.jumpTo(0);
       _deadline();
       _activity();

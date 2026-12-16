@@ -4,8 +4,9 @@ void openSettings(BuildContext c, VillageSession s) =>
     _push(c, _Settings(session: s));
 
 class _Settings extends StatefulWidget {
-  const _Settings({required this.session});
+  const _Settings({required this.session, this.networkOnly = false});
   final VillageSession session;
+  final bool networkOnly;
   @override
   State<_Settings> createState() => _SettingsState();
 }
@@ -17,7 +18,7 @@ class _SettingsState extends State<_Settings> {
   @override
   void initState() {
     super.initState();
-    load();
+    if (!widget.networkOnly) load();
   }
 
   Future<void> load() async {
@@ -67,46 +68,49 @@ class _SettingsState extends State<_Settings> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Mein Dorf')),
+    appBar: AppBar(
+      title: Text(widget.networkOnly ? 'RESCUE27-Netz' : 'Mein Dorf'),
+    ),
     body: SafeArea(
       child: ListenableBuilder(
         listenable: m,
         builder: (c, _) => ListView(
           padding: const EdgeInsets.fromLTRB(16, 6, 16, 30),
           children: [
-            _box([
-              Text(s.alias, style: Theme.of(c).textTheme.titleLarge),
-              Text(
-                demo
-                    ? 'Lokale Demo · Dieses Handy hat eigene Schlüssel. Rollen im Geräteverleih sind nur Beispieldaten.'
-                    : 'Dein Rufname für bestätigte Funkkontakte.',
-                style: _small,
-              ),
-              if (demo || s.guest)
-                TextButton(
-                  onPressed: rename,
-                  child: const Text('Rufname ändern'),
+            if (!widget.networkOnly)
+              _box([
+                Text(s.alias, style: Theme.of(c).textTheme.titleLarge),
+                Text(
+                  demo
+                      ? 'Lokale Demo · Dieses Handy hat eigene Schlüssel. Rollen im Geräteverleih sind nur Beispieldaten.'
+                      : 'Dein Rufname für bestätigte Funkkontakte.',
+                  style: _small,
                 ),
-              _row(
-                Icons.qr_code_2,
-                'Handys verbinden',
-                'Persönliche QR-Codes vergleichen',
-                () => _pair(c, s),
-              ),
-              _row(
-                Icons.map_outlined,
-                'Karte und Anlaufstelle',
-                'Offline-Orte vorbereiten, Treffpunkt teilen',
-                () => s.map(c),
-              ),
-              _row(
-                Icons.shield_outlined,
-                'Orientierung',
-                'Hilfekarten des BBK',
-                () => openGuide(c, s.profile),
-              ),
-            ]),
-            _title('RESCUE27-Netz'),
+                if (demo || s.guest)
+                  TextButton(
+                    onPressed: rename,
+                    child: const Text('Rufname ändern'),
+                  ),
+                _row(
+                  Icons.qr_code_2,
+                  'Handys verbinden',
+                  'Persönliche QR-Codes vergleichen',
+                  () => _pair(c, s),
+                ),
+                _row(
+                  Icons.map_outlined,
+                  'Karte und Anlaufstelle',
+                  'Offline-Orte vorbereiten, Treffpunkt teilen',
+                  () => s.map(c),
+                ),
+                _row(
+                  Icons.shield_outlined,
+                  'Orientierung',
+                  'Hilfekarten des BBK',
+                  () => openGuide(c, s.profile),
+                ),
+              ]),
+            if (!widget.networkOnly) _title('RESCUE27-Netz'),
             const Text(
               'Nutze Bluetooth und WLAN für verschlüsselte Nachrichten. Freiwillige Zwischenhandys können sie weitertragen, ohne deine Kontakte zu sehen. Bei Internet kann eine freigegebene Brücke helfen.',
               style: _small,
@@ -188,7 +192,7 @@ class _SettingsState extends State<_Settings> {
                   onChanged: (v) => m.configure(boost: v),
                 ),
               ],
-              if (!demo && !s.guest && m.relay)
+              if (!demo && !s.guest && s.mail != null && m.relay)
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   value: s.mail!.bridge.enabled,
@@ -215,7 +219,7 @@ class _SettingsState extends State<_Settings> {
                 style: _small,
               ),
             ]),
-            if (s.mail != null) ...[
+            if (!widget.networkOnly && s.mail != null) ...[
               _title('Freunde einladen'),
               const Text(
                 'Erst wenn beide zustimmen, werden die Handys verbunden. Prüft den angezeigten Code auch persönlich.',
@@ -264,7 +268,7 @@ class _SettingsState extends State<_Settings> {
                 '${_seen(p)} · Testnachricht schreiben',
                 () => _compose(c, s, 'test', target: p.id),
               ),
-            if (s.mode.village) ...[
+            if (!widget.networkOnly && s.mode.village) ...[
               const Divider(height: 30),
               if (!s.guest)
                 OutlinedButton(

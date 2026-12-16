@@ -2,6 +2,22 @@ import 'package:flutter/material.dart';
 import 'controller.dart';
 import 'view.dart';
 
+/// Open the existing household controller. Opening "share" only displays
+/// the review page. Consent still requires the separate selection and save.
+Future<void> showFamily(
+  BuildContext context, {
+  FamilyController? family,
+  String tab = 'plan',
+}) async {
+  if (!context.mounted) return;
+  final controller =
+      family ?? context.getInheritedWidgetOfExactType<FamilyAccess>()?.family;
+  if (controller == null) return;
+  await Navigator.of(context).push<void>(
+    MaterialPageRoute(builder: (_) => FamilyPage(controller, initialTab: tab)),
+  );
+}
+
 class FamilyAccess extends InheritedWidget {
   const FamilyAccess({super.key, required this.family, required super.child});
   final FamilyController? family;
@@ -43,10 +59,7 @@ class FamilyLink extends StatelessWidget {
             style: TextStyle(fontSize: 12),
           ),
           trailing: const Icon(Icons.chevron_right),
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute<void>(builder: (_) => FamilyPage(family)),
-          ),
+          onTap: () => showFamily(context, family: family),
         ),
       ),
     );

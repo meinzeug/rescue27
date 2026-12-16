@@ -13,6 +13,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/services.dart';
 import 'auth.dart';
+import 'energy/view.dart' show showEnergy;
+import 'preparedness/pantry.dart';
+import 'quick_access.dart';
+import 'quick_catalog.dart';
 import 'preparedness/sync.dart';
 import 'preparedness/handbook.dart';
 import 'team/desk.dart';
@@ -118,15 +122,208 @@ ThemeData rescueTheme() {
 }
 
 class RescueApp extends StatefulWidget {
-  const RescueApp({super.key, required this.connected});
+  const RescueApp({super.key, required this.connected, this.guestStore});
+  final MeshStore? guestStore;
   final bool connected;
   @override
   State<RescueApp> createState() => _RescueAppState();
 }
 
 class _RescueAppState extends State<RescueApp> {
-  static const _preloadEnergy = appFlavor == 'dorf' && dorf && !demo && !localBackend;
+  static const _preloadEnergy =
+      appFlavor == 'dorf' && dorf && !demo && !localBackend;
   bool guest = false;
+  String? activeId;
+  QuickRoutes routes = QuickRoutes();
+  GlobalKey<_HomeState> home = GlobalKey<_HomeState>();
+  QuickTarget? afterGuest;
+  bool routing = false;
+
+  void _hint(String text) {
+    final ctx = routes.navigator?.overlay?.context;
+    if (ctx == null || !mounted) return;
+    ScaffoldMessenger.of(ctx)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  Future<void> _navigate(QuickTarget target) async {
+    if (routing || !mounted) return;
+    final owner = routes;
+    final profile = activeId ?? 'guest';
+    final state = home.currentState;
+    final ctx = owner.navigator?.overlay?.context;
+    if (ctx == null) return;
+    routing = true;
+    bool changed() =>
+        !mounted || !identical(owner, routes) || state?.leaving == true;
+    Future<bool> unwind({String? until}) async {
+      if (state?.calls?.busy == true) {
+        _hint(
+          'Das Gespräch bleibt aktiv. Beende es vor dem Wechsel der Betriebsart.',
+        );
+        return false;
+      }
+      final done = await owner.toStart(
+        closeEditor: () => closeActivePantry(profile),
+        protected: () => changed() || state?.calls?.busy == true,
+        until: until,
+      );
+      if (!done && !changed() && owner.top?.settings.name != 'rescue/pantry') {
+        _hint('Schließe bitte zuerst die offene Eingabe.');
+      }
+      return done && !changed() && ctx.mounted;
+    }
+
+    try {
+      final id = target.id;
+      final group = target.group;
+      if (group == QuickGroup.book) {
+        unawaited(showHandbook(ctx, profile, destination: id));
+        return;
+      }
+      if (group == QuickGroup.energy) {
+        unawaited(
+          showEnergy(ctx, profile: profile, tab: id == 'overview' ? null : id),
+        );
+        return;
+      }
+      if ({
+        QuickGroup.pantry,
+        QuickGroup.basket,
+        QuickGroup.kitchen,
+      }.contains(group)) {
+        if (isPantryOpen(profile)) {
+          if (!await unwind(until: 'rescue/pantry')) return;
+          if (await jumpInPantry(profile, id)) return;
+        }
+        if (!changed() && ctx.mounted) {
+          unawaited(showPantry(ctx, profile, page: id));
+        }
+        return;
+      }
+      if (target.requiresAccount && (activeId == null || guest)) {
+        _hint(
+          'Für diesen Bereich brauchst du ein angemeldetes Konto. Deine lokalen Inhalte bleiben verfügbar.',
+        );
+        return;
+      }
+      if (state == null) {
+        if (!await unwind()) return;
+        if (group == QuickGroup.core && id == 'account') return;
+        setState(() {
+          afterGuest = target;
+          guest = true;
+        });
+        return;
+      }
+      if (state.session == null || state.failure != null) {
+        _hint(
+          'Der lokale Speicher ist noch nicht bereit. Handbuch und Vorräte kannst du direkt öffnen.',
+        );
+        return;
+      }
+      if (group == QuickGroup.family) {
+        if (state.family == null) {
+          _hint('Die Familienübersicht ist noch nicht verfügbar.');
+          return;
+        }
+        unawaited(showFamily(ctx, family: state.family, tab: id));
+        return;
+      }
+      if (group == QuickGroup.core && id == 'calls') {
+        final phone = state.calls;
+        if (phone == null) {
+          _hint('Telefonie ist auf diesem Gerät nicht verfügbar.');
+          return;
+        }
+        unawaited(phone.loadFriends());
+        unawaited(
+          Navigator.push<void>(
+            ctx,
+            MaterialPageRoute(builder: (_) => CallBook(phone)),
+          ),
+        );
+        return;
+      }
+      if (group == QuickGroup.core && id == 'settings') {
+        openSettings(ctx, state.session!);
+        return;
+      }
+      if (group == QuickGroup.team) {
+        if (isPantryOpen(profile) && !await unwind()) return;
+        if (!ctx.mounted || changed()) return;
+        state.session!.desk(
+          ctx,
+          () => unawaited(
+            _navigate(
+              const QuickTarget(QuickGroup.village, 'tasks', 'Dorfaufgaben'),
+            ),
+          ),
+          tab: id,
+        );
+        return;
+      }
+      if (!await unwind() || !state.mounted) return;
+      if (group == QuickGroup.core && id == 'account') {
+        if (guest) {
+          if (state.mode.village) await state.leave();
+          if (!changed() && !state.mode.village) setState(() => guest = false);
+        } else {
+          state.profile();
+        }
+        return;
+      }
+      if (group == QuickGroup.core && id == 'normal') {
+        if (state.mode.village) await state.leave();
+        if (state.mounted && !state.mode.village) {
+          state.lendingKey.currentState?.openShortcut(LendingShortcut.home);
+        }
+        return;
+      }
+      if (group == QuickGroup.lending) {
+        if (state.mode.village) await state.catalog();
+        await WidgetsBinding.instance.endOfFrame;
+        if (!changed()) {
+          state.lendingKey.currentState?.openShortcut(
+            LendingShortcut.values.byName(id),
+          );
+        }
+        return;
+      }
+      if (group == QuickGroup.village) {
+        if (!state.mode.village) unawaited(state.village());
+        await WidgetsBinding.instance.endOfFrame;
+        if (!changed()) {
+          state.villageKey.currentState?.openShortcut(
+            VillageShortcut.values.byName(id),
+          );
+        }
+      }
+    } catch (_) {
+      if (!changed()) {
+        _hint(
+          'Das Ziel konnte nicht geöffnet werden. Versuche es noch einmal.',
+        );
+      }
+    } finally {
+      routing = false;
+    }
+  }
+
+  Future<void> _switchMode() => _navigate(
+    home.currentState?.mode.village == true
+        ? const QuickTarget(QuickGroup.core, 'normal', 'Normalbetrieb')
+        : const QuickTarget(QuickGroup.village, 'home', 'Krisenmodus'),
+  );
+
+  void _ready() {
+    final target = afterGuest;
+    afterGuest = null;
+    if (!mounted || target == null || !guest) return;
+    unawaited(_navigate(target));
+  }
+
   User? user;
   StreamSubscription<User?>? auth;
   StreamSubscription<Uri>? links;
@@ -184,8 +381,22 @@ class _RescueAppState extends State<RescueApp> {
         : demo
         ? 'demo'
         : serverUser?.uid ?? user?.uid;
+    if (activeId != id) {
+      activeId = id;
+      routes = QuickRoutes();
+      home = GlobalKey<_HomeState>();
+      if (!guest) afterGuest = null;
+    }
     return MaterialApp(
       key: ValueKey(id),
+      navigatorObservers: [routes],
+      builder: (context, child) => QuickAccessLayer(
+        routes: routes,
+        hasAccount: id != null && !guest,
+        onOpen: _navigate,
+        onSwitch: _switchMode,
+        child: child!,
+      ),
       debugShowCheckedModeBanner: false,
       title: 'RESCUE27',
       theme: rescueTheme(),
@@ -198,6 +409,12 @@ class _RescueAppState extends State<RescueApp> {
               guest: () => setState(() => guest = true),
             )
           : Home(
+              key: home,
+              routes: routes,
+              onReady: _ready,
+              guestStore: widget.guestStore,
+              guestStartsInVillage:
+                  afterGuest == null || afterGuest?.group == QuickGroup.village,
               profile: id,
               user: user,
               serverUser: guest ? null : serverUser,
@@ -212,12 +429,20 @@ class Home extends StatefulWidget {
   const Home({
     super.key,
     required this.profile,
+    this.routes,
+    this.onReady,
     this.user,
     this.serverUser,
     required this.guest,
+    this.guestStore,
+    this.guestStartsInVillage = true,
     required this.exitGuest,
   });
   final String profile;
+  final MeshStore? guestStore;
+  final bool guestStartsInVillage;
+  final QuickRoutes? routes;
+  final VoidCallback? onReady;
   final User? user;
   final DorfUser? serverUser;
   final bool guest;
@@ -227,6 +452,8 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> with WidgetsBindingObserver {
+  final villageKey = GlobalKey<VillageState>();
+  final lendingKey = GlobalKey<LendingHomeState>();
   final mode = Mode(
     down: const Duration(
       seconds: int.fromEnvironment('OFFLINE_SECONDS', defaultValue: 60),
@@ -271,16 +498,20 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
               ? 'Handy ${1000 + Random.secure().nextInt(9000)}'
               : displayName);
       await vault.write(key: '${pref}alias', value: alias);
-      mode.manual =
-          widget.guest || await vault.read(key: '${pref}manual') == 'yes';
+      mode.manual = widget.guest
+          ? widget.guestStartsInVillage
+          : await vault.read(key: '${pref}manual') == 'yes';
       mode.automatic =
-          !mode.manual && await vault.read(key: '${pref}auto') == 'yes';
+          !widget.guest &&
+          !mode.manual &&
+          await vault.read(key: '${pref}auto') == 'yes';
       // A broken pantry snapshot must never prevent access to the village.
       try {
         await PantryStore.read(widget.profile);
       } catch (_) {}
       if (!mounted) return;
       final service = await MeshService.open(
+        store: widget.guest || demo ? widget.guestStore : null,
         profile: widget.profile,
         name: alias,
       );
@@ -360,6 +591,10 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
         session = s;
         failure = null;
       });
+      widget.routes?.crisis.value = mode.village;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.onReady?.call();
+      });
       await s.resumeRadio();
       if (!mounted) return;
       timer = Timer.periodic(const Duration(seconds: 10), (_) => tick());
@@ -417,7 +652,8 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
 
   void refresh() {
     if (!mounted) return;
-    Navigator.of(context).popUntil((route) => route.isFirst);
+    // A background connectivity change must not dismiss a form or an active guide.
+    widget.routes?.crisis.value = mode.village;
     setState(() {});
   }
 
@@ -508,15 +744,12 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     }
     leaving = true;
     try {
-      await session!.end();
       mode.leave();
+      refresh();
+      await session!.end();
       await vault.write(key: '${pref}manual', value: 'no');
       await vault.write(key: '${pref}auto', value: 'no');
-      if (widget.guest) {
-        widget.exitGuest();
-      } else {
-        refresh();
-      }
+      if (mounted) refresh();
     } finally {
       leaving = false;
     }
@@ -708,6 +941,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
           children: [
             if (!widget.guest)
               LendingHome(
+                key: lendingKey,
                 active: !mode.village,
                 userId: widget.profile,
                 name: displayName,
@@ -719,9 +953,13 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                 onDemoName: (v) => displayName = v,
               )
             else
-              const SizedBox.shrink(),
+              _GuestHome(
+                profile: widget.profile,
+                onVillage: village,
+                onLogin: widget.exitGuest,
+              ),
             if (mode.village)
-              Village(session: session!)
+              Village(key: villageKey, session: session!)
             else
               const SizedBox.shrink(),
           ],
@@ -729,4 +967,57 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
       ),
     );
   }
+}
+
+class _GuestHome extends StatelessWidget {
+  const _GuestHome({
+    required this.profile,
+    required this.onVillage,
+    required this.onLogin,
+  });
+  final String profile;
+  final VoidCallback onVillage, onLogin;
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: const Text('RESCUE27'),
+      actions: [
+        const PhoneButton(),
+        IconButton(
+          tooltip: 'Zur Anmeldung',
+          onPressed: onLogin,
+          icon: const Icon(Icons.person_outline),
+        ),
+      ],
+    ),
+    body: SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(18, 16, 18, 40),
+        children: [
+          Text(
+            'Normalbetrieb',
+            style: Theme.of(
+              context,
+            ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 6),
+          const Text('Gastprofil · Deine Daten bleiben auf diesem Handy.'),
+          const SizedBox(height: 18),
+          PreparednessLinks(profile),
+          const FamilyLink(),
+          const SizedBox(height: 18),
+          FilledButton.icon(
+            onPressed: onVillage,
+            icon: const Icon(Icons.hub_outlined),
+            label: const Text('Krisenmodus öffnen'),
+          ),
+          const SizedBox(height: 10),
+          const Text(
+            'Du kannst in jeder Ansicht vom linken Rand nach rechts wischen, um den Modus zu wechseln.',
+          ),
+          TextButton(onPressed: onLogin, child: const Text('Zur Anmeldung')),
+        ],
+      ),
+    ),
+  );
 }

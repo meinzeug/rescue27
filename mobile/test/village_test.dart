@@ -2,10 +2,12 @@ import 'dart:typed_data';
 import 'package:app/mesh/mesh.dart';
 import 'package:app/village/coordination.dart';
 import 'package:app/village/mode.dart';
+import 'package:app/village/places.dart' show PlacesPage;
 import 'package:app/village/village.dart';
 import 'package:app/cloud.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:pinenacl/x25519.dart' show PineNaClUtils;
 import 'package:cloud_functions/cloud_functions.dart';
 
@@ -198,6 +200,97 @@ void main() {
       isEmpty,
     );
   });
+  testWidgets(
+    'Schnellzugriff bleibt im Gastmodus ohne Senden, Kopplung oder Ortung',
+    (t) async {
+      FlutterSecureStorage.setMockInitialValues({});
+      await t.runAsync(PlacesPage.prepareMap);
+      final mesh = await phone('Gast');
+      final key = GlobalKey<VillageState>();
+      await t.pumpWidget(
+        MaterialApp(
+          home: Village(
+            key: key,
+            session: VillageSession(
+              profile: 'gast',
+              mesh: mesh,
+              alias: 'Gast',
+              mail: null,
+              mode: Mode()..enter(),
+              inventory: () => [],
+              showCatalog: () {},
+              leave: () async {},
+              guest: true,
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      Future<void> open(VillageShortcut target) async {
+        key.currentState!.openShortcut(target);
+        await t.pumpAndSettle();
+        expect(t.takeException(), isNull);
+      }
+
+      await open(VillageShortcut.desk);
+      expect(find.text('Dorfmodus'), findsOneWidget);
+      await open(VillageShortcut.urgentTasks);
+      expect(
+        t
+            .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Dringend · 0'))
+            .selected,
+        isTrue,
+      );
+      await open(VillageShortcut.home);
+      for (final (target, title) in [
+        (VillageShortcut.help, 'Brauche Hilfe'),
+        (VillageShortcut.urgent, 'Dringende Bitte'),
+        (VillageShortcut.write, 'Nachricht'),
+        (VillageShortcut.testMessage, 'OFFLINE-TEST'),
+        (VillageShortcut.fieldTest, 'Funkprobe'),
+        (VillageShortcut.network, 'RESCUE27-Netz'),
+        (VillageShortcut.pairing, 'Handys verbinden'),
+        (VillageShortcut.locations, 'Ort teilen'),
+        (VillageShortcut.meeting, 'Ort teilen'),
+        (VillageShortcut.helpPoint, 'Örtliche Anlaufstelle'),
+      ]) {
+        await open(target);
+        expect(find.text(title), findsWidgets, reason: target.name);
+        if (target == VillageShortcut.locations) {
+          expect(find.text('Einmal orten'), findsOneWidget);
+          expect(
+            t
+                .widget<ChoiceChip>(
+                  find.widgetWithText(ChoiceChip, 'Grober Bereich'),
+                )
+                .selected,
+            isTrue,
+          );
+        }
+        if (target == VillageShortcut.meeting) {
+          expect(
+            t
+                .widget<ChoiceChip>(
+                  find.widgetWithText(ChoiceChip, 'Treffpunkt'),
+                )
+                .selected,
+            isTrue,
+          );
+        }
+        if (target == VillageShortcut.pairing) {
+          expect(find.text('Persönlichen QR zeigen'), findsOneWidget);
+        }
+        Navigator.of(key.currentContext!).popUntil((route) => route.isFirst);
+        await t.pumpAndSettle();
+      }
+      expect(mesh.events, isEmpty);
+      expect(mesh.pendingPackets, isEmpty);
+      expect(mesh.peers, isEmpty);
+      expect(mesh.active, isFalse);
+      await t.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
   testWidgets(
     'Kleines Display, keine automatische Nachricht, kein Zugriff ohne Empfänger',
     (t) async {

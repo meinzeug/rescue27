@@ -26,6 +26,23 @@ part 'friends.dart';
 
 final pendingInvitation = ValueNotifier<String?>(null);
 
+enum LendingShortcut {
+  home,
+  search,
+  mine,
+  addDevice,
+  labels,
+  loans,
+  requests,
+  borrowed,
+  lent,
+  friends,
+  invite,
+  enterCode,
+  scan,
+  profile,
+}
+
 class LendingHome extends StatefulWidget {
   const LendingHome({
     super.key,
@@ -49,10 +66,10 @@ class LendingHome extends StatefulWidget {
   @visibleForTesting
   final LendingController? controller;
   @override
-  State<LendingHome> createState() => _LendingHomeState();
+  LendingHomeState createState() => LendingHomeState();
 }
 
-class _LendingHomeState extends State<LendingHome> with WidgetsBindingObserver {
+class LendingHomeState extends State<LendingHome> with WidgetsBindingObserver {
   late final c =
       widget.controller ??
       LendingController(
@@ -62,16 +79,141 @@ class _LendingHomeState extends State<LendingHome> with WidgetsBindingObserver {
         demo: const bool.fromEnvironment('DEMO') && widget.demo,
       );
   final _text = TextEditingController();
+  final _scroll = ScrollController();
+  bool _searchOnly = false;
   Timer? _timer, _typing;
   int tab = 0;
   String loanFilter = 'Alle';
-  void _select(int selected, [String label = 'Alle']) {
+  void _select(int selected, [String label = 'Alle', bool searchOnly = false]) {
     FocusScope.of(context).unfocus();
     setState(() {
       tab = selected;
       loanFilter = label;
+      _searchOnly = searchOnly;
     });
     if (selected != 0 && !c.demo) unawaited(c.refresh());
+  }
+
+  void _home() {
+    _typing?.cancel();
+    _text.clear();
+    _select(0);
+    if (c.query.isNotEmpty) unawaited(c.refresh(search: ''));
+  }
+
+  /// Reuse the active controller, including its offline cache and access checks.
+  void openShortcut(LendingShortcut target) {
+    if (!mounted || !widget.active) return;
+    switch (target) {
+      case LendingShortcut.home:
+        _home();
+      case LendingShortcut.search:
+        _select(0, 'Alle', true);
+      case LendingShortcut.mine ||
+          LendingShortcut.addDevice ||
+          LendingShortcut.labels:
+        _select(2);
+        if (target == LendingShortcut.addDevice && c.ready) {
+          _edit(context, c);
+        } else if (target == LendingShortcut.labels) {
+          _labels();
+        }
+      case LendingShortcut.loans:
+        _select(1);
+      case LendingShortcut.requests:
+        _select(1, 'Anfragen');
+      case LendingShortcut.borrowed:
+        _select(1, 'Geliehen');
+      case LendingShortcut.lent:
+        _select(1, 'Verliehen');
+      case LendingShortcut.friends ||
+          LendingShortcut.invite ||
+          LendingShortcut.enterCode:
+        _select(3);
+        if (target == LendingShortcut.invite) _codeOptions(invite: true);
+        if (target == LendingShortcut.enterCode) _enterCode(context, c);
+      case LendingShortcut.scan:
+        _select(0, 'Alle', true);
+        _codeOptions(invite: false);
+      case LendingShortcut.profile:
+        widget.openProfile();
+        return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _scroll.hasClients) _scroll.jumpTo(0);
+    });
+  }
+
+  void _labels() => Navigator.push<void>(
+    context,
+    MaterialPageRoute(builder: (_) => _BatchLabels(c)),
+  );
+
+  // Both entry points need a second, explicit choice before creating a code
+  // or asking Android for camera access.
+  Future<void> _codeOptions({required bool invite}) async {
+    final chosen = await showModalBottomSheet<LendingShortcut>(
+      context: context,
+      showDragHandle: true,
+      useSafeArea: true,
+      isScrollControlled: true,
+      builder: (sheet) => SafeArea(
+        child: ListView(
+          padding: _inset,
+          shrinkWrap: true,
+          children: [
+            Text(invite ? 'Freund einladen' : 'Code scannen', style: _large),
+            _gap,
+            Text(
+              invite
+                  ? 'Erstelle einen persönlichen Code oder nutze eine Einladung, die du erhalten hast.'
+                  : 'Scanne ein Geräteetikett oder eine Einladung. Du kannst die Nummer auch selbst eingeben.',
+              style: _body,
+            ),
+            _largeGap,
+            if (invite)
+              ListenableBuilder(
+                listenable: c,
+                builder: (_, _) => FilledButton.icon(
+                  onPressed: !c.ready || c.busy
+                      ? null
+                      : () => Navigator.pop(sheet, LendingShortcut.invite),
+                  icon: const Icon(Icons.person_add_alt_1_outlined),
+                  label: const Text('Einladungscode erstellen'),
+                ),
+              ),
+            ListTile(
+              leading: const Icon(Icons.qr_code_scanner),
+              title: const Text('Kamera öffnen'),
+              onTap: () => Navigator.pop(sheet, LendingShortcut.scan),
+            ),
+            ListTile(
+              leading: const Icon(Icons.keyboard_alt_outlined),
+              title: const Text('Freundescode eingeben'),
+              onTap: () => Navigator.pop(sheet, LendingShortcut.enterCode),
+            ),
+            if (!invite)
+              ListTile(
+                leading: const Icon(Icons.search),
+                title: const Text('Gerätenummer suchen'),
+                onTap: () => Navigator.pop(sheet, LendingShortcut.search),
+              ),
+            TextButton(
+              onPressed: () => Navigator.pop(sheet),
+              child: const Text('Abbrechen'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || !widget.active || chosen == null) return;
+    if (chosen == LendingShortcut.scan) {
+      await _scan();
+    } else if (chosen == LendingShortcut.invite) {
+      await _invite(context, c);
+    } else {
+      openShortcut(chosen);
+    }
   }
 
   bool foreground = true;
@@ -150,6 +292,7 @@ class _LendingHomeState extends State<LendingHome> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     c.removeListener(_changed);
     if (widget.controller == null) c.dispose();
+    _scroll.dispose();
     _text.dispose();
     super.dispose();
   }
@@ -241,13 +384,13 @@ class _LendingHomeState extends State<LendingHome> with WidgetsBindingObserver {
       padding: const EdgeInsets.fromLTRB(19, 12, 10, 8),
       child: Row(
         children: [
-          if (tab == 0)
+          if (tab == 0 && !_searchOnly)
             const CustomPaint(size: Size.square(37), painter: _Mark())
           else
             IconButton(
               tooltip: 'Zur Startseite',
               icon: const Icon(Icons.arrow_back),
-              onPressed: () => _select(0),
+              onPressed: _home,
             ),
           const SizedBox(width: 9),
           if (!largeText)
@@ -624,10 +767,7 @@ class _LendingHomeState extends State<LendingHome> with WidgetsBindingObserver {
         if (c.own.isNotEmpty) ...[
           _gap,
           OutlinedButton.icon(
-            onPressed: () => Navigator.push<void>(
-              context,
-              MaterialPageRoute(builder: (_) => _BatchLabels(c)),
-            ),
+            onPressed: _labels,
             icon: const Icon(Icons.print_outlined),
             label: const Text('Etiketten drucken'),
           ),
@@ -662,16 +802,10 @@ class _LendingHomeState extends State<LendingHome> with WidgetsBindingObserver {
             )
             .length;
     return PopScope(
-      canPop: !widget.active || tab == 0 && _text.text.isEmpty,
+      canPop: !widget.active || tab == 0 && !_searchOnly && _text.text.isEmpty,
       onPopInvokedWithResult: (popped, _) {
         if (popped || !widget.active) return;
-        if (tab != 0) {
-          _select(0);
-        } else if (_text.text.isNotEmpty) {
-          _typing?.cancel();
-          setState(_text.clear);
-          c.refresh(search: '');
-        }
+        _home();
       },
       child: Scaffold(
         backgroundColor: _cream,
@@ -733,13 +867,16 @@ class _LendingHomeState extends State<LendingHome> with WidgetsBindingObserver {
                     child: RefreshIndicator(
                       onRefresh: () => c.ready ? c.refresh() : c.start(),
                       child: ListView(
+                        controller: _scroll,
                         key: PageStorageKey(
-                          'lending/${c.uid}/$tab/$loanFilter',
+                          'lending/${c.uid}/$tab/$loanFilter/$_searchOnly',
                         ),
                         physics: const AlwaysScrollableScrollPhysics(),
                         padding: const EdgeInsets.fromLTRB(19, 19, 19, 42),
                         children: [
-                          if (tab == 0 && _text.text.isEmpty) ...[
+                          if (tab == 0 &&
+                              !_searchOnly &&
+                              _text.text.isEmpty) ...[
                             PreparednessLinks(widget.userId),
                             const FamilyLink(),
                             if (c.ready) _shortcuts(),

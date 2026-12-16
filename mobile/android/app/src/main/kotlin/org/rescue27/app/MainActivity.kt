@@ -66,6 +66,26 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    // Leave the rest of Android's back gesture untouched. Only the marked
+    // middle section of the left edge belongs to the mode switch.
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val root = window.decorView
+            root.addOnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
+                val density = view.resources.displayMetrics.density
+                val center = view.height / 2
+                val half = (84 * density).toInt().coerceAtMost(center)
+                val width = (32 * density).toInt().coerceAtMost(view.width)
+                if (width > 0 && half > 0) {
+                    view.systemGestureExclusionRects = listOf(
+                        android.graphics.Rect(0, center - half, width, center + half)
+                    )
+                }
+            }
+        }
+    }
+
     override fun onStart() {
         super.onStart()
         visible = true

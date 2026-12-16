@@ -20,11 +20,19 @@
 
 Wer in der Nähe hat eine geladene Powerbank? Wer kann der Nachbarin einen Kanister Wasser bringen? Wie kommt eine Nachricht an, wenn zwei Handys zu unterschiedlichen Zeiten am selben Ort sind?
 
-Mit **RESCUE27 2.6** planen mehrere Haushalte gemeinsam, was sie anschaffen und im Ernstfall mitbringen. Eine optionale Checkliste nach BBK-Empfehlungen und die neue Energielage ergänzen Vorrat, Barcodescanner, Geräteverleih, Nachrichten, Sprach- und Videoanrufe. Die 350 bebilderten Anleitungen für Wohnung, Haus und Wildnis liegen direkt auf dem Handy.
+Mit **RESCUE27 2.7** planen mehrere Haushalte gemeinsam, was sie anschaffen und im Ernstfall mitbringen. Eine optionale Checkliste nach BBK-Empfehlungen und die neue Energielage ergänzen Vorrat, Barcodescanner, Geräteverleih, Nachrichten, Sprach- und Videoanrufe. Das [Offline-Handbuch](#das-handbuch-ohne-netz) enthält 5.110 bebilderte Wissenskarten. Es ist im Normalbetrieb und im Krisenmodus verfügbar, auch ohne Anmeldung.
 
 ## Direkt zur passenden Ansicht
 
 [![Vorratsansicht mit Schnellzugriff und anklickbaren Reichweiten eines Testhaushalts](docs/bilder/RESCUE27-Webnavigation.png)](https://rescue.dorfspy.de/#pantry?tab=stock)
+
+**In der APK** bleibt die Leiste über der jeweiligen Ansicht stehen. Mit **Schnellzugriff** erreichst du 145 Ziele in zehn Bereichen. Suche zum Beispiel nach „Wasser“. Du kannst direkt zur Bestandsanzeige, zur BBK-Checkliste oder zu einem passenden Handbucheintrag springen. Der Suchindex liegt auf dem Gerät. Für neue Serverdaten, private Geräteangebote und Teamrollen gelten die jeweiligen Zugangsbedingungen.
+
+| Normalbetrieb als Gast | Schnellzugriff | Krisenmodus |
+|:---:|:---:|:---:|
+| <img src="docs/bilder/RESCUE27-Normalbetrieb.png" alt="Normalbetrieb ohne Konto mit Handbuch und Vorräten" width="216"> | <img src="docs/bilder/RESCUE27-Schnellzugriff.png" alt="Schnellzugriff mit Suche und Bereichen" width="216"> | <img src="docs/bilder/RESCUE27-Dorfmodus.png" alt="Krisenansicht mit Sicherheitsfrage und Hilfefunktionen" width="216"> |
+
+**Vom linken Rand nach rechts wischen** wechselt zwischen Normalbetrieb und Krisenmodus. Starte an der kleinen Markierung in der Mitte des linken Randes. Alternativ tippst du oben links auf **Normal** oder **Krise**. Der Wechsel versendet keine Hilfenachricht. Aktive Gespräche, offene Bestätigungen und ungespeicherte Eingaben können einen Zwischenschritt erfordern.
 
 Im Web öffnet **Schnellzugriff** mit **Strg + K** oder **⌘ + K** die Suche nach Funktionen. Tippe etwa „Prüftermine“ oder „Gasspeicher“ ein und bestätige mit der Eingabetaste. Die folgenden Links öffnen nach der Anmeldung den jeweiligen Bereich im eigenen Konto.
 
@@ -49,7 +57,7 @@ Auf der Startseite kannst du die APK ohne Anmeldung herunterladen. Im Browser w�
 
 Ein bestehendes Passwortkonto bleibt eigenständig. Um weiter auf dessen Vorrat zuzugreifen, melde dich mit Benutzername und Passwort an. Auch das Gastprofil bleibt getrennt. Für die erste Google-Anmeldung brauchst du Internet und auf Android die Google Play-Dienste. Bereits lokal gespeicherte Inhalte sind weiterhin offline verfügbar.
 
-**Testversion 2.6.0 für Android ab 8.0.** Die APK nutzt das bisherige Testzertifikat der Dorfspy-Variante. Für Updates muss die Signatur übereinstimmen. [Installation und Konten](docs/einstieg.md) · [Datenschutzhinweise](https://rescue.dorfspy.de/datenschutz.html)
+**Testversion 2.7.0 für Android ab 8.0.** Die APK nutzt das bisherige Testzertifikat der Dorfspy-Variante. Für Updates muss die Signatur übereinstimmen. [Installation und Konten](docs/einstieg.md) · [Datenschutzhinweise](https://rescue.dorfspy.de/datenschutz.html)
 
 ## Energielage
 
@@ -142,11 +150,18 @@ Im Browser und der Android-App gilt dasselbe Konto. Bei einem Konflikt zeigt die
 
 ## Das Handbuch ohne Netz
 
-<img src="docs/bilder/RESCUE27-Handbuch.png" width="188" align="right" alt="Start des Offline-Handbuchs mit 350 Anleitungen">
+<img src="docs/bilder/RESCUE27-Handbuch.png" width="188" align="right" alt="Start des Offline-Handbuchs mit 5.110 Wissenskarten">
 
-**113 Anleitungen für die Wohnung, 117 für das Haus und 120 für die Wildnis** sind direkt im Android-Paket enthalten. Die Suche, die Ansicht für akute Situationen und persönliche Lesezeichen funktionieren auch im Gastprofil.
+**5.110 Karten** stehen nach der Installation ohne weiteren Download zur Verfügung. Tippe im Normalbetrieb oder im Dorfmodus auf „Handbuch“. Über „Akute Situationen“ gelangst du direkt zu 22 dringenden Themen. Die Suche und die persönliche Merkliste funktionieren auch im Gastprofil.
 
-Jede Anleitung hat drei Schritte, einen Tipp und einen Quellenhinweis. 54 wiederverwendbare [Illustrationen](docs/handbuch-bildquellen.md) begleiten die Schritte. Die Illustrationen dienen zur Orientierung. Für das Öffnen externer Quellen ist Internet notwendig. Die Sammlung wurde nicht unabhängig fachlich freigegeben.
+| Sammlung | Umfang und Aufbau |
+| --- | --- |
+| Grundwissen | 350 Anleitungen zu Wohnung, Haus und Wildnis |
+| Vorsorge zu Hause | 1.600 Übungen zu 160 Beispielsituationen, etwa zur Familienabsprache und zum Verstehen von Warnmeldungen |
+| Unterwegs | 1.560 Aufgaben zu 120 fiktiven Tourensituationen, unter anderem zu Orientierung, Zeit und Ausrüstung |
+| Vorratsküche | 1.600 Rezeptvarianten aus 80 Grundzubereitungen mit jeweils 20 passenden Zutatenvarianten |
+
+Jede Karte zeigt drei Schritte, einen Tipp und einen Quellenhinweis. 54 wiederverwendbare [Illustrationen](docs/handbuch-bildquellen.md) helfen bei der Orientierung. Die neuen Übungen und Rezeptvarianten entstehen aus themenspezifischen Vorlagen. Die Quellen geben Hintergrundinformationen. Die Beispiele stammen von RESCUE27 und sind keine amtlichen Anweisungen. Eine unabhängige fachliche Prüfung der gesamten Sammlung und Kochtests für jede Variante stehen aus. Externe Links benötigen Internet.
 
 Teste den Ernstfall schon vorher. Schalte WLAN und mobile Daten aus, öffne das Handbuch und suche nach „Stromausfall“. Speichere die relevanten Anleitungen und bespreche die Aufgaben mit den Personen in deinem Haushalt.
 
@@ -215,7 +230,7 @@ sequenceDiagram
 
 Alex und Carla bestätigen sich persönlich. Das Zwischenhandy kann eine verschlossene Kopie freiwillig weitertragen, ohne die beiden zu kennen. Es sieht keine Nachrichtentexte. Zeit und Größe der Übertragung können sichtbar bleiben. Die [Netzdokumentation](docs/netz.md) erläutert Speichergrenzen, Schlüssel und die optionale Internetbrücke.
 
-## Teststand 2.6 und Grenzen
+## Teststand 2.7 und Grenzen
 
 | Bereich | Geprüft und noch offen |
 | --- | --- |

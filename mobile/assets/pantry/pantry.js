@@ -25,6 +25,7 @@ function stockPage() {
     `<section class="banner stockbanner"><button type="button" class="stock-value" data-action="calculations"><strong>${days(s.days)}</strong><small>ohne Strom ${icon('chevron-right',13)}</small></button>
       <button type="button" class="stock-value" data-action="cooked"><strong>${portions(s.portions)}</strong><small>vorgekocht ${icon('chevron-right',13)}</small></button>${ib('calculations', 'info', 'Reichweite verstehen', '', 'plain')}</section>
     ${stockSummary(s)}
+    ${view.scope === 'own' ? focusNotice('Eigene Artikel') : ''}
     ${view.bbkItem ? focusNotice(bbk.item(view.bbkItem).name) : ''}
     ${bbk.entry()}
     ${searchBox('Vorrat durchsuchen')}${chips(['Alle', 'Bald fällig', ...categories])}

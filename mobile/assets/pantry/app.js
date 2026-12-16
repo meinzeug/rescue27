@@ -223,9 +223,11 @@ if (embedded) {
   // Start only once, after the correct profile has been read successfully.
   window.startPantry = (saved, page) => {
     if (saved !== null) Object.assign(state, saved);
-    view = page === 'bbk' ? bbk.initial() : { page: ['home', 'plan', 'stock', 'shop', 'recipes', 'guide', 'gear'].includes(page) ? page : 'home' };
-    render(0);
+    openPantryTarget(page, true);
     delete window.startPantry;
+    window.jumpPantry = key => openPantryTarget(key);
+    window.pantryHasDraft = () => pantryDraftOpen() || !!view.chosen?.size ||
+      historyStack.some(entry => !!entry.view.chosen?.size);
     return document.getElementById('main').children.length > 0;
   };
 } else {
@@ -235,7 +237,7 @@ if (embedded) {
 }
 let lastDate = M.localDate();
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && lastDate !== M.localDate() && !sheet.open) {
+  if (!document.hidden && lastDate !== M.localDate() && !pantryDraftOpen()) {
     lastDate = M.localDate();
     render();
   }
