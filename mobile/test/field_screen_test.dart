@@ -63,6 +63,7 @@ void main() {
       addTearDown(t.view.resetDevicePixelRatio);
       final m = await phone('Übung A'), other = await phone('Übung B');
       await trust(m, other);
+      var inviteOpened = 0;
       final session = VillageSession(
         profile: 'exercise',
         alias: 'Übung A',
@@ -73,6 +74,9 @@ void main() {
         showCatalog: () {},
         leave: () async {},
         guest: false,
+        inviteFriend: (_) async {
+          inviteOpened++;
+        },
       );
       final key = GlobalKey();
       Future<void> capture(String label) async {
@@ -124,6 +128,10 @@ void main() {
       await tap('Aufgaben');
       await capture('aufgabe');
       await tap('Freunde');
+      expect(inviteOpened, 0);
+      await tap('Freund einladen');
+      expect(inviteOpened, 1);
+      expect(find.text('Vor Ort verbinden'), findsOneWidget);
       await tap('Funkprobe');
       await capture('probe');
       expect(find.text('0 von 0 bestätigt'), findsOneWidget);

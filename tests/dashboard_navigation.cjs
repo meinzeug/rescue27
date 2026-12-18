@@ -31,6 +31,7 @@ function fixtures() {
         liters:5,people:1,days:10,counts:{water:3},pending:{water:2},updatedAt:now}}
     ]}]},
     profile:{id:user.uid,name:user.name,depth:2,share:1,friends:[friend],blocked:[]},
+    invite:{code:'ABCD234567',expires:now+600000},
     friends:{friends:[friend]},detail:device,search:{items:[device],cursor:null,incomplete:false},
     loans:{items:[{...device,id:'loan',name:'Testgerät',loaned:true,borrowerId:friend.id,borrowerName:friend.name}],
       requests:[{...friend,id:device.id,deviceId:device.id,deviceName:device.name,ownerId:user.uid,version:1,message:'Testanfrage'}],incomplete:false},
@@ -53,12 +54,16 @@ async function navigationTest() {
   try {
     const page=await browser.newPage({viewport:{width:360,height:800},serviceWorkers:'block'});
     page.setDefaultTimeout(10000);
-    const errors=[], data=fixtures();
+    await page.addInitScript(()=>{
+      window.sharedInvitations=[];
+      Object.defineProperty(navigator,'share',{value:async draft=>window.sharedInvitations.push(draft)});
+    });
+    const errors=[], data=fixtures(), external=[];
     let signedIn=true;
     page.on('pageerror',e=>errors.push(e.message));
     await page.route('**/*',async route=>{
       const request=route.request(), url=new URL(request.url()), path=url.pathname;
-      if(url.origin!==base) return route.abort();
+      if(url.origin!==base) {external.push(url.origin);return route.abort();}
       if(path.startsWith('/api/')){
         if(path==='/api/session')return route.fulfill(signedIn ? {json:{user:data.user}} :
           {status:401,json:{error:{code:'unauthenticated'}}});
@@ -232,6 +237,31 @@ async function navigationTest() {
       assert.match(await page.textContent('#sheet'),/Testeintrag/);
       await act('close');
       await act('navigate','friends');
+      const priorExternal=external.length;
+      const priorShares=await page.evaluate(()=>window.sharedInvitations.length);
+      await act('inviteFriend');
+      await fit();
+      await page.getByText('ABCD234567',{exact:true}).waitFor();
+      for (const [label,protocol,host,param] of [
+        ['E-Mail','mailto:','','body'],
+        ['WhatsApp','https:','wa.me','text'],
+        ['Telegram','https:','t.me','text'],
+      ]) {
+        const href=await page.getByRole('link',{name:label,exact:true}).getAttribute('href');
+        const link=new URL(href);
+        assert.equal(link.protocol,protocol);
+        assert.equal(link.hostname,host);
+        assert.match(link.searchParams.get(param),/ABCD234567/);
+        assert.doesNotMatch(link.toString(),/Testhaushalt|local-fixture/);
+      }
+      assert.equal(external.length,priorExternal,'opening the sheet never contacts a sharing provider');
+      assert.equal(await page.evaluate(()=>window.sharedInvitations.length),priorShares);
+      await act('shareInvite');
+      assert.equal(await page.evaluate(()=>window.sharedInvitations.length),priorShares+1);
+      const lastShare=await page.evaluate(()=>window.sharedInvitations.at(-1));
+      assert.match(lastShare.text,/ABCD234567/);
+      assert.equal(lastShare.url,'https://rescue.dorfspy.de/');
+      await act('close');
       await act('manageFriend','two');
       await act('friendLoans','two');
       assert.ok(!page.url().includes('two'));

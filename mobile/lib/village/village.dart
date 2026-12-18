@@ -121,6 +121,7 @@ class VillageSession {
     required this.showCatalog,
     required this.leave,
     required this.guest,
+    this.inviteFriend,
   });
   final String profile;
   String alias;
@@ -131,6 +132,7 @@ class VillageSession {
   final VoidCallback showCatalog;
   final Future<void> Function() leave;
   final bool guest;
+  final Future<void> Function(BuildContext)? inviteFriend;
   String radio = 'off';
   bool? safe;
   String get pref => 'r27.pref.$profile.';
@@ -921,6 +923,13 @@ class VillageState extends State<Village> {
       ),
     if (!reachableOnly) ...[
       _box([
+        if (s.inviteFriend != null)
+          _row(
+            Icons.share_outlined,
+            'Freund einladen',
+            'E-Mail, WhatsApp oder Telegram · Internet erforderlich',
+            () => s.inviteFriend!(context),
+          ),
         _row(
           Icons.person_add_alt_1,
           'Vor Ort verbinden',

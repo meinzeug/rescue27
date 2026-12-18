@@ -55,6 +55,32 @@ String invitationText(String code, {required bool demo}) =>
     !demo && inviteDomainVerified
     ? 'Verbinde dich mit mir in RESCUE27. https://$inviteDomain/invite/$code'
     : 'Mein RESCUE27-Freundescode ist $code. Öffne Freunde und gib den Code ein.';
+
+enum FriendInviteChannel { email, whatsapp, telegram }
+
+const _rescueHome = 'https://rescue.dorfspy.de/';
+
+Uri friendInviteUri(FriendInviteChannel channel, String code) {
+  if (_invite(code) != code) throw ArgumentError('Ungültiger Freundescode');
+  final text = invitationText(code, demo: false);
+  final body = inviteDomainVerified ? text : '$text\n\n$_rescueHome';
+  return switch (channel) {
+    FriendInviteChannel.email => Uri(
+      scheme: 'mailto',
+      query:
+          'subject=${Uri.encodeComponent('Einladung zu RESCUE27')}&body=${Uri.encodeComponent(body)}',
+    ),
+    FriendInviteChannel.whatsapp => Uri.https('wa.me', '/', {'text': body}),
+    FriendInviteChannel.telegram => Uri(
+      scheme: 'tg',
+      host: 'msg_url',
+      query:
+          'url=${Uri.encodeComponent(inviteDomainVerified ? 'https://$inviteDomain/invite/$code' : _rescueHome)}'
+          '&text=${Uri.encodeComponent(inviteDomainVerified ? 'Verbinde dich mit mir in RESCUE27.' : text)}',
+    ),
+  };
+}
+
 String? parseInvite(String raw) {
   final cleaned = raw.trim();
   final link = Uri.tryParse(cleaned);
