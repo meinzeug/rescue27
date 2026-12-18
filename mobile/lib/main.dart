@@ -545,6 +545,13 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
         showCatalog: catalog,
         leave: leave,
         guest: widget.guest,
+        inviteFriend: local
+            ? null
+            : (context) => showFriendInvite(
+                context,
+                create: () => gateway({'action': 'invite'}),
+                demo: false,
+              ),
       );
       await s.restore();
       if (!mounted) {

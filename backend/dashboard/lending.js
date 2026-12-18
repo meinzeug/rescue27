@@ -282,7 +282,7 @@ actions.withdrawLoan = index => cancelRequest(requests[index]);
 export async function friendsPage() {
   await loadProfile();
   view(heading('Freunde','Verbinde dich nur mit Menschen, die du persönlich kennst.',
-    button('enterCode','Code einlösen','tag')+button('inviteFriend','Einladungscode erstellen','plus','primary'))+
+    button('enterCode','Code einlösen','tag')+button('inviteFriend','Freund einladen','plus','primary'))+
     panel('Direkte Freunde',profile.friends.map(p=>linkRow('manageFriend',idOf(p),avatar(p.name),p.name,
       'Geräte, Ausleihen und Verbindung', '',button('friendDevices','Geräte','package','',idOf(p)))).join('') ||
       empty('Noch keine Verbindungen','Erstelle einen persönlichen Einladungscode oder löse einen erhaltenen Code ein.','users-round',
@@ -292,6 +292,10 @@ export async function friendsPage() {
     note('Eine Freundschaft macht die Geräte sichtbar, die ihr in eurem jeweiligen Freundeskreis freigebt. Eine Freundschaft allein gibt keine Vorräte frei.','shield-check')+
     `<div class="actions">${openDevices(true)}${button('navigate','Ausleihen','refresh-cw','','loans')}</div>`);
 }
+const friendInviteMessage = code =>
+  'Mein RESCUE27-Freundescode ist '+code+'. Öffne Freunde und gib den Code ein.';
+const inviteHomepage = 'https://rescue.dorfspy.de/';
+
 actions.friendDevices = uid => actions.navigate('devices',{scope:'all',ownerId:uid});
 actions.friendLoans = uid => actions.navigate('loans',{ownerId:uid});
 actions.blockedFriend = uid => {
@@ -302,9 +306,30 @@ actions.blockedFriend = uid => {
 actions.inviteFriend = async () => {
   const result = await rpc('invite');
   previewCode = result.code;
+  const text = friendInviteMessage(result.code);
+  const message = text+'\n\n'+inviteHomepage;
+  const mailto = 'mailto:?subject='+encodeURIComponent('Einladung zu RESCUE27')+'&body='+encodeURIComponent(message);
+  const whatsapp = 'https://wa.me/?text='+encodeURIComponent(message);
+  const telegram = 'https://t.me/share/url?url='+encodeURIComponent(inviteHomepage)+'&text='+encodeURIComponent(text);
   sheet('Einladungscode',`<p>Gib diesen einmaligen Code nur persönlich oder über einen privaten Kanal weiter.</p>
-    <div class="code">${esc(result.code)}</div>${button('copyInvite','Code kopieren','clipboard-list')}
+    <div class="code">${esc(result.code)}</div>
+    <div class="actions">
+      <a class="btn" href="${esc(mailto)}">E-Mail</a>
+      <a class="btn" href="${esc(whatsapp)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+      <a class="btn" href="${esc(telegram)}" target="_blank" rel="noopener noreferrer">Telegram</a>
+      ${typeof navigator.share==='function' ? button('shareInvite','Weitere Apps','') : ''}
+      ${button('copyInvite','Code kopieren','clipboard-list')}
+    </div>
+    <p>Wähle die Person im jeweiligen Dienst und sende die Einladung selbst.</p>
     <small>Gültig bis ${esc(date(result.expires))} Uhr.</small><p id="copyStatus" role="status"></p>`);
+};
+actions.shareInvite = async () => {
+  if (!previewCode || typeof navigator.share!=='function') return;
+  try {await navigator.share({title:'Einladung zu RESCUE27',text:friendInviteMessage(previewCode),url:inviteHomepage});}
+  catch(error) {
+    const status=$('#copyStatus');
+    if (error?.name!=='AbortError' && status) status.textContent='Teilen nicht möglich. Du kannst den Code kopieren.';
+  }
 };
 actions.copyInvite = async () => {
   try {await navigator.clipboard.writeText(previewCode);$('#copyStatus').textContent='Code kopiert.';}

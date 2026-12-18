@@ -43,8 +43,18 @@ class _ReachField extends StatelessWidget {
   );
 }
 
-Future<void> _invite(BuildContext ctx, LendingController c) async {
-  final info = await _protect(ctx, () => c.online({'action': 'invite'}));
+Future<void> _invite(BuildContext ctx, LendingController c) => showFriendInvite(
+  ctx,
+  create: () => c.online({'action': 'invite'}),
+  demo: c.demo,
+);
+
+Future<void> showFriendInvite(
+  BuildContext ctx, {
+  required Future<Json> Function() create,
+  required bool demo,
+}) async {
+  final info = await _protect(ctx, create);
   if (!ctx.mounted || info == null) return;
   final code = info['code'] as String;
   await showModalBottomSheet<void>(
@@ -60,7 +70,7 @@ Future<void> _invite(BuildContext ctx, LendingController c) async {
           const Text('Freund einladen', style: _large),
           _gap,
           Text(
-            c.demo
+            demo
                 ? 'Lokale Demo · Wechsle nach dem Kopieren zu einer anderen Person auf diesem Handy.'
                 : 'Dein Freund scannt den QR-Code mit RESCUE27 oder gibt den Code unter „Freunde“ ein.',
             style: _body,
@@ -78,6 +88,14 @@ Future<void> _invite(BuildContext ctx, LendingController c) async {
             'Einmal gültig bis ${shortTime(info['expires'])} Uhr',
             style: _small,
           ),
+          if (!demo) ...[
+            _gap,
+            const Text(
+              'Teile den Code nur privat. Wähle die Person und sende die Einladung selbst.',
+              style: _small,
+              textAlign: TextAlign.center,
+            ),
+          ],
           _largeGap,
           Wrap(
             alignment: WrapAlignment.center,
@@ -95,23 +113,58 @@ Future<void> _invite(BuildContext ctx, LendingController c) async {
                 icon: const Icon(Icons.copy_rounded, size: 19),
                 label: const Text('Kopieren'),
               ),
-              if (!c.demo)
+              if (!demo)
+                for (final (channel, icon, label) in [
+                  (FriendInviteChannel.email, Icons.mail_outline, 'E-Mail'),
+                  (
+                    FriendInviteChannel.whatsapp,
+                    Icons.chat_outlined,
+                    'WhatsApp',
+                  ),
+                  (
+                    FriendInviteChannel.telegram,
+                    Icons.send_outlined,
+                    'Telegram',
+                  ),
+                ])
+                  OutlinedButton.icon(
+                    onPressed: () async {
+                      var opened = false;
+                      try {
+                        opened = await launchUrl(
+                          friendInviteUri(channel, code),
+                          mode: channel == FriendInviteChannel.whatsapp
+                              ? LaunchMode.externalNonBrowserApplication
+                              : LaunchMode.externalApplication,
+                        );
+                      } catch (_) {
+                        // Keep the code and the regular Android share sheet available.
+                      }
+                      if (!opened && context.mounted) {
+                        _toast(
+                          context,
+                          '$label konnte nicht geöffnet werden. Nutze „Weitere Apps“ oder „Kopieren“.',
+                        );
+                      }
+                    },
+                    icon: Icon(icon, size: 19),
+                    label: Text(label),
+                  ),
+              if (!demo)
                 Builder(
                   builder: (origin) => FilledButton.icon(
                     onPressed: () => _protect(context, () {
                       final box = origin.findRenderObject() as RenderBox;
                       return SharePlus.instance.share(
                         ShareParams(
-                          text: invitationText(code, demo: c.demo),
+                          text: invitationText(code, demo: demo),
                           sharePositionOrigin:
                               box.localToGlobal(Offset.zero) & box.size,
                         ),
                       );
                     }),
                     icon: const Icon(Icons.ios_share_rounded, size: 19),
-                    label: const Text(
-                      inviteDomainVerified ? 'Link teilen' : 'Code teilen',
-                    ),
+                    label: const Text('Weitere Apps'),
                   ),
                 ),
             ],
