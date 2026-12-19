@@ -5,7 +5,7 @@ Lade die [APK für Android ab 8.0](https://rescue.dorfspy.de/download/rescue27.a
 ## Schnellzugriff und Moduswechsel
 
 1. **Schnellzugriff** steht oben in der App, auch auf Unterseiten. Suche beispielsweise nach „Prüftermine“, „Gasspeicher“ oder „Hochwasser“. Ab drei Zeichen erscheinen auch passende Artikel aus dem Handbuch. Mit angeschlossener Tastatur öffnet Strg + K oder ⌘ + K die Suche.
-2. **Handbuch** öffnet die lokal gespeicherten 5.110 Karten. Du kannst im Normalbetrieb, im Dorfmodus und ohne Konto nachlesen und Lesezeichen setzen. Wähle „Akute Situationen“ für dringende Themen oder filtere nach Grundwissen, Übungen und Mahlzeiten.
+2. **Handbuch** öffnet die lokal gespeicherten 5.110 Karten. Du kannst im Normalbetrieb, im Dorfmodus und ohne Konto nachlesen und Lesezeichen setzen. Wähle „Akute Situationen“ für dringende Themen oder öffne eine der sechs Themenkategorien. Wähle darin ein Unterthema, um die zugehörigen Karten zu sehen. Die Suche funktioniert über alle Karten oder innerhalb der geöffneten Kategorie.
 3. **Vom linken Rand nach rechts wischen** wechselt in den Krisenmodus. Beginne beim kleinen Pfeil auf halber Höhe. Mit derselben Bewegung kommst du zurück. Alternativ tippst du oben links auf „Normal“ oder „Krise“. An den übrigen Randabschnitten kann Android die Zurück-Geste abfangen.
 4. **Offene Vorgänge** bleiben geschützt. Schließe zuerst Dialoge oder laufende Gespräche. Bestätige bei einem geänderten Nachrichtentext oder einer offenen Vorratseingabe, ob du sie verwerfen willst. Bei laufender Koordination fragt die App vor dem Beenden nach. Wenn du den Dorfmodus beendest, enden Standortfreigaben und Weiterleitung.
 

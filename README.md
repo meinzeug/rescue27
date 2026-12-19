@@ -57,7 +57,7 @@ Auf der Startseite kannst du die APK ohne Anmeldung herunterladen. Im Browser w�
 
 Ein bestehendes Passwortkonto bleibt eigenständig. Um weiter auf dessen Vorrat zuzugreifen, melde dich mit Benutzername und Passwort an. Auch das Gastprofil bleibt getrennt. Für die erste Google-Anmeldung brauchst du Internet und auf Android die Google Play-Dienste. Bereits lokal gespeicherte Inhalte sind weiterhin offline verfügbar.
 
-**Testversion 2.7.0 für Android ab 8.0.** Die APK nutzt das bisherige Testzertifikat der Dorfspy-Variante. Für Updates muss die Signatur übereinstimmen. [Installation und Konten](docs/einstieg.md) · [Datenschutzhinweise](https://rescue.dorfspy.de/datenschutz.html)
+**Testversion 2.7.1 für Android ab 8.0.** Die APK nutzt das bisherige Testzertifikat der Dorfspy-Variante. Für Updates muss die Signatur übereinstimmen. [Installation und Konten](docs/einstieg.md) · [Datenschutzhinweise](https://rescue.dorfspy.de/datenschutz.html)
 
 ## Energielage
 

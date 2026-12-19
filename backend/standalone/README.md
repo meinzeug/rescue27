@@ -56,7 +56,7 @@ Vor dem Aktivieren der Version die geprüfte APK und die Prüfsumme im echten Un
 
 ```bash
 sudo install -d -m 0755 "$release/download"
-sudo install -m 0644 dist/RESCUE27-2.7.0-dorf.apk "$release/download/rescue27.apk"
+sudo install -m 0644 dist/RESCUE27-2.7.1-dorf.apk "$release/download/rescue27.apk"
 (cd "$release/download" && sha256sum rescue27.apk | sudo tee rescue27.apk.sha256 && sha256sum -c rescue27.apk.sha256)
 ```
 

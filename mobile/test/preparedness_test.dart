@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:ui' as ui;
+
 import 'package:app/main.dart';
 import 'package:app/preparedness/handbook.dart';
 import 'package:app/preparedness/knowledge.dart';
@@ -219,6 +220,82 @@ void main() {
     },
   );
 
+  testWidgets('Themenregal öffnet erst Unterthemen, dann Karten', (t) async {
+    t.view.physicalSize = const Size(320, 720);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final recipe = library
+        .find(collection: 'meals', topic: 'Suppen und Eintöpfe')
+        .first;
+    await t.pumpWidget(
+      MaterialApp(
+        theme: rescueTheme(),
+        home: const HandbookScreen(profile: 'shelves'),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.text('Akute Situationen'), findsOneWidget);
+    expect(find.text(recipe.title), findsNothing);
+    final kitchen = find.text('Vorratsküche');
+    await t.dragUntilVisible(
+      kitchen.hitTestable(),
+      find.byType(ListView),
+      const Offset(0, -315),
+    );
+    await t.pumpAndSettle();
+    await t.tap(kitchen);
+    await t.pumpAndSettle();
+    expect(find.text('8 Themen · 1600 Karten'), findsOneWidget);
+    expect(find.text(recipe.title), findsNothing);
+    final soup = find.text('Suppen und Eintöpfe');
+    await t.dragUntilVisible(
+      soup.hitTestable(),
+      find.byType(ListView),
+      const Offset(0, -315),
+    );
+    await t.pumpAndSettle();
+    await t.tap(soup);
+    await t.pumpAndSettle();
+    expect(find.text('Vorratsküche · 200 Karten'), findsOneWidget);
+    expect(find.text(recipe.title), findsOneWidget);
+    await t.tap(find.text(recipe.title));
+    await t.pumpAndSettle();
+    expect(find.text(recipe.steps.first), findsOneWidget);
+    await t.pageBack();
+    await t.pumpAndSettle();
+    await t.tap(find.text('Zur Kategorie'));
+    await t.pumpAndSettle();
+    expect(find.text('8 Themen · 1600 Karten'), findsOneWidget);
+    expect(find.text(recipe.title), findsNothing);
+    await t.tap(find.text('Zur Übersicht'));
+    await t.pumpAndSettle();
+    expect(find.text('Themen entdecken'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('Akute Situationen sind direkt erreichbar und begrenzt', (
+    t,
+  ) async {
+    await t.pumpWidget(
+      MaterialApp(
+        theme: rescueTheme(),
+        home: const HandbookScreen(profile: 'urgent'),
+      ),
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.text('Akute Situationen'));
+    await t.pumpAndSettle();
+    expect(
+      find.text('${library.find(urgentOnly: true).length} Karten'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Eigenschutz zuerst'), findsOneWidget);
+    expect(find.text('Weitere Karten anzeigen'), findsNothing);
+    await t.tap(find.text('Zur Übersicht'));
+    await t.pumpAndSettle();
+    expect(find.text('Themen entdecken'), findsOneWidget);
+  });
+
   testWidgets(
     'Kleines Display, Suche, Detail, Merkliste und Neustart ohne Netz',
     (t) async {
@@ -236,7 +313,7 @@ void main() {
       }
 
       await start();
-      expect(find.text('Wohnung'), findsOneWidget);
+      expect(find.text('Wohnung & Alltag'), findsOneWidget);
       final c = library.cards.first;
       await t.enterText(
         find.byType(TextField),

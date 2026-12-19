@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../cloud.dart' show vault;
 import '../energy/view.dart' show EnergyLink;
 import 'knowledge.dart';
@@ -19,12 +21,58 @@ const _title = TextStyle(
   fontWeight: FontWeight.w800,
   color: _pine,
 );
-const _areaArt = {'wohnung': 'window', 'haus': 'home', 'wildnis': 'mountain'};
-const _areaHelp = {
-  'wohnung': 'Familie, Vorräte und Alltag',
-  'haus': 'Gebäude und Nachbarschaft',
-  'wildnis': 'Orientierung und Wetterschutz',
-};
+typedef _Shelf = ({
+  String name,
+  String area,
+  String kind,
+  IconData icon,
+  String hint,
+});
+
+const _shelves = <_Shelf>[
+  (
+    name: 'Wohnung & Alltag',
+    area: 'wohnung',
+    kind: 'basics',
+    icon: Icons.apartment_outlined,
+    hint: 'Trinkwasser, Vorräte und Familie',
+  ),
+  (
+    name: 'Haus & Umgebung',
+    area: 'haus',
+    kind: 'basics',
+    icon: Icons.home_outlined,
+    hint: 'Brandschutz, Starkregen und Nachbarschaft',
+  ),
+  (
+    name: 'Draußen & Wildnis',
+    area: 'wildnis',
+    kind: 'basics',
+    icon: Icons.terrain_outlined,
+    hint: 'Verirrt, Kälte und Wetterschutz',
+  ),
+  (
+    name: 'Vorsorge & Übungen',
+    area: 'haus',
+    kind: 'practice',
+    icon: Icons.checklist_rounded,
+    hint: 'Absprachen, Packproben und Warnmeldungen',
+  ),
+  (
+    name: 'Touren & Orientierung',
+    area: 'wildnis',
+    kind: 'practice',
+    icon: Icons.explore_outlined,
+    hint: 'Offline-Navigation, Wetterfenster und Umkehrzeit',
+  ),
+  (
+    name: 'Vorratsküche',
+    area: 'wohnung',
+    kind: 'meals',
+    icon: Icons.soup_kitchen_outlined,
+    hint: 'Einfache Mahlzeiten aus dem Vorrat',
+  ),
+];
 
 /// A single, cached plate serves nine pictures. Only the matching cell is
 /// visible. Instructions and warnings remain readable if decoding fails.
@@ -209,9 +257,10 @@ class _HandbookScreenState extends State<HandbookScreen> {
   Set<String> get saved => marks.saved;
   void _changed() => setState(() {});
   String? area, topic, collection;
-  bool bookmarks = false, emergencies = false, all = false;
+  int resultLimit = 24;
+  bool bookmarks = false, emergencies = false;
   bool get browsing =>
-      all ||
+      collection != null ||
       area != null ||
       bookmarks ||
       emergencies ||
@@ -227,7 +276,6 @@ class _HandbookScreenState extends State<HandbookScreen> {
     if (areaLabels.containsKey(dest)) area = dest;
     if (collectionLabels.containsKey(dest)) {
       collection = dest;
-      all = true;
     }
     emergencies = dest == 'urgent';
     bookmarks = dest == 'saved';
@@ -293,7 +341,6 @@ class _HandbookScreenState extends State<HandbookScreen> {
     String text = '',
     bool marks = false,
     bool urgent = false,
-    bool list = false,
     String? section,
   }) {
     FocusManager.instance.primaryFocus?.unfocus();
@@ -301,9 +348,9 @@ class _HandbookScreenState extends State<HandbookScreen> {
       area = group;
       collection = section;
       topic = null;
+      resultLimit = 24;
       bookmarks = marks;
       emergencies = urgent;
-      all = list || section != null;
       search.text = text;
     });
   }
@@ -336,83 +383,108 @@ class _HandbookScreenState extends State<HandbookScreen> {
     );
   }
 
+  void _backWithinHandbook() {
+    if (topic != null ||
+        search.text.trim().isNotEmpty &&
+            (area != null || collection != null || emergencies || bookmarks)) {
+      FocusManager.instance.primaryFocus?.unfocus();
+      setState(() {
+        topic = null;
+        search.clear();
+        resultLimit = 24;
+      });
+    } else {
+      reset();
+    }
+  }
+
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: const Text(
-        'Handbuch',
-        style: TextStyle(fontWeight: FontWeight.w800),
-      ),
-      actions: [
-        IconButton(
-          tooltip: 'Merkliste',
-          onPressed: () => reset(marks: !bookmarks),
-          icon: Badge.count(
-            isLabelVisible: saved.isNotEmpty,
-            count: saved.length,
-            backgroundColor: _rust,
-            child: Icon(bookmarks ? Icons.bookmark : Icons.bookmark_border),
-          ),
+  Widget build(BuildContext context) => PopScope(
+    canPop: !browsing,
+    onPopInvokedWithResult: (popped, _) {
+      if (!popped && browsing) _backWithinHandbook();
+    },
+    child: Scaffold(
+      appBar: AppBar(
+        title: const Text(
+          'Handbuch',
+          style: TextStyle(fontWeight: FontWeight.w800),
         ),
-      ],
-    ),
-    body: SafeArea(
-      top: false,
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 730),
-          child: FutureBuilder<GuideLibrary>(
-            future: data,
-            builder: (ctx, snap) {
-              if (snap.hasError) {
-                return Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Text(
-                          'Das lokale Handbuch konnte nicht gelesen werden.',
-                        ),
-                        FilledButton(
-                          onPressed: () =>
-                              setState(() => data = GuideLibrary.load()),
-                          child: const Text('Erneut öffnen'),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              }
-              final lib = snap.data;
-              if (lib == null) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              return Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
-                    child: TextField(
-                      controller: search,
-                      textInputAction: TextInputAction.search,
-                      onChanged: (_) => setState(() {}),
-                      decoration: InputDecoration(
-                        prefixIcon: const Icon(Icons.search),
-                        hintText: 'Stromausfall, Feuer, verirrt …',
-                        suffixIcon: search.text.isEmpty
-                            ? null
-                            : IconButton(
-                                tooltip: 'Suche löschen',
-                                icon: const Icon(Icons.close),
-                                onPressed: () => setState(search.clear),
-                              ),
+        actions: [
+          IconButton(
+            tooltip: 'Merkliste',
+            onPressed: () => reset(marks: !bookmarks),
+            icon: Badge.count(
+              isLabelVisible: saved.isNotEmpty,
+              count: saved.length,
+              backgroundColor: _rust,
+              child: Icon(bookmarks ? Icons.bookmark : Icons.bookmark_border),
+            ),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        top: false,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 730),
+            child: FutureBuilder<GuideLibrary>(
+              future: data,
+              builder: (ctx, snap) {
+                if (snap.hasError) {
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text(
+                            'Das lokale Handbuch konnte nicht gelesen werden.',
+                          ),
+                          FilledButton(
+                            onPressed: () =>
+                                setState(() => data = GuideLibrary.load()),
+                            child: const Text('Erneut öffnen'),
+                          ),
+                        ],
                       ),
                     ),
-                  ),
-                  Expanded(child: browsing ? _results(lib) : _home(lib)),
-                ],
-              );
-            },
+                  );
+                }
+                final lib = snap.data;
+                if (lib == null) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                return Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+                      child: TextField(
+                        controller: search,
+                        textInputAction: TextInputAction.search,
+                        onChanged: (_) => setState(() => resultLimit = 24),
+                        decoration: InputDecoration(
+                          prefixIcon: const Icon(Icons.search),
+                          labelText: 'Handbuch durchsuchen',
+                          hintText: 'Stromausfall, Feuer, verirrt …',
+                          suffixIcon: search.text.isEmpty
+                              ? null
+                              : IconButton(
+                                  tooltip: 'Suche löschen',
+                                  icon: const Icon(Icons.close),
+                                  onPressed: () => setState(() {
+                                    search.clear();
+                                    resultLimit = 24;
+                                  }),
+                                ),
+                        ),
+                      ),
+                    ),
+                    Expanded(child: browsing ? _results(lib) : _home(lib)),
+                  ],
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -482,57 +554,32 @@ class _HandbookScreenState extends State<HandbookScreen> {
         ),
       ),
       const SizedBox(height: 19),
-      const Text('Wo bist du?', style: _title),
+      const Text('Themen entdecken', style: _title),
       const SizedBox(height: 8),
-      for (final entry in areaLabels.entries)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 9),
-          child: _paper(
-            onTap: () => reset(group: entry.key),
-            child: Row(
-              children: [
-                FieldArt(_areaArt[entry.key]!, size: 66),
-                const SizedBox(width: 13),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(entry.value, style: _title.copyWith(fontSize: 17)),
-                      Text(_areaHelp[entry.key]!, style: _small),
-                    ],
+      LayoutBuilder(
+        builder: (_, box) {
+          final columns =
+              box.maxWidth >= 520 &&
+              MediaQuery.textScalerOf(context).scale(16) <= 21;
+          final width = columns ? (box.maxWidth - 10) / 2 : box.maxWidth;
+          return Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              for (final shelf in _shelves)
+                SizedBox(
+                  width: width,
+                  child: _navigationTile(
+                    shelf.name,
+                    shelf.hint,
+                    shelf.icon,
+                    () => reset(group: shelf.area, section: shelf.kind),
                   ),
                 ),
-                Text(
-                  '${lib.cards.where((c) => c.area == entry.key).length}',
-                  style: _small,
-                ),
-                const Icon(Icons.chevron_right),
-              ],
-            ),
-          ),
-        ),
-      const SizedBox(height: 9),
-      const Text('Nach Art der Anleitung', style: _title),
-      for (final entry in collectionLabels.entries)
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: Icon(switch (entry.key) {
-            'meals' => Icons.soup_kitchen_outlined,
-            'practice' => Icons.checklist_rounded,
-            _ => Icons.menu_book_outlined,
-          }, color: _pine),
-          title: Text(entry.value, style: _title),
-          subtitle: Text(switch (entry.key) {
-            'meals' => 'Kombinationen aus Grundrezept und Ergänzung',
-            'practice' =>
-              'Übungen für konkrete Situationen zu Hause und unterwegs',
-            _ => 'Die ursprünglichen Anleitungen mit Quellen',
-          }, style: _small),
-          trailing: Text(
-            '${lib.cards.where((c) => c.collection == entry.key).length} ›',
-          ),
-          onTap: () => reset(section: entry.key),
-        ),
+            ],
+          );
+        },
+      ),
       const SizedBox(height: 14),
       const Text('Häufig gesucht', style: _title),
       const SizedBox(height: 6),
@@ -555,11 +602,6 @@ class _HandbookScreenState extends State<HandbookScreen> {
             ),
         ],
       ),
-      const SizedBox(height: 12),
-      OutlinedButton(
-        onPressed: () => reset(list: true),
-        child: const Text('Alle Anleitungen anzeigen'),
-      ),
       const SizedBox(height: 14),
       const Text(
         'Deutschland · Stand 16.12.2026. Achte immer auf aktuelle örtliche Warnungen und die Anweisungen der Einsatzkräfte. Die Karten sind allgemeine Orientierungshilfen.',
@@ -568,7 +610,57 @@ class _HandbookScreenState extends State<HandbookScreen> {
     ],
   );
 
+  Widget _navigationTile(
+    String label,
+    String subtitle,
+    IconData icon,
+    VoidCallback open,
+  ) => _paper(
+    onTap: open,
+    child: Row(
+      children: [
+        ExcludeSemantics(
+          child: Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: _mint,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, color: _pine),
+          ),
+        ),
+        const SizedBox(width: 11),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, style: _title.copyWith(fontSize: 16)),
+              Text(subtitle, style: _small),
+            ],
+          ),
+        ),
+        const SizedBox(width: 4),
+        const Icon(Icons.chevron_right, color: _pine),
+      ],
+    ),
+  );
+
   Widget _results(GuideLibrary lib) {
+    final shelf = _shelves
+        .where((entry) => entry.area == area && entry.kind == collection)
+        .firstOrNull;
+    final selected =
+        shelf?.name ??
+        collectionLabels[collection] ??
+        areaLabels[area] ??
+        (bookmarks
+            ? 'Merkliste'
+            : emergencies
+            ? 'Akute Situationen'
+            : 'Suche');
+    final inCategory = area != null || collection != null;
+    final topicOverview =
+        inCategory && topic == null && search.text.trim().isEmpty;
     final matches = lib.find(
       query: search.text,
       area: area,
@@ -577,55 +669,83 @@ class _HandbookScreenState extends State<HandbookScreen> {
       urgentOnly: emergencies,
       collection: collection,
     );
-    final topics =
-        lib.cards
-            .where(
-              (c) =>
-                  (area != null || collection != null) &&
-                  (area == null || c.area == area) &&
-                  (collection == null || c.collection == collection),
-            )
-            .map((c) => c.topic)
-            .toSet()
-            .toList()
-          ..sort();
-    final selected =
-        collectionLabels[collection] ??
-        areaLabels[area] ??
-        (bookmarks
-            ? 'Merkliste'
-            : emergencies
-            ? 'Akute Situationen'
-            : 'Alle Bereiche');
+    final topics = <String, int>{};
+    if (topicOverview) {
+      for (final card in matches) {
+        topics.update(card.topic, (n) => n + 1, ifAbsent: () => 1);
+      }
+    }
+    final topicNames = topics.keys.toList()
+      ..sort((a, b) => normalize(a).compareTo(normalize(b)));
+    final visible = matches.take(resultLimit).toList();
+    Widget heading(String detail) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            onPressed: _backWithinHandbook,
+            icon: const Icon(Icons.arrow_back, size: 18),
+            label: Text(
+              topic != null || inCategory && !topicOverview
+                  ? 'Zur Kategorie'
+                  : 'Zur Übersicht',
+            ),
+          ),
+        ),
+        Semantics(
+          header: true,
+          child: Text(topic ?? selected, style: _title.copyWith(fontSize: 23)),
+        ),
+        const SizedBox(height: 4),
+        Text(detail, style: _small),
+        const SizedBox(height: 12),
+      ],
+    );
+    if (topicOverview) {
+      return ListView(
+        key: ValueKey(('topics', area, collection)),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 30),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        children: [
+          heading('${topics.length} Themen · ${matches.length} Karten'),
+          for (final name in topicNames)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: _navigationTile(
+                name,
+                '${topics[name]} Karten',
+                Icons.folder_open_outlined,
+                () => setState(() {
+                  topic = name;
+                  resultLimit = 24;
+                }),
+              ),
+            ),
+        ],
+      );
+    }
     return ListView.builder(
-      key: ValueKey(
-        [
-          area,
-          collection,
-          topic,
-          search.text,
-          bookmarks,
-          emergencies,
-        ].join('/'),
-      ),
+      key: ValueKey((
+        area,
+        collection,
+        topic,
+        search.text,
+        bookmarks,
+        emergencies,
+      )),
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 30),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      itemCount: matches.length + 1,
+      itemCount: visible.length + 1 + (visible.length < matches.length ? 1 : 0),
       itemBuilder: (context, index) {
         if (index == 0) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      '$selected · ${matches.length}',
-                      style: _title.copyWith(fontSize: 17),
-                    ),
-                  ),
-                  TextButton(onPressed: reset, child: const Text('Übersicht')),
-                ],
+              heading(
+                topic == null
+                    ? '${matches.length} Karten'
+                    : '$selected · ${matches.length} Karten',
               ),
               if (emergencies)
                 const Padding(
@@ -635,56 +755,6 @@ class _HandbookScreenState extends State<HandbookScreen> {
                     style: TextStyle(color: _rust, fontWeight: FontWeight.bold),
                   ),
                 ),
-              if (!bookmarks && !emergencies)
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      for (final e in areaLabels.entries)
-                        if (collection == null ||
-                            lib.cards.any(
-                              (c) =>
-                                  c.area == e.key && c.collection == collection,
-                            ))
-                          Padding(
-                            padding: const EdgeInsets.only(right: 6),
-                            child: ChoiceChip(
-                              label: Text(e.value),
-                              selected: area == e.key,
-                              onSelected: (v) => setState(() {
-                                area = v ? e.key : null;
-                                topic = null;
-                                all = true;
-                              }),
-                            ),
-                          ),
-                    ],
-                  ),
-                ),
-              if (topics.isNotEmpty)
-                DropdownButtonFormField<String>(
-                  key: ValueKey((area, collection)),
-                  isExpanded: true,
-                  initialValue: topic ?? '',
-                  decoration: const InputDecoration(
-                    isDense: true,
-                    labelText: 'Thema',
-                  ),
-                  items: [
-                    const DropdownMenuItem(
-                      value: '',
-                      child: Text('Alle Themen'),
-                    ),
-                    for (final t in topics)
-                      DropdownMenuItem(
-                        value: t,
-                        child: Text(t, overflow: TextOverflow.ellipsis),
-                      ),
-                  ],
-                  onChanged: (v) =>
-                      setState(() => topic = (v ?? '').isEmpty ? null : v),
-                ),
-              const SizedBox(height: 12),
               if (matches.isEmpty)
                 Padding(
                   padding: const EdgeInsets.all(12),
@@ -697,7 +767,13 @@ class _HandbookScreenState extends State<HandbookScreen> {
             ],
           );
         }
-        final c = matches[index - 1];
+        if (index > visible.length) {
+          return OutlinedButton(
+            onPressed: () => setState(() => resultLimit += 24),
+            child: const Text('Weitere Karten anzeigen'),
+          );
+        }
+        final c = visible[index - 1];
         return Padding(
           padding: const EdgeInsets.only(bottom: 9),
           child: _paper(
