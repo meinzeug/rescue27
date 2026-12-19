@@ -152,7 +152,7 @@ Im Browser und der Android-App gilt dasselbe Konto. Bei einem Konflikt zeigt die
 
 <img src="docs/bilder/RESCUE27-Handbuch.png" width="188" align="right" alt="Start des Offline-Handbuchs mit 5.110 Wissenskarten">
 
-**5.110 Karten** stehen nach der Installation ohne weiteren Download zur Verfügung. Tippe im Normalbetrieb oder im Dorfmodus auf „Handbuch“. Über „Akute Situationen“ gelangst du direkt zu 22 dringenden Themen. Die Suche und die persönliche Merkliste funktionieren auch im Gastprofil. Im [Webdashboard](https://rescue.dorfspy.de/#handbook) findest du dieselben Karten nach der Anmeldung unter **Handbuch**, ohne Krisenmodus. Die Websuche bleibt im Browser; das Laden der Webansicht benötigt im Gegensatz zur Android-App eine Verbindung.
+**5.110 Karten** stehen nach der Installation ohne weiteren Download zur Verfügung. Tippe im Normalbetrieb oder im Dorfmodus auf „Handbuch“. Über „Akute Situationen“ gelangst du direkt zu 22 dringenden Themen. Die Suche und die persönliche Merkliste funktionieren auch im Gastprofil. Im [Webdashboard](https://rescue.dorfspy.de/#handbook) findest du dieselben Karten nach der Anmeldung unter **Handbuch**, ohne Krisenmodus. Akute Situationen stehen direkt am Einstieg; die sechs Bereiche öffnen zuerst eine Themenübersicht statt einer langen Kartenliste. Die Websuche bleibt im Browser; das Laden der Webansicht benötigt im Gegensatz zur Android-App eine Verbindung.
 
 | Sammlung | Umfang und Aufbau |
 | --- | --- |

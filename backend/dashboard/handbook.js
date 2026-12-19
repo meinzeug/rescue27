@@ -1,30 +1,38 @@
-import { $, esc, field, fmt, heading, input, note, select, view } from './ui.js';
+import { $, actions, esc, field, fmt, guard, icon, input, note, view } from './ui.js';
 
 const sections = {
-  wohnung: 'Wohnung', haus: 'Haus', wildnis: 'Wildnis',
-  vorsorge: 'Vorsorge zu Hause', touren: 'Unterwegs', kueche: 'Vorratsküche',
+  wohnung: ['Wohnung & Alltag', 'Trinkwasser, Stromausfall, Vorrat und Gesundheit.', 'house'],
+  haus: ['Haus & Umgebung', 'Brandschutz, Starkregen, Haustechnik und Nachbarschaft.', 'shield-check'],
+  wildnis: ['Draußen & Wildnis', 'Verirren, Kälte, Wetter und Übernachten.', 'leaf'],
+  vorsorge: ['Vorsorge & Übungen', 'Absprachen, Warnmeldungen und Packproben.', 'list-checks'],
+  touren: ['Touren & Orientierung', 'Wegweiser, Umkehrzeiten und Offline-Navigation.', 'backpack'],
+  kueche: ['Vorratsküche', 'Kalte Gerichte, Suppen, Frühstück und mehr.', 'utensils'],
 };
 const PAGE_SIZE = 24;
+const urgentAreas = ['wohnung', 'haus', 'wildnis'];
 const fold = value => String(value ?? '').toLocaleLowerCase('de')
   .replace(/ae/g, 'ä').replace(/oe/g, 'ö').replace(/ue/g, 'ü')
   .normalize('NFD').replace(/\p{M}/gu, '').replace(/ß/g, 'ss');
-let loading;
+const slug = value => fold(value).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const files = new Map();
 
-function handbookData() {
-  if (!loading) loading = Promise.all(Object.entries(sections).map(async ([id, section]) => {
-    const response = await fetch('/handbook/' + id + '.json', { credentials: 'omit' });
-    if (!response.ok) throw Error('Handbuch konnte nicht geladen werden.');
-    const { cards, sources } = await response.json();
-    return cards.map(card => ({
-      ...card, area: id, section, source: sources[card.source],
-      titleIndex: fold([card.title, card.topic, section].join(' ')),
-      fullIndex: fold([card.tip, card.warn, ...card.steps].join(' ')),
-    }));
-  })).then(pages => pages.flat()).catch(error => {
-    loading = undefined;
-    throw error;
-  });
-  return loading;
+function loadArea(id) {
+  if (!files.has(id)) files.set(id, fetch('/handbook/' + id + '.json', { credentials: 'omit' })
+    .then(async response => {
+      if (!response.ok) throw Error('Handbuch konnte nicht geladen werden.');
+      const { cards, sources } = await response.json();
+      const section = sections[id][0];
+      return cards.map(card => ({
+        ...card, area: id, section, source: sources[card.source],
+        titleIndex: fold([card.title, card.topic, section].join(' ')),
+        fullIndex: fold([card.tip, card.warn, ...card.steps].join(' ')),
+      }));
+    }).catch(error => { files.delete(id); throw error; }));
+  return files.get(id);
+}
+
+function loadAll() {
+  return Promise.all(Object.keys(sections).map(loadArea)).then(parts => parts.flat());
 }
 
 function sourceLink(source) {
@@ -44,55 +52,128 @@ function cardView(card) {
   </details>`;
 }
 
-export async function handbookPage() {
-  view(heading('Handbuch', 'Krisenvorsorge, Übungen und Vorratsküche') +
-    `<section class="panel handbook" aria-label="Wissenskarten">
-    ${note('Die Karten dienen der Vorbereitung und ersetzen keine amtlichen Anweisungen. Befolge im Ernstfall die offiziellen Warnungen. Bei akuter Gefahr: 112.')}
-    <div class="handbook-filters">
-      ${field('Handbuch durchsuchen', input('handbookSearch', '', 'type="search" maxlength="160" autocomplete="off" placeholder="z. B. Stromausfall"'))}
-      ${field('Bereich', select('handbookSection', {all: 'Alle Bereiche', urgent: 'Akute Situationen', ...sections}, 'all'))}
-    </div>
-    <p class="handbook-count" role="status">Handbuch wird geladen …</p>
-    <div class="handbook-results"></div>
-    <button class="btn primary handbook-more" type="button" hidden>Weitere Karten anzeigen</button>
-    </section>`);
-  const root = $('.handbook');
-  const search = $('[name=handbookSearch]', root), section = $('[name=handbookSection]', root);
-  const count = $('.handbook-count', root), list = $('.handbook-results', root), more = $('.handbook-more', root);
-  let cards;
-  try { cards = await handbookData(); }
-  catch {
-    if (root.isConnected) {
-      count.textContent = 'Das Handbuch konnte nicht geladen werden.';
-      list.innerHTML = '<button class="btn" type="button" data-action="refresh">Erneut versuchen</button>';
-    }
-    return;
+function link(area = '', topic = '') {
+  const values = new URLSearchParams();
+  if (area) values.set('area', area);
+  if (topic) values.set('topic', topic);
+  return '#handbook' + (values.size ? '?' + values : '');
+}
+function jump(label, area = '', topic = '', css = '') {
+  return `<a class="${css}" data-handbook-route href="${esc(link(area, topic))}">${label}</a>`;
+}
+const home = () => `
+  <div class="handbook-alert">
+    <span class="handbook-symbol">${icon('triangle-alert', 25)}</span>
+    <div><h2>Akute Situationen</h2><p>Schnell zu konkreten Hilfehinweisen, ohne erst eine Sammlung zu durchsuchen.</p>
+    ${jump('Akute Situationen öffnen ' + icon('arrow-right', 17), 'urgent', '', 'handbook-urgent-link')}</div>
+  </div>
+  <h2 class="handbook-section-title">Nach Thema stöbern</h2>
+  <div class="handbook-grid">${Object.entries(sections).map(([id,[label, summary, glyph]]) =>
+    jump(`<span class="handbook-symbol">${icon(glyph, 24)}</span><strong>${esc(label)}</strong>
+      <span>${esc(summary)}</span>`, id, '', 'handbook-tile')).join('')}</div>`;
+
+function topicGroups(cards) {
+  const topics = new Map();
+  for (const card of cards) {
+    const key = slug(card.topic);
+    const group = topics.get(key) || {label: card.topic, cards: []};
+    group.cards.push(card);
+    topics.set(key, group);
   }
-  if (!root.isConnected) return;
-  let found, shown;
-  const draw = (append = false) => {
-    if (!append) {
-      const terms = fold(search.value).trim().split(/\s+/).filter(Boolean);
-      const target = section.value;
-      found = cards.flatMap(card => {
-        if (target === 'urgent' ? !card.urgent : target !== 'all' && card.area !== target) return [];
-        const first = terms.filter(term => card.titleIndex.includes(term)).length;
-        if (terms.some(term => !card.titleIndex.includes(term) && !card.fullIndex.includes(term))) return [];
-        return [{card, first}];
-      }).sort((a,b) => b.first-a.first).map(row => row.card);
-      list.replaceChildren();
-      shown = 0;
-    }
-    const next = found.slice(shown, shown + PAGE_SIZE);
+  return new Map([...topics.entries()].sort((a,b) => a[1].label.localeCompare(b[1].label, 'de')));
+}
+
+function showCards(container, cards, label) {
+  container.innerHTML = `<p class="handbook-count" role="status"></p><div class="handbook-results"></div>
+    <button class="btn primary handbook-more" type="button" hidden>Weitere Karten anzeigen</button>`;
+  const count = $('.handbook-count', container), list = $('.handbook-results', container);
+  const more = $('.handbook-more', container);
+  let shown = 0;
+  const draw = (focus = false) => {
+    const previous = shown;
+    const next = cards.slice(shown, shown + PAGE_SIZE);
     list.insertAdjacentHTML('beforeend', next.map(cardView).join(''));
     shown += next.length;
-    count.textContent = found.length ? fmt(shown) + ' von ' + fmt(found.length) + ' Karten' :
-      'Keine passenden Karten. Probiere einen anderen Begriff oder Bereich.';
-    more.hidden = shown >= found.length;
-    if (append) list.children[shown-next.length]?.querySelector('summary')?.focus();
+    count.textContent = cards.length ? fmt(shown) + ' von ' + fmt(cards.length) + ' ' + label :
+      'Keine passenden Karten. Probiere einen anderen Begriff.';
+    more.hidden = shown >= cards.length;
+    if (focus) list.children[previous]?.querySelector('summary')?.focus();
   };
-  search.addEventListener('input', () => draw());
-  section.addEventListener('change', () => draw());
   more.addEventListener('click', () => draw(true));
   draw();
+}
+
+export async function handbookPage({area, topic} = {}) {
+  const selected = area === 'urgent' ? ['Akute Situationen'] : Object.hasOwn(sections, area) ? sections[area] : null;
+  view(`<section class="handbook" aria-labelledby="handbook-heading">
+    <header class="handbook-hero">
+      <span class="overline">${icon('book-open', 19)} RESCUE27 Wissen</span>
+      <h1 id="handbook-heading">Handbuch</h1>
+      <p>Was du vorbereiten kannst. Was dir hilft, wenn es darauf ankommt.</p>
+      ${field('Handbuch durchsuchen', input('handbookSearch', '', 'type="search" maxlength="160" autocomplete="off" placeholder="z. B. Stromausfall, Trinkwasser oder Umkehrzeit"'))}
+    </header>
+    <div class="handbook-note">${note('Zur Orientierung und Vorbereitung. Im Ernstfall gelten die amtlichen Warnungen. Bei akuter Gefahr: 112.')}</div>
+    <div class="handbook-main"></div><div class="handbook-search-results" hidden></div>
+    </section>`);
+  const root = $('.handbook');
+  const search = $('[name=handbookSearch]', root), homePane = $('.handbook-main', root);
+  const searchPane = $('.handbook-search-results', root);
+  root.addEventListener('click', event => {
+    const anchor = event.target.closest('a[data-handbook-route]');
+    if (!anchor || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const [, query] = anchor.hash.split('?');
+    void guard(() => actions.navigate('handbook', Object.fromEntries(new URLSearchParams(query))));
+  });
+  let sequence = 0;
+  search.addEventListener('input', async () => {
+    const epoch = ++sequence;
+    const terms = fold(search.value).trim().split(/\s+/).filter(Boolean);
+    const active = terms.length > 0;
+    homePane.hidden = active;
+    searchPane.hidden = !active;
+    if (!active) return;
+    searchPane.innerHTML = '<p role="status">Handbuch wird durchsucht …</p>';
+    try {
+      const cards = await loadAll();
+      if (!root.isConnected || epoch !== sequence) return;
+      const match = cards.flatMap(card => {
+        if (terms.some(term => !card.titleIndex.includes(term) && !card.fullIndex.includes(term))) return [];
+        return [{card, score: terms.filter(term => card.titleIndex.includes(term)).length}];
+      }).sort((a,b) => b.score-a.score).map(row => row.card);
+      showCards(searchPane, match, 'Treffern im ganzen Handbuch');
+    } catch {
+      if (root.isConnected && epoch === sequence) searchPane.innerHTML =
+        '<p role="status">Die Suche konnte nicht geladen werden. Ändere die Eingabe, um es erneut zu versuchen.</p>';
+    }
+  });
+  if (!selected) {
+    homePane.innerHTML = home();
+    return;
+  }
+  homePane.innerHTML = `<div class="handbook-trail">${jump('‹ Alle Bereiche')}</div>
+    <h2 data-handbook-area>${esc(selected[0])}</h2><div class="handbook-browse"><p role="status">Themen werden geladen …</p></div>`;
+  const browse = $('.handbook-browse', homePane);
+  try {
+    const cards = area === 'urgent' ?
+      (await Promise.all(urgentAreas.map(loadArea))).flat().filter(card => card.urgent) : await loadArea(area);
+    if (!root.isConnected) return;
+    if (area === 'urgent') {
+      showCards(browse, cards, 'Karten für akute Situationen');
+      return;
+    }
+    const groups = topicGroups(cards);
+    if (topic && groups.has(topic)) {
+      const group = groups.get(topic);
+      $('.handbook-trail', homePane).insertAdjacentHTML('beforeend', jump('‹ ' + esc(selected[0]), area));
+      browse.innerHTML = `<h3 data-handbook-focus>${esc(group.label)}</h3><div class="handbook-topic-cards"></div>`;
+      showCards($('.handbook-topic-cards', browse), group.cards, 'Karten');
+    } else {
+      browse.innerHTML = `<p>Wähle ein Thema aus diesem Bereich.</p><div class="handbook-grid handbook-topics">${[...groups].map(([key, group]) =>
+        jump(`<strong>${esc(group.label)}</strong><span>${fmt(group.cards.length)} Karten</span>`, area, key, 'handbook-tile')).join('')}</div>`;
+    }
+  } catch {
+    if (root.isConnected) browse.innerHTML =
+      '<p role="status">Der Bereich konnte nicht geladen werden.</p><button class="btn" type="button" data-action="refresh">Erneut versuchen</button>';
+  }
 }
