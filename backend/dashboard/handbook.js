@@ -9,6 +9,15 @@ const sections = {
   kueche: ['Vorratsküche', 'Kalte Gerichte, Suppen, Frühstück und mehr.', 'utensils'],
 };
 const PAGE_SIZE = 24;
+// Index order is the same as the six 3×3 image sheets in the Android app.
+const art = [
+  'water', 'bottle', 'food', 'can', 'bowl', 'bag', 'medicine', 'firstaid', 'hygiene',
+  'hands', 'toilet', 'baby', 'pet', 'people', 'neighbor', 'phone', 'radio', 'battery',
+  'solar', 'light', 'plug', 'fire', 'smoke', 'gas', 'leave', 'home', 'door',
+  'window', 'stairs', 'tools', 'car', 'book', 'document', 'calendar', 'clock', 'check',
+  'map', 'compass', 'whistle', 'tent', 'tree', 'mountain', 'rain', 'flood', 'wind',
+  'snow', 'sun', 'heat', 'coat', 'shoe', 'bed', 'stop', 'help', 'eye',
+];
 const urgentAreas = ['wohnung', 'haus', 'wildnis'];
 const fold = value => String(value ?? '').toLocaleLowerCase('de')
   .replace(/ae/g, 'ä').replace(/oe/g, 'ö').replace(/ue/g, 'ü')
@@ -44,10 +53,31 @@ function sourceLink(source) {
   } catch { return ''; }
 }
 
+function stepView(step, motif) {
+  const index = art.indexOf(motif);
+  const position = index % 9;
+  return `<li><div class="handbook-step">
+    ${index >= 0 ? `<span class="handbook-art art-row-${Math.floor(position/3)} art-col-${position%3}" data-art-sheet="${Math.floor(index/9)+1}"></span>` : ''}
+    <span>${esc(step)}</span>
+  </div></li>`;
+}
+
+function showArtwork(openCard) {
+  for (const tile of openCard.querySelectorAll('[data-art-sheet]:empty')) {
+    const image = new Image();
+    image.alt = '';
+    image.decoding = 'async';
+    image.width = image.height = 300;
+    image.addEventListener('error', () => tile.remove(), {once:true});
+    tile.append(image);
+    image.src = '/fieldart/tafel' + tile.dataset.artSheet + '.webp';
+  }
+}
+
 function cardView(card) {
-  return `<details class="handbook-card">
+  return `<details class="handbook-card" data-card="${esc(card.id)}">
     <summary><strong>${esc(card.title)}</strong><small>${esc(card.section)} · ${esc(card.topic)}</small></summary>
-    <div><p>${esc(card.tip)}</p><ol>${card.steps.map(step => `<li>${esc(step)}</li>`).join('')}</ol>
+    <div><p>${esc(card.tip)}</p><ol>${card.steps.map((step, index) => stepView(step, card.art?.[index])).join('')}</ol>
     ${card.warn ? note(card.warn, 'triangle-alert') : ''}${sourceLink(card.source)}</div>
   </details>`;
 }
@@ -83,11 +113,18 @@ function topicGroups(cards) {
   return new Map([...topics.entries()].sort((a,b) => a[1].label.localeCompare(b[1].label, 'de')));
 }
 
-function showCards(container, cards, label) {
+function showCards(container, cards, label, openId) {
   container.innerHTML = `<p class="handbook-count" role="status"></p><div class="handbook-results"></div>
     <button class="btn primary handbook-more" type="button" hidden>Weitere Karten anzeigen</button>`;
   const count = $('.handbook-count', container), list = $('.handbook-results', container);
   const more = $('.handbook-more', container);
+  list.addEventListener('toggle', event => {
+    if (event.target.matches('details.handbook-card[open]')) showArtwork(event.target);
+  }, {capture:true});
+  if (openId) {
+    const position = cards.findIndex(card => card.id === openId);
+    if (position > -1) cards = [cards[position], ...cards.slice(0,position), ...cards.slice(position+1)];
+  }
   let shown = 0;
   const draw = (focus = false) => {
     const previous = shown;
@@ -101,9 +138,15 @@ function showCards(container, cards, label) {
   };
   more.addEventListener('click', () => draw(true));
   draw();
+  const linkedCard = list.firstElementChild;
+  if (openId && linkedCard?.dataset.card === openId) {
+    linkedCard.open = true;
+    showArtwork(linkedCard);
+    requestAnimationFrame(() => { if (linkedCard.isConnected) linkedCard.scrollIntoView({block:'nearest'}); });
+  }
 }
 
-export async function handbookPage({area, topic} = {}) {
+export async function handbookPage({area, topic, card} = {}) {
   const selected = area === 'urgent' ? ['Akute Situationen'] : Object.hasOwn(sections, area) ? sections[area] : null;
   view(`<section class="handbook" aria-labelledby="handbook-heading">
     <header class="handbook-hero">
@@ -159,7 +202,7 @@ export async function handbookPage({area, topic} = {}) {
       (await Promise.all(urgentAreas.map(loadArea))).flat().filter(card => card.urgent) : await loadArea(area);
     if (!root.isConnected) return;
     if (area === 'urgent') {
-      showCards(browse, cards, 'Karten für akute Situationen');
+      showCards(browse, cards, 'Karten für akute Situationen', card);
       return;
     }
     const groups = topicGroups(cards);
@@ -167,7 +210,7 @@ export async function handbookPage({area, topic} = {}) {
       const group = groups.get(topic);
       $('.handbook-trail', homePane).insertAdjacentHTML('beforeend', jump('‹ ' + esc(selected[0]), area));
       browse.innerHTML = `<h3 data-handbook-focus>${esc(group.label)}</h3><div class="handbook-topic-cards"></div>`;
-      showCards($('.handbook-topic-cards', browse), group.cards, 'Karten');
+      showCards($('.handbook-topic-cards', browse), group.cards, 'Karten', card);
     } else {
       browse.innerHTML = `<p>Wähle ein Thema aus diesem Bereich.</p><div class="handbook-grid handbook-topics">${[...groups].map(([key, group]) =>
         jump(`<strong>${esc(group.label)}</strong><span>${fmt(group.cards.length)} Karten</span>`, area, key, 'handbook-tile')).join('')}</div>`;

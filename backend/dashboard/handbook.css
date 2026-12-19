@@ -53,3 +53,19 @@
 .handbook-card>div{padding:0 12px 10px 24px}
 .handbook-card li+li{margin-top:5px}
 .handbook-more:not([hidden]){margin-top:14px}
+.handbook-step{
+  display:flex;align-items:center;gap:12px;min-width:0;margin-block:6px
+}
+.handbook-art{
+  position:relative;display:block;flex:none;width:clamp(58px,15vw,108px);aspect-ratio:1;
+  overflow:hidden;border-radius:10px;border:1px solid #e3ebe5;background:#fff
+}
+.handbook-art:empty{display:none}
+.handbook-art img{
+  position:absolute;display:block;width:300%;height:300%;max-width:none;
+  object-fit:contain;inset:auto;top:0;left:0
+}
+.handbook-art.art-row-1 img{top:-100%}
+.handbook-art.art-row-2 img{top:-200%}
+.handbook-art.art-col-1 img{left:-100%}
+.handbook-art.art-col-2 img{left:-200%}

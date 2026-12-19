@@ -258,9 +258,10 @@ function createServer({dataDir, serviceFactory, webRoot=path.resolve(__dirname,'
   const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.webp':'image/webp','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2','.ico':'image/x-icon'};
   const handbookAssets=new Set(['wohnung','haus','wildnis','vorsorge','touren','kueche']
     .map(name=>'/handbook/'+name+'.json'));
+  const handbookArtwork=new Set([1,2,3,4,5,6].map(sheet=>'/fieldart/tafel'+sheet+'.webp'));
   function serveStatic(req,res,url){
     let filename, handbook=handbookAssets.has(url);
-    if(handbook || url==='/pantry/model.js'||url==='/pantry/supplies.js'||url==='/pantry/bbk-data.js'){
+    if(handbook || handbookArtwork.has(url) || url==='/pantry/model.js'||url==='/pantry/supplies.js'||url==='/pantry/bbk-data.js'){
       filename=path.resolve(__dirname,'../../mobile/assets'+url);
     }else{
       if(url==='/')url='/index.html';

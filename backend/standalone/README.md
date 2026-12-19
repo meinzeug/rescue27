@@ -26,7 +26,7 @@ env -u RESCUE27_SMOKE_URL node call-smoke.js
 
 ## Paket mit den benötigten Dateien bauen
 
-Die folgenden Bash-Befehle beginnen im Projektstamm. Die Verzeichnisstruktur ist wichtig. Die Bestandsprüfung lädt das Modell, die Vorratsplanung und die Rezepte aus den gemeinsam genutzten App-Dateien. Der Webserver veröffentlicht davon nur `model.js`, `bbk-data.js` und `supplies.js`. Für das Webhandbuch sind außerdem genau die sechs gemeinsamen Handbuchdateien freigegeben.
+Die folgenden Bash-Befehle beginnen im Projektstamm. Die Verzeichnisstruktur ist wichtig. Die Bestandsprüfung lädt das Modell, die Vorratsplanung und die Rezepte aus den gemeinsam genutzten App-Dateien. Der Webserver veröffentlicht davon nur `model.js`, `bbk-data.js` und `supplies.js`. Für das Webhandbuch sind außerdem genau die sechs gemeinsamen Handbuchdateien und die sechs bebilderten Tafeln freigegeben.
 
 ```bash
 set -euo pipefail
@@ -38,7 +38,8 @@ tar -czf rescue27-2.7.0.tar.gz \
   backend/dashboard/{app,access,bbk,energy,family,family-model,handbook,icons,lending,pantry,team,ui}.js \
   backend/dashboard/{LICENSE-Lucide,LICENSE-Manrope}.txt \
   mobile/assets/pantry/{model,recipes,supplies,bbk-data}.js \
-  mobile/assets/handbook/{wohnung,haus,wildnis,vorsorge,touren,kueche}.json
+  mobile/assets/handbook/{wohnung,haus,wildnis,vorsorge,touren,kueche}.json \
+  mobile/assets/fieldart/tafel{1,2,3,4,5,6}.webp
 sha256sum rescue27-2.7.0.tar.gz
 ```
 

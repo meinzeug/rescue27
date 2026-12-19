@@ -110,6 +110,16 @@ test('TLS proxy contract, private stock, persistence and revocation', async t=>{
   }
   assert.equal(handbookCount,5110);
   assert.equal(urgentCount,22);
+  for(const sheet of [1,2,3,4,5,6]){
+    const response=await fetch(base+'/fieldart/tafel'+sheet+'.webp');
+    assert.equal(response.status,200);
+    assert.equal(response.headers.get('content-type'),'image/webp');
+    const data=Buffer.from(await response.arrayBuffer());
+    assert.match(data.toString('ascii',0,12),/^RIFF....WEBP$/s);
+  }
+  for(const bad of ['tafel0.webp','tafel7.webp','something.webp','%2e%2e%2fpantry.webp']){
+    assert.equal((await fetch(base+'/fieldart/'+bad)).status,404);
+  }
   for(const route of ['/server.js','/pantry/recipes.js','/handbook/nope.json','/accounts.sqlite','/%2e%2e%2fserver.js']){
     assert.equal((await fetch(base+route)).status,404,route);
   }

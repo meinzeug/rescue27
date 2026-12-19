@@ -45,7 +45,7 @@ export const reload = () => actions.refresh();
 const destinations = {
   pantry: {tab:['stock','week','cart','bbk'], week:['1','2','3','4'],
     filter:['due','equipment','Wasser','Essen','Ausrüstung','Gekocht','Hygiene','Gesundheit']},
-  handbook: {area:['urgent','wohnung','haus','wildnis','vorsorge','touren','kueche'], topic:/^[a-z0-9][a-z0-9-]{0,80}$/},
+  handbook: {area:['urgent','wohnung','haus','wildnis','vorsorge','touren','kueche'], topic:/^[a-z0-9][a-z0-9-]{0,80}$/, card:/^[a-z0-9][a-z0-9-]{0,80}$/},
   family: {section:['overview','kit','custom','cart']},
   devices: {scope:['mine','all']}, loans: {filter:['active','incoming','outgoing']}, friends: {},
   team: {status:['open','mine','late','done','all']},

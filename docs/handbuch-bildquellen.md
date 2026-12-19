@@ -1,6 +1,6 @@
 # Bildnachweis zum Offline-Handbuch
 
-Die sechs Bildtafeln wurden mit dem integrierten Bildgenerator image_gen für RESCUE27 erstellt. Die App ordnet den Schritten die einzelnen Motive in Lesereihenfolge zu. Motive können in mehreren Anleitungen vorkommen. Maßgeblich sind die Texte, Warnungen und Quellen im jeweiligen Eintrag.
+Die sechs Bildtafeln wurden mit dem integrierten Bildgenerator image_gen für RESCUE27 erstellt. Die App ordnet den Schritten die einzelnen Motive in Lesereihenfolge zu. Die Webansicht verwendet dieselben Ausschnitte je Anleitungsschritt und lädt die Bildtafeln erst beim Öffnen einer Karte. Motive können in mehreren Anleitungen vorkommen. Maßgeblich sind die Texte, Warnungen und Quellen im jeweiligen Eintrag.
 
 ## Tafel 1
 

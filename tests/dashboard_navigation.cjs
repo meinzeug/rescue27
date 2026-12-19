@@ -89,7 +89,7 @@ async function navigationTest() {
         errors.push('Unexpected request '+path+' '+body.action);
         return route.abort();
       }
-      const filename=(path.startsWith('/pantry/') || path.startsWith('/handbook/'))?join(root,'mobile/assets',path):
+      const filename=(path.startsWith('/pantry/') || path.startsWith('/handbook/') || path.startsWith('/fieldart/'))?join(root,'mobile/assets',path):
         join(root,'backend/dashboard',path==='/'?'index.html':path);
       return fs.existsSync(filename) ? route.fulfill({path:filename}) : route.abort();
     });
@@ -106,16 +106,18 @@ async function navigationTest() {
     };
     const back=async selector=>{await page.goBack();await page.locator(selector).first().waitFor();await ready();};
     await page.goto(base+'/');
-    const requestedHandbookFiles=[];
+    const requestedHandbookFiles=[], requestedArt=[];
     page.on('request',req=>{
       const path=new URL(req.url()).pathname;
       if(path.startsWith('/handbook/')) requestedHandbookFiles.push(path);
+      if(path.startsWith('/fieldart/')) requestedArt.push(path);
     });
     await act('navigate','handbook');
     await page.getByRole('heading',{name:'Nach Thema stöbern'}).waitFor();
     assert.equal(await page.locator('.handbook-tile').count(),6);
     assert.equal(await page.locator('.handbook-card').count(),0);
     assert.deepEqual(requestedHandbookFiles,[]);
+    assert.deepEqual(requestedArt,[]);
     await page.getByRole('link',{name:/Wohnung & Alltag/}).click();
     await page.getByRole('link',{name:/Stromausfall.*10 Karten/}).waitFor();
     assert.deepEqual(requestedHandbookFiles,['/handbook/wohnung.json']);
@@ -126,6 +128,23 @@ async function navigationTest() {
     assert.equal(await page.locator('.handbook-card').count(),10);
     assert.equal(page.url(),base+'/#handbook?area=wohnung&topic=stromausfall');
     assert.equal(await page.evaluate(()=>document.activeElement?.textContent),'Stromausfall');
+    assert.deepEqual(requestedArt,[]);
+    const pictured=page.locator('[data-card=w44]');
+    await pictured.locator('summary').click();
+    await page.waitForFunction(()=>[...document.querySelectorAll('[data-card=w44] img')].length===3 &&
+      [...document.querySelectorAll('[data-card=w44] img')].every(i=>i.complete&&i.naturalWidth>0));
+    const images = await pictured.locator('.handbook-art img').evaluateAll(nodes=>nodes.map(img=>({
+      sheet:new URL(img.src).pathname, fit:getComputedStyle(img).objectFit, alt:img.alt,
+      row:[...img.parentElement.classList].find(name=>name.startsWith('art-row-')),
+      col:[...img.parentElement.classList].find(name=>name.startsWith('art-col-')),
+    })));
+    assert.deepEqual(images,[
+      {sheet:'/fieldart/tafel6.webp',fit:'contain',alt:'',row:'art-row-0',col:'art-col-2'},
+      {sheet:'/fieldart/tafel3.webp',fit:'contain',alt:'',row:'art-row-0',col:'art-col-2'},
+      {sheet:'/fieldart/tafel6.webp',fit:'contain',alt:'',row:'art-row-2',col:'art-col-2'},
+    ]);
+    assert.deepEqual([...new Set(requestedArt)].sort(),['/fieldart/tafel3.webp','/fieldart/tafel6.webp']);
+    await pictured.locator('summary').click();
     const card=page.locator('.handbook-card').first();
     await card.locator('summary').click();
     assert.equal(await card.locator('ol li').count(),3);
@@ -150,6 +169,10 @@ async function navigationTest() {
     await fit();
     for(const width of [320,1280]){
       await page.setViewportSize({width,height:800});
+      await page.goto(base+'/#handbook?area=wohnung&topic=stromausfall&card=w44');
+      await page.locator('[data-card=w44][open] img').last().waitFor();
+      assert.equal(await page.locator('[data-card=w44] img').count(),3);
+      await fit();
       await page.goto(base+'/#handbook?area=kueche&topic=suppen-und-eintopfe');
       await page.getByRole('heading',{name:'Suppen und Eintöpfe'}).waitFor();
       await page.locator('.handbook-card summary').first().click();
