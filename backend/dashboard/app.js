@@ -134,13 +134,13 @@ actions.navigate = async (page,options={},mode='push') => {
     view('<div class="loading" role="status">Aktueller Stand wird geladen …</div>');
   }
   try {
-    await pages[page][2](mode==='refresh' ? undefined : options);
+    await pages[page][2](mode==='refresh' ? (page==='handbook' ? readRoute().options : undefined) : options);
     if (mode!=='refresh') {
       const tabs=page==='pantry' && (options.filter || options.tab!=='stock') ? $('.pantry-tabs') :
         page==='family' && options.section!=='overview' ? $('.family-tabs') : null;
-      const focus=tabs?.querySelector('.active') || $('#view h1');
+      const focus=tabs?.querySelector('.active') || $('#view [data-handbook-focus]') || $('#view [data-handbook-area]') || $('#view h1');
       if (focus && mode==='push') {
-        if (focus.tagName==='H1') focus.tabIndex=-1;
+        if (focus.matches('h1,[data-handbook-focus],[data-handbook-area]')) focus.tabIndex=-1;
         focus.focus({preventScroll:true});
       }
       if (tabs && tabs.getBoundingClientRect().top>window.innerHeight*0.5) tabs.scrollIntoView({block:'start'});
