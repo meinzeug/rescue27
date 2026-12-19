@@ -125,3 +125,68 @@ test('public energy requests serve a shared cache and do not trigger upstream qu
   }
   assert.equal(received,1);
 });
+
+test('manual refresh checks every category, coalesces, retains failed sources and shares cooldown',async t=>{
+  const db=new DatabaseSync(':memory:');
+  t.after(()=>db.close());
+  let now=base, run, finishPower, phase=1;
+  const counts={power:0,storage:0,gas:0,news:0};
+  const providers=Object.keys(counts).map(kind=>({...probe,id:kind,kind,load:async()=>{
+    counts[kind]++;
+    if (kind==='power' && phase===2) await new Promise(resolve=>{finishPower=resolve;});
+    if (kind==='storage' && phase===2) throw Error('offline');
+    return [{...row,title:'Testlauf '+phase}];
+  }}));
+  const e=createEnergy(db,providers,{now:()=>now,schedule:fn=>{run=fn;return 1;},cancel:()=>{}});
+  t.after(()=>e.stop());
+  e.start();
+  await e.refresh();
+  now+=59999;
+  assert.equal((await e.manualRefresh()).refreshStatus,'recent');
+  assert.deepEqual(Object.values(counts),[1,1,1,1]);
+  now+=1;
+  phase=2;
+  const first=e.manualRefresh(), joined=e.manualRefresh();
+  finishPower();
+  const [initiated, shared]=await Promise.all([first,joined]);
+  assert.equal(initiated.refreshStatus,'performed');
+  assert.equal(shared.refreshStatus,'shared');
+  assert.deepEqual(initiated.sources,shared.sources);
+  assert.deepEqual(Object.values(counts),[2,2,2,2]);
+  assert.equal(initiated.sources[1].stale,true);
+  assert.equal(initiated.sources[1].rows[0].title,'Testlauf 1');
+  assert.equal(initiated.sources[1].lastSuccess,base);
+  assert.equal(initiated.sources[3].rows[0].title,'Testlauf 2');
+  now+=59999;
+  await run();
+  assert.deepEqual(Object.values(counts),[2,2,2,2]);
+});
+
+test('manual energy HTTP action requires a signed-in same-origin web client and enforces a quota',async t=>{
+  const dataDir=fs.mkdtempSync(join(tmpdir(),'rescue27-energy-manual-'));
+  let received=0;
+  const server=createServer({dataDir,energySources:[{...probe,load:async()=>{received++;return [row];}}]}).listen(0,'127.0.0.1');
+  t.after(async()=>{await new Promise(r=>server.close(r));fs.rmSync(dataDir,{recursive:true,force:true});});
+  await once(server,'listening');
+  const base='http://127.0.0.1:'+server.address().port+'/api/';
+  function post(path, body={}, headers={}) {
+    return fetch(base+path,{method:'POST',headers:{'content-type':'application/json','x-rescue-client':'web',
+      origin:'https://rescue.dorfspy.de',...headers},body:JSON.stringify(body)});
+  }
+  assert.equal((await fetch(base+'energy/refresh')).status,404);
+  assert.equal((await post('energy/refresh')).status,401);
+  const registered=await post('register',{username:'energytester',name:'Energie Test',password:'only a local test password'});
+  assert.equal(registered.status,200);
+  const cookie=registered.headers.get('set-cookie').split(';')[0];
+  assert.equal((await post('energy/refresh',{}, {cookie,origin:'https://elsewhere.test'})).status,403);
+  assert.equal((await post('energy/refresh',{kind:'gas'}, {cookie})).status,400);
+  for (let i=0;i<3;i++) {
+    const response=await post('energy/refresh',{}, {cookie});
+    assert.equal(response.status,200);
+    const result=await response.json();
+    assert.equal(result.refreshStatus,'recent');
+    assert.deepEqual(result.sources[0].rows,[row]);
+  }
+  assert.equal((await post('energy/refresh',{}, {cookie})).status,429);
+  assert.equal(received,1);
+});

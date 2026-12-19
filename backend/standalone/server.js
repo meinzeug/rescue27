@@ -316,6 +316,13 @@ function createServer({dataDir, serviceFactory, webRoot=path.resolve(__dirname,'
     const s=sessionOf(req);
     ensure(s && (!req.headers['x-rescue-user'] || s.uid===req.headers['x-rescue-user']),
       'unauthenticated','Bitte erneut anmelden.');
+    if(url==='/api/energy/refresh'){
+      ensure(client==='web','permission-denied','Nur im Dashboard verfügbar.');
+      ensure(Object.keys(body).length===0);
+      limit('energyRefresh:'+s.uid,3);
+      limit('energyRefreshIP:'+ip,15);
+      return reply(res,200,await energy.manualRefresh());
+    }
     if(url==='/api/logout'){
       query('DELETE FROM sessions WHERE id=?').run(s.id);
       calls.invalidate(s.id);

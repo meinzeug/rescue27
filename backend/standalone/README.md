@@ -151,7 +151,7 @@ Nur der eigene Mitgliedseintrag enthält `customIds` und die zugehörigen `custo
 
 ## Öffentliche Energielage
 
-Der Prozess aus `node server.js` lädt beim Start und alle 120 Sekunden die konfigurierten Quellen. Der öffentliche Lesezugriff über `GET /api/energy` liefert die gespeicherte Übersicht. Ein Seitenaufruf löst keinen zusätzlichen Abruf bei den externen Anbietern aus. Der Endpunkt braucht weder Cookie noch Zugangsschlüssel. Die Tests verwenden `createServer({dataDir, energySources})` mit isolierten Daten und simulierten Quellen. Ohne `energySources` bleibt die Fabrik offline.
+Der Prozess aus `node server.js` lädt beim Start und alle 120 Sekunden die konfigurierten Quellen. Der öffentliche Lesezugriff über `GET /api/energy` liefert die gespeicherte Übersicht. Ein Seitenaufruf löst keinen zusätzlichen Abruf bei den externen Anbietern aus. „Alle Daten aktualisieren“ sendet im angemeldeten Webdashboard `POST /api/energy/refresh` mit leerem JSON-Objekt. Der Dienst fragt alle Quellen gemeinsam ab, teilt bereits laufende Prüfläufe und startet auch bei manuellen Anfragen höchstens einen Prüflauf pro Minute. Liegt der letzte Start weniger als eine Minute zurück, liefert er stattdessen den vorhandenen Prüfstand. `refreshStatus` unterscheidet `performed`, `shared`, `recent` und `unavailable`. Fehler einzelner Quellen lassen deren letzte Werte stehen und markieren sie als veraltet. Der Endpunkt braucht weder Cookie noch Zugangsschlüssel. Die Tests verwenden `createServer({dataDir, energySources})` mit isolierten Daten und simulierten Quellen. Ohne `energySources` bleibt die Fabrik offline.
 
 | Feld | Bedeutung |
 | --- | --- |

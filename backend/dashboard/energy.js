@@ -191,7 +191,7 @@ function drawTime() {
     <span>Automatischer Abruf alle 2 Minuten</span>`;
   $('#energy-alert').innerHTML = warning ?
     `<div class="energy-warning">${icon('triangle-alert',18)}<span class="grow">${esc(warning)}</span>
-      ${button('refresh','Erneut laden','refresh-cw','link')}</div>` : '';
+      ${button('energyRefresh','Erneut laden','refresh-cw','link')}</div>` : '';
 }
 function draw() {
   clearTimeout(expiry);
@@ -214,32 +214,61 @@ function valid(value) {
       Object.hasOwn(sections,s.kind) && typeof s.name==='string' && Array.isArray(s.rows) &&
       s.rows.every(r=>r && typeof r==='object') && Number.isSafeInteger(s.lastSuccess) && s.lastSuccess>=0);
 }
-async function load() {
+function manualResult(result) {
+  const count = result.sources.filter(s=>s.stale || !s.lastSuccess).length;
+  const report = count ? ` Nicht aktuell: ${count} von ${result.sources.length} Quellen.` : '';
+  if (result.refreshStatus==='unavailable') return 'Keine Quellen zur Aktualisierung verfügbar.';
+  if (result.refreshStatus==='recent') return 'Letzte Prüfung übernommen. Quellenabrufe beginnen frühestens im Abstand von 60 Sekunden.'+report;
+  return (result.refreshStatus==='shared' ? 'Laufende Prüfung abgeschlossen.' : 'Prüfung aller Energiebereiche abgeschlossen.')+report;
+}
+async function load(manual=false) {
   if (request || session.page !== 'energy' || document.hidden) return;
   const active = request = new AbortController();
-  const timeout = setTimeout(()=>active.abort(),25000);
+  const timeout = setTimeout(()=>active.abort(),manual ? 38000 : 25000);
+  const refresh = $('[data-action=energyRefresh]');
+  refresh.setAttribute('aria-disabled','true');
+  const status = $('#energy-manual-status');
+  if (manual) status.textContent = 'Alle Energiebereiche werden geprüft …';
+  let manualMessage = '';
   $('#energy-page').setAttribute('aria-busy','true');
   try {
-    const response = await fetch('/api/energy',{
-      method:'GET', cache:'no-store', credentials:'omit', redirect:'error', signal:active.signal,
+    const response = await fetch(manual ? '/api/energy/refresh' : '/api/energy', {
+      method:manual ? 'POST' : 'GET', cache:'no-store', credentials:manual ? 'same-origin' : 'omit',
+      ...(manual ? {headers:{'Content-Type':'application/json','X-Rescue-Client':'web','X-Rescue-User':session.user.uid},body:'{}'} : {}),
+      redirect:'error', signal:active.signal,
     });
-    if (!response.ok) throw new Error();
+    if (manual && response.status===401 && request===active) {
+      actions.expired();
+      return;
+    }
+    if (!response.ok) {
+      if (manual && response.status===429) throw new Error('cooldown');
+      throw new Error();
+    }
     const result = await response.json();
+    if (manual && !['performed','shared','recent','unavailable'].includes(result?.refreshStatus)) throw new Error();
     if (!valid(result) || (data?.checkedAt && (!result.checkedAt || !result.sources.length))) throw new Error();
     if (request !== active) return;
     data=result; failed=false;
-  } catch {
+    if (manual) manualMessage=manualResult(result);
+  } catch (error) {
     if (request !== active) return;
-    failed=true;
+    if (manual) manualMessage=error.message==='cooldown'
+      ? 'Zu viele Anfragen. Bitte versuche es in einer Minute erneut.'
+      : 'Manuelle Aktualisierung fehlgeschlagen. Der letzte verfügbare Stand bleibt sichtbar.';
+    else failed=true;
   } finally {
     clearTimeout(timeout);
     if (request === active) {
       request=null;
       $('#energy-page').removeAttribute('aria-busy');
+      refresh.removeAttribute('aria-disabled');
       draw();
+      if (manual) status.textContent = manualMessage;
     }
   }
 }
+actions.energyRefresh = () => load(true);
 function resume() {
   clearInterval(timer);
   if (document.hidden || session.page !== 'energy') return;
@@ -263,7 +292,8 @@ export function energyPage(route) {
   if (!$('#energy-page')) {
     view(`<div id="energy-page">
       <header class="energy-title"><h1>Energielage</h1>
-        <div class="actions"><p>Deutschland und Europa</p>${button('preparedness','BBK-Checkliste','list-checks','link')}</div></header>
+        <div class="actions"><p>Deutschland und Europa</p>${button('energyRefresh','Alle Daten aktualisieren','refresh-cw')}${button('preparedness','BBK-Checkliste','list-checks','link')}</div></header>
+      <div id="energy-manual-status" role="status" class="energy-manual-status"></div>
       <div id="energy-time" class="energy-time" role="status">${icon('clock',16)} Energiedaten werden geladen …</div>
       <div id="energy-alert" role="status"></div>
       <div id="energy-content" hidden>

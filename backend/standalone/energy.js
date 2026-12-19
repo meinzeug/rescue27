@@ -2,6 +2,7 @@
 
 const intervalSeconds = 120;
 const maxAge = 300000;
+const minRefreshGap = 60000; // Shared across scheduled and authenticated manual checks.
 function httpsLink(value) {
   const url = new URL(value);
   if (url.protocol !== 'https:' || url.username || url.password || url.href.length > 1500) throw Error('Link');
@@ -51,7 +52,7 @@ function createEnergy(db, providers, {now=Date.now, schedule=setInterval, cancel
     }
     return item;
   });
-  let timer, pending, closed=false;
+  let timer, pending, startedAt=null, closed=false;
   function snapshot() {
     const current=now();
     return {checkedAt,intervalSeconds,sources:sources.map(s=>({...s,stale:
@@ -79,10 +80,22 @@ function createEnergy(db, providers, {now=Date.now, schedule=setInterval, cancel
     try { save.run(JSON.stringify(snapshot())); }
     catch { console.warn('Energielage: Letzter Stand konnte nicht gespeichert werden.'); }
   }
+  function coolingDown(){
+    return startedAt !== null && now() - startedAt < minRefreshGap;
+  }
   function refresh(){
-    if (closed) return Promise.resolve();
-    if (!pending) pending=run().finally(()=>{pending=null;});
+    if (closed || !providers.length) return Promise.resolve();
+    if (pending) return pending;
+    if (coolingDown()) return Promise.resolve();
+    startedAt=now();
+    pending=run().finally(()=>{pending=null;});
     return pending;
+  }
+  async function manualRefresh(){
+    const refreshStatus = closed || !providers.length ? 'unavailable' :
+      pending ? 'shared' : coolingDown() ? 'recent' : 'performed';
+    if (refreshStatus==='shared' || refreshStatus==='performed') await refresh();
+    return {...snapshot(),refreshStatus};
   }
   function start(){
     if (closed || timer || !providers.length) return;
@@ -94,6 +107,6 @@ function createEnergy(db, providers, {now=Date.now, schedule=setInterval, cancel
     closed=true;
     if(timer)cancel(timer);
   }
-  return {start,refresh,snapshot,stop};
+  return {start,refresh,manualRefresh,snapshot,stop};
 }
 module.exports={createEnergy,publicRows};

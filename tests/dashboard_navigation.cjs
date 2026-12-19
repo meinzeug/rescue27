@@ -54,7 +54,7 @@ async function navigationTest() {
     const page=await browser.newPage({viewport:{width:360,height:800},serviceWorkers:'block'});
     page.setDefaultTimeout(10000);
     const errors=[], data=fixtures();
-    let signedIn=true;
+    let signedIn=true, manualCount=0, refreshResponse='performed';
     page.on('pageerror',e=>errors.push(e.message));
     await page.route('**/*',async route=>{
       const request=route.request(), url=new URL(request.url()), path=url.pathname;
@@ -66,6 +66,16 @@ async function navigationTest() {
         if(path==='/api/logout'){signedIn=false;return route.fulfill({json:{ok:true}});}
         if(path==='/api/login'){signedIn=true;return route.fulfill({json:{user:data.user}});}
         if(path==='/api/energy')return route.fulfill({json:data.energy});
+        if(path==='/api/energy/refresh'){
+          manualCount++;
+          assert.equal(request.method(),'POST');
+          assert.equal(request.headers()['x-rescue-client'],'web');
+          assert.deepEqual(request.postDataJSON(),{});
+          if(refreshResponse==='failed')return route.fulfill({status:503,json:{error:{code:'unavailable'}}});
+          const sources=data.energy.sources.map(s=>({...s,stale:s.kind==='news',
+            rows:s.rows.map(r=>({...r,title:s.kind==='power'?'Frischer Testausfall':r.title}))}));
+          return route.fulfill({json:{...data.energy,checkedAt:Date.now(),sources,refreshStatus:refreshResponse}});
+        }
         const body=request.postDataJSON() || {};
         if(path==='/api/rescue' && ['pantryGet','pantryPut'].includes(body.action)){
           if(body.action==='pantryPut'){
@@ -238,6 +248,29 @@ async function navigationTest() {
       await act('energyArea','EU');
       assert.equal(await page.locator('.energy-row').count(),1);
       assert.match(page.url(),/country=EU/);
+      assert.equal(await page.getByRole('button',{name:'Alle Daten aktualisieren',exact:true}).isVisible(),true);
+      if (width===320) {
+        const refresh=page.getByRole('button',{name:'Alle Daten aktualisieren',exact:true});
+        await refresh.click();
+        await page.waitForFunction(()=>document.querySelector('#energy-manual-status')?.textContent.includes('Nicht aktuell: 1'));
+        assert.equal(await page.inputValue('#energy-country'),'EU');
+        assert.equal(await page.locator('.energy-row').count(),1);
+        assert.equal(manualCount,1);
+        await act('energyKind','power');
+        assert.match(await page.locator('#energy-results').textContent(),/Frischer Testausfall/);
+        await act('energyKind','news');
+        assert.match(await page.locator('#energy-results').textContent(),/Älterer Stand/);
+        refreshResponse='recent';
+        await refresh.click();
+        await page.waitForFunction(()=>document.querySelector('#energy-manual-status')?.textContent.includes('Letzte Prüfung übernommen'));
+        refreshResponse='failed';
+        await refresh.click();
+        await page.waitForFunction(()=>document.querySelector('#energy-manual-status')?.textContent.includes('fehlgeschlagen'));
+        assert.equal(manualCount,3);
+        assert.match(await page.locator('#energy-results').textContent(),/Testmeldung/);
+        await act('energyKind','storage');
+        await page.selectOption('#energy-country','EU');
+      }
       await capture('energy-'+width);
       await act('readingDetails');
       await click('#sheet [data-action=preparedness]');
