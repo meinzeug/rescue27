@@ -93,7 +93,17 @@ test('TLS proxy contract, private stock, persistence and revocation', async t=>{
   for(const route of ['/pantry/model.js','/pantry/supplies.js','/pantry/bbk-data.js','/app.js','/dashboard.css','/navigation.css','/stock-links.css']){
     assert.equal((await fetch(base+route)).status,200,route);
   }
-  for(const route of ['/server.js','/pantry/recipes.js','/accounts.sqlite','/%2e%2e%2fserver.js']){
+  let handbookCount=0;
+  for(const area of ['wohnung','haus','wildnis','vorsorge','touren','kueche']){
+    const response=await fetch(base+'/handbook/'+area+'.json');
+    assert.equal(response.status,200);
+    assert.match(response.headers.get('content-type'),/^application\/json/);
+    const {cards,sources}=await response.json();
+    handbookCount+=cards.length;
+    for(const card of cards) assert.ok(card.steps.length===3 && Object.hasOwn(sources,card.source));
+  }
+  assert.equal(handbookCount,5110);
+  for(const route of ['/server.js','/pantry/recipes.js','/handbook/nope.json','/accounts.sqlite','/%2e%2e%2fserver.js']){
     assert.equal((await fetch(base+route)).status,404,route);
   }
 });

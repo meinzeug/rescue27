@@ -4,11 +4,13 @@ import { pantryPage, clearPantry } from './pantry.js';
 import { devicePage, loansPage, friendsPage, clearLending, levels } from './lending.js';
 import { teamPage, clearTeam } from './team.js';
 import { familyPage, clearFamily } from './family.js';
+import { handbookPage } from './handbook.js';
 import { energyPage, clearEnergy } from './energy.js';
 import { downloadLinks, offerGoogle, beginGoogle, deletionWarning } from './access.js';
 
 const pages = {
   pantry: ['Mein Vorrat', 'boxes', pantryPage],
+  handbook: ['Handbuch', 'book-open', handbookPage],
   family: ['Familie', 'house', familyPage],
   devices: ['Geräte', 'package', devicePage],
   loans: ['Ausleihen', 'refresh-cw', loansPage],
@@ -175,6 +177,7 @@ const shortcuts = [
   ['Gesundheit','pantry',{tab:'stock',filter:'Gesundheit'},'briefcase-medical','Medikamente'],
   ['Vier-Wochen-Plan','pantry',{tab:'week'},'calendar-days','Einkauf planen'],
   ['Einkaufsliste','pantry',{tab:'cart'},'shopping-cart','Einkaufen'],
+  ['Handbuch','handbook',{},'book-open','Survival Krisenvorsorge Notfall Wissen Anleitungen'],
   ['BBK-Checkliste','pantry',{tab:'bbk'},'list-checks','Vorsorge Notvorrat Stromausfall'],
   ['Haushalte','family',{section:'overview'},'house','Familienverbund'],
   ['Gemeinsame Ausstattung','family',{section:'kit'},'backpack','Ausrüstung'],

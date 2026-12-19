@@ -1,0 +1,13 @@
+.handbook{padding:clamp(12px,3vw,24px)}
+.handbook-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:12px}
+.handbook-filters .field{min-width:0}
+.handbook-count{margin:12px 0}
+.handbook-results{display:grid;gap:8px;overflow-wrap:anywhere}
+.handbook-card{border:1px solid #c9d8d0;border-radius:12px}
+.handbook-card summary{padding:12px;cursor:pointer}
+.handbook-card summary small{display:block;margin:4px 0 0 19px}
+.handbook-card summary:focus-visible{outline:2px solid #287351;outline-offset:2px}
+.handbook-card>div{padding:0 12px 10px 24px}
+.handbook-card li+li{margin-top:5px}
+.handbook-more:not([hidden]){margin-top:14px}
+.handbook-more[hidden]{display:none}

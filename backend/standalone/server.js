@@ -256,16 +256,18 @@ function createServer({dataDir, serviceFactory, webRoot=path.resolve(__dirname,'
   }
 
   const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.webp':'image/webp','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2','.ico':'image/x-icon'};
+  const handbookAssets=new Set(['wohnung','haus','wildnis','vorsorge','touren','kueche']
+    .map(name=>'/handbook/'+name+'.json'));
   function serveStatic(req,res,url){
-    let filename;
-    if(url==='/pantry/model.js'||url==='/pantry/supplies.js'||url==='/pantry/bbk-data.js'){
+    let filename, handbook=handbookAssets.has(url);
+    if(handbook || url==='/pantry/model.js'||url==='/pantry/supplies.js'||url==='/pantry/bbk-data.js'){
       filename=path.resolve(__dirname,'../../mobile/assets'+url);
     }else{
       if(url==='/')url='/index.html';
       ensure(/^\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_][A-Za-z0-9_.-]*$/.test(url),'not-found','Nicht gefunden.');
       filename=path.join(webRoot,url);
     }
-    const mime=types[path.extname(filename)];
+    const mime=handbook?'application/json; charset=utf-8':types[path.extname(filename)];
     ensure(mime && fs.existsSync(filename) && fs.lstatSync(filename).isFile(),'not-found','Nicht gefunden.');
     res.writeHead(200,{'Content-Type':mime,'Cache-Control':'no-cache'});
     if(req.method==='HEAD')res.end();else fs.createReadStream(filename).on('error',()=>res.destroy()).pipe(res);

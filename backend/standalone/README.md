@@ -26,7 +26,7 @@ env -u RESCUE27_SMOKE_URL node call-smoke.js
 
 ## Paket mit den benötigten Dateien bauen
 
-Die folgenden Bash-Befehle beginnen im Projektstamm. Die Verzeichnisstruktur ist wichtig. Die Bestandsprüfung lädt das Modell, die Vorratsplanung und die Rezepte aus den gemeinsam genutzten App-Dateien. Der Webserver veröffentlicht davon nur `model.js`, `bbk-data.js` und `supplies.js`.
+Die folgenden Bash-Befehle beginnen im Projektstamm. Die Verzeichnisstruktur ist wichtig. Die Bestandsprüfung lädt das Modell, die Vorratsplanung und die Rezepte aus den gemeinsam genutzten App-Dateien. Der Webserver veröffentlicht davon nur `model.js`, `bbk-data.js` und `supplies.js`. Für das Webhandbuch sind außerdem genau die sechs gemeinsamen Handbuchdateien freigegeben.
 
 ```bash
 set -euo pipefail
@@ -34,10 +34,11 @@ tar -czf rescue27-2.7.0.tar.gz \
   backend/standalone/{server.js,google.js,download.js,stock.js,calls.js,family.js,products.js,energy.js,energy-sources.js,energy-gas.js,package.json,package-lock.json} \
   backend/standalone/deploy/{rescue27.service,rescue27.caddy} \
   backend/functions/{account,bridge,catalog,lending,mail,runtime,selfhost,service,shared,social,sqlite-store,team,transport}.js \
-  backend/dashboard/{index.html,datenschutz.html,dashboard.css,navigation.css,stock-links.css,access.css,datenschutz.css,energy.css,icon.svg,manrope.woff2,pantry.webp} \
-  backend/dashboard/{app,access,bbk,energy,family,family-model,icons,lending,pantry,team,ui}.js \
+  backend/dashboard/{index.html,datenschutz.html,dashboard.css,navigation.css,stock-links.css,access.css,datenschutz.css,energy.css,handbook.css,icon.svg,manrope.woff2,pantry.webp} \
+  backend/dashboard/{app,access,bbk,energy,family,family-model,handbook,icons,lending,pantry,team,ui}.js \
   backend/dashboard/{LICENSE-Lucide,LICENSE-Manrope}.txt \
-  mobile/assets/pantry/{model,recipes,supplies,bbk-data}.js
+  mobile/assets/pantry/{model,recipes,supplies,bbk-data}.js \
+  mobile/assets/handbook/{wohnung,haus,wildnis,vorsorge,touren,kueche}.json
 sha256sum rescue27-2.7.0.tar.gz
 ```
 

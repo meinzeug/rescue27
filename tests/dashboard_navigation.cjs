@@ -79,7 +79,7 @@ async function navigationTest() {
         errors.push('Unexpected request '+path+' '+body.action);
         return route.abort();
       }
-      const filename=path.startsWith('/pantry/')?join(root,'mobile/assets',path):
+      const filename=(path.startsWith('/pantry/') || path.startsWith('/handbook/'))?join(root,'mobile/assets',path):
         join(root,'backend/dashboard',path==='/'?'index.html':path);
       return fs.existsSync(filename) ? route.fulfill({path:filename}) : route.abort();
     });
@@ -96,6 +96,38 @@ async function navigationTest() {
     };
     const back=async selector=>{await page.goBack();await page.locator(selector).first().waitFor();await ready();};
     await page.goto(base+'/');
+    await act('navigate','handbook');
+    await page.waitForFunction(()=>document.querySelector('.handbook-count')?.textContent.includes('5.110'));
+    assert.equal(await page.locator('.handbook-card').count(),24);
+    await click('.handbook-more');
+    assert.equal(await page.locator('.handbook-card').count(),48);
+    assert.equal(await page.evaluate(()=>document.activeElement?.tagName),'SUMMARY');
+    await page.selectOption('[name=handbookSection]','urgent');
+    assert.match(await page.textContent('.handbook-count'),/22 Karten/);
+    await page.selectOption('[name=handbookSection]','all');
+    await page.fill('[name=handbookSearch]','Stromausfall');
+    const card=page.locator('.handbook-card').first();
+    await card.locator('summary').click();
+    assert.equal(await card.locator('ol li').count(),3);
+    assert.match(await card.locator('a').getAttribute('href'),/^https:/);
+    assert.equal(page.url(),base+'/#handbook');
+    await page.fill('[name=handbookSearch]','keintreffer-r27-test');
+    assert.match(await page.textContent('.handbook-count'),/Keine passenden Karten/);
+    await fit();
+    for(const width of [320,1280]){
+      await page.setViewportSize({width,height:800});
+      await page.goto(base+'/#handbook');
+      await page.waitForFunction(()=>document.querySelector('.handbook-count')?.textContent.includes('5.110'));
+      await page.locator('.handbook-card summary').first().click();
+      await fit();
+      await act('quick');
+      await page.fill('[name=destination]','Handbuch');
+      await page.getByRole('button',{name:'Handbuch Handbuch',exact:true}).click();
+      await page.waitForFunction(()=>document.querySelector('.handbook-count')?.textContent.includes('5.110'));
+      assert.equal(page.url(),base+'/#handbook');
+    }
+    await page.setViewportSize({width:360,height:800});
+    await act('navigate','pantry');
     await act('stockFocus','Wasser');
     assert.equal(await page.inputValue('[name=category]'),'Wasser');
     await fit();
